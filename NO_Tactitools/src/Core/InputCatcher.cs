@@ -23,6 +23,9 @@ public class InputCatcher {
     // Dictionary mapping controller names to pending buttons
     public static Dictionary<string, List<PendingInput>> pendingControllerInputs = [];
 
+    public static bool IsPressed(RewiredInputConfig config) =>
+        controllerInputs.Values.Any(list => list.Any(b => b.registration.config == config && b.currentButtonState));
+
     public static void RegisterNewInput(
         RewiredInputConfig config,
         float longPressThreshold = 0.2f,

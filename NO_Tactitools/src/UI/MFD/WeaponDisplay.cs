@@ -241,7 +241,7 @@ public class WeaponDisplayComponent {
             
             // register theme change
             WeaponDisplay_OnThemeGroupChanged();
-            ThemeManager.ThemeGroupChanged += WeaponDisplay_OnThemeGroupChanged;
+            ThemeManager.ThemeGroupChanged.AddListener(this, WeaponDisplay_OnThemeGroupChanged);
             
             // Layout settings for each supported platform
             Vector2 flarePos, jammerPos, lineStart, lineEnd, weaponNamePos, weaponAmmoPos, weaponImagePos;

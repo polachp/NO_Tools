@@ -73,7 +73,6 @@ public class GameBindings {
 
     public class Player { 
         public class Aircraft {
-            private static readonly TraverseCache<global::Aircraft, Radar> _radarCache = new("radar");
             
             public static global::Aircraft GetAircraft(bool silent = false) {
                 try {
@@ -100,18 +99,6 @@ public class GameBindings {
                 catch (NullReferenceException e) { Plugin.Log(e.ToString()); }
             }
 
-            public static bool IsRadarJammed() {
-                try {
-                    global::Aircraft aircraft = GetAircraft();
-                    if (aircraft == null) return false;
-                    Radar radar = _radarCache.GetValue(aircraft);
-                    return radar != null && radar.IsJammed();
-                }
-                catch (Exception e) {
-                    Plugin.Log(e.ToString());
-                    return false;
-                }
-            }
             public class Countermeasures {
                 private static readonly TraverseCache<CountermeasureManager, IList> _countermeasureStationsCache = new("countermeasureStations");
                 private static readonly TraverseCache<object, IList> _irStationListCache = new("countermeasures"); // DIFFERENT STATIONS FOR DIFFERENT TYPES, same name however
@@ -133,7 +120,7 @@ public class GameBindings {
 
                 public static int GetCurrentIndex() {
                     try {
-                        return SceneSingleton<CombatHUD>.i.aircraft.countermeasureManager.activeIndex;
+                        return SceneSingleton<CombatHUD>.i.aircraft.countermeasureManager.activeIndex ?? -1;
                     }
                     catch (NullReferenceException e) { Plugin.Log(e.ToString()); return -1; }
                 }

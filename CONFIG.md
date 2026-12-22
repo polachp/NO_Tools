@@ -1,0 +1,170 @@
+# NO_TOOLS – Configuration
+
+NO_TOOLS ([github.com/polachp/NO_Tools](https://github.com/polachp/NO_Tools)) is a modified fork of [NO Tactical Tools](https://github.com/clumzy/NO_Tactitools) (NOTT), updated for the current game version. It also adds a Fuel HUD and hold-to-deploy countermeasures.
+
+## Where to configure
+
+- **In game:** press **F1** (Configuration Manager) and open the **NO_TOOLS** tab. Hover over a setting to see its description.
+- **File:** `Nuclear Option\BepInEx\config\NO_TOOLS.cfg`. Edit it only while the game is closed, or the game will overwrite it on exit.
+- **Mod:** `Nuclear Option\BepInEx\plugins\NO_TOOLS\`
+
+> **Enabling or disabling a feature (`... - Enabled`) takes effect only after a full game restart.** Features are patched in at startup. Other values (positions, transparency, …) mostly apply immediately.
+
+## Button bindings
+
+Each mod button has three lines in the cfg:
+
+| Key | Meaning |
+|---|---|
+| `... - Controller Name` | Name of the controller, e.g. `vJoy - Virtual Joystick` |
+| `... - Button Index` | Button number (`-1` = unbound) |
+| `... - Input` | Summary shown in the UI, e.g. `vJoy - Virtual Joystick \| Button 26 \| 26` |
+
+The easiest way to bind buttons is in F1: click `None - Click to bind` and press the button. **ESC** cancels the binding, **Delete** clears it. If you edit the cfg by hand, `Controller Name` and `Button Index` must match. The `Input` line is only a label.
+
+Controls distinguish a **short press** from a **long press / hold**.
+
+---
+
+## Controls
+
+### MFD Nav
+Shared buttons for Target List Controller and CM & Weapon Display. This section doesn't enable anything by itself.
+
+| Button | Used for |
+|---|---|
+| `MFD Nav - Toggle Screens` | CM & Weapon Display: long press toggles between the mod's display and the original MFD content |
+| `MFD Nav - Enter` | Target List: short = deselect current target, long = keep only the current target |
+| `MFD Nav - Up` | Target List: long = save target group, short = recall target group |
+| `MFD Nav - Down` | Target List: short = keep only data-linked targets, long = keep the closest targets based on available ammo |
+| `MFD Nav - Left` / `Right` | Target List: short = previous/next target, long = sort targets (name/distance) |
+
+### Countermeasures
+| Key | Default | Description |
+|---|---|---|
+| `Countermeasure Controls - Enabled` | `true` | Feature toggle |
+| `Countermeasure Controls - Flares - …` | – | Flares button |
+| `Countermeasure Controls - Jammer - …` | – | Jammer button |
+
+**Behavior (NO_TOOLS):** while you **hold** the button, the mod selects that station (flares or jammer) and the game deploys it, as if you were holding the game's own *Countermeasures* button. Releasing the button stops deployment. Game rules still apply: nothing deploys on the ground (less than 0.2 m above terrain), and the jammer only works on aircraft that have one. If you hold both buttons, flares take priority.
+
+### Target List Controller
+| Key | Default | Description |
+|---|---|---|
+| `Target List Controller - Enabled` | `true` | Target list control with the MFD Nav buttons (see above). |
+
+### Advanced Slot Selection
+| Key | Default | Description |
+|---|---|---|
+| `Advanced Slot Selection - Enabled` | `true` | Select a weapon slot directly with a dedicated button |
+| `Advanced Slot Selection - Slot 0…5 - …` | – | Button for slots 0–5. Slot order follows the loadout screen. Slot 0: long press toggles turret auto control. |
+
+### Camera Tweaks
+| Key | Default | Range | Description |
+|---|---|---|---|
+| `Camera Tweaks - Enabled` | `true` | | Feature toggle |
+| `Camera Tweaks - Reset Cockpit FOV - Speed` | `150` | 50–300 | How fast the FOV returns to its default value |
+| `Camera Tweaks - Reset Cockpit FOV - …` | – | | Button: smoothly resets the cockpit FOV |
+| `Camera Tweaks - Look At Nearest Airbase - …` | – | | Button: while held, the camera looks at the nearest airbase |
+
+---
+
+## HUD
+
+### Fuel HUD (NO_TOOLS)
+Shows `FUEL: xx %` below the G readout, with `AFT` (full throttle with afterburner) or `ABK` (idle throttle with airbrake) on the line below. Works in both the legacy HUD and the new 3D HUD (F8). Color: ≤ 25 % orange, < 10 % red.
+
+| Key | Default | Description |
+|---|---|---|
+| `Fuel HUD - Enabled` | `true` | Feature toggle |
+| `Fuel HUD - 3D HUD Vertical Offset` | `-5` | Vertical offset of the text in the 3D HUD (negative = lower). Applies immediately. |
+
+---
+
+## HMD (helmet)
+
+### Artificial Horizon
+Horizon line and cardinal directions on the HMD.
+
+| Key | Default | Range | Description |
+|---|---|---|---|
+| `Artificial Horizon - Enabled` | `true` | | Feature toggle |
+| `Artificial Horizon - Transparency` | `0.4` | 0.2–0.8 | Transparency |
+
+### Unit Marker Distance Indicator
+An enemy aircraft's icon on the HMD turns to point downward once it is closer than the set distance.
+
+| Key | Default | Range | Description |
+|---|---|---|---|
+| `Unit Marker Distance Indicator - Enabled` | `true` | | Feature toggle |
+| `Unit Marker Distance Indicator - Threshold` | `10` | 5–50 | Distance in km |
+| `Unit Marker Distance Sound - Enabled` | `true` | | Sound cue when a unit crosses the threshold |
+
+---
+
+## MFD and target screen
+
+### CM & Weapon Display
+Flare/jammer status, weapon name and ammo on the cockpit MFD. `MFD Nav - Toggle Screens` (long press) switches between the new and original content.
+
+| Key | Default | Description |
+|---|---|---|
+| `CM & Weapon Display - Enabled` | `true` | Feature toggle |
+| `CM & Weapon Display - Vanilla UI - Enabled` | `false` | Also keep the game's original weapon display |
+
+### Loadout Preview
+Shows your loadout on the main MFD after a slot switch.
+
+| Key | Default | Range | Description |
+|---|---|---|---|
+| `Loadout Preview - Enabled` | `true` | | Feature toggle |
+| `Loadout Preview - Only Show On Boot` | `false` | | Show only when the aircraft starts up |
+| `Loadout Preview - Duration` | `1` | 0.5–3 | Display time in seconds |
+| `Loadout Preview - Send To HMD` | `false` | | Also show on the HMD |
+| `… - Send To HMD - Show Borders` | `true` | | Border on the HMD |
+| `… - Send To HMD - Manual Placement` | `false` | | Manual placement on the HMD |
+| `… - Send To HMD - Position X` / `Y` | `0` / `0` | ±960 / ±540 | Position when placed manually |
+| `… - Send To HMD - Background Transparency` | `0.6` | 0–0.8 | Background transparency |
+| `… - Send To HMD - Text and Border Transparency` | `0.8` | 0–0.8 | Text and border transparency |
+
+### Delivery Checker
+| Key | Default | Description |
+|---|---|---|
+| `Delivery Checker - Enabled` | `true` | Indicators for launched missiles (left) and bombs (right) on the target screen. Green = hit, red = miss. |
+
+### Ammo Conservation Indicator
+| Key | Default | Description |
+|---|---|---|
+| `Ammo Conservation Indicator - Enabled` | `true` | Green dot below a target that your munitions are already tracking |
+
+### Boot Screen Animation
+| Key | Default | Description |
+|---|---|---|
+| `Boot Screen Animation - Enabled` | `true` | 2-second MFD boot animation when the aircraft starts |
+
+---
+
+## Other
+
+| Key | Default | Description |
+|---|---|---|
+| `Debug Mode - Enabled` | `true` | Verbose output to `BepInEx\LogOutput.log`. Turn it off (`false`) for normal play. Errors are always logged. |
+| `MFD Color - …` | – | **Does nothing.** Left over from an older version of the mod; the code no longer has this feature. These lines can be deleted from the cfg. |
+
+## Text config files
+
+The `plugins\NO_TOOLS\config\` folder contains a list of aircraft. Lines starting with `//` are disabled. Uncomment a line to add that aircraft to the list.
+
+| File | Controls |
+|---|---|
+| `ArtificialHorizon_AuthorizedPlatforms.txt` | Aircraft that show the Artificial Horizon |
+
+## Known limitations with the current game version
+
+The mod is based on the upstream code from 08/2026. Since then the game has renamed some internal methods and fields these features rely on, so they may not work:
+
+- **Unit Marker Distance Indicator** (`HUDUnitMarker.UpdatePosition` is missing)
+- **Camera Tweaks**: the padlock part
+- **Target List Controller**: the selection sound
+
+Countermeasures, Fuel HUD and controller input are verified on the 12/2026 game version.

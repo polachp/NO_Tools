@@ -50,7 +50,6 @@ class TargetListControllerPlugin {
     }
 
     private static void NextTarget() {
-        if (NOAutopilotComponent.InternalState.showMenu) return;
         Plugin.Log($"[TC] NextTarget");
         int targetCount = GameBindings.Player.TargetList.GetTargets().Count;
         if (targetCount > 1) {
@@ -61,7 +60,6 @@ class TargetListControllerPlugin {
     }
 
     private static void PreviousTarget() {
-        if (NOAutopilotComponent.InternalState.showMenu) return;
         Plugin.Log($"[TC] PreviousTarget");
         int targetCount = GameBindings.Player.TargetList.GetTargets().Count;
         if (targetCount > 1) {
@@ -72,7 +70,6 @@ class TargetListControllerPlugin {
     }
 
     private static void PopCurrentTarget() {
-        if (NOAutopilotComponent.InternalState.showMenu) return;
         Plugin.Log($"[TC] DeselectCurrentTarget");
         List<Unit> currentTargets = GameBindings.Player.TargetList.GetTargets();
         if (currentTargets.Count > 0 && TargetListControllerComponent.InternalState.targetIndex < currentTargets.Count) {
@@ -84,7 +81,6 @@ class TargetListControllerPlugin {
     }
 
     private static void KeepOnlyCurrentTarget() {
-        if (NOAutopilotComponent.InternalState.showMenu) return;
         Plugin.Log($"[TC] KeepOnlyCurrentTarget");
         List<Unit> currentTargets = GameBindings.Player.TargetList.GetTargets();
         if (currentTargets.Count > 0 && TargetListControllerComponent.InternalState.targetIndex < currentTargets.Count) {
@@ -96,7 +92,6 @@ class TargetListControllerPlugin {
     }
 
     private static void KeepOnlyDataLinkedTargets() {
-        if (NOAutopilotComponent.InternalState.showMenu) return;
         Plugin.Log($"[TC] KeepOnlyDataLinkedTargets");
         if (GameBindings.Player.TargetList.GetTargets().Count == 0) {
             return;
@@ -118,7 +113,6 @@ class TargetListControllerPlugin {
     }
 
     private static void KeepClosestTargetsBasedOnAmmo() {
-        if (NOAutopilotComponent.InternalState.showMenu) return;
         Plugin.Log($"[TC] KeepClosestTargetsBasedOnAmmo");
         if (GameBindings.Player.TargetList.GetTargets().Count == 0) {
             return;
@@ -149,7 +143,6 @@ class TargetListControllerPlugin {
     }
 
     private static void RememberTargets() {
-        if (NOAutopilotComponent.InternalState.showMenu) return;
         Plugin.Log($"[TC] HandleLongPress");
         if (UIBindings.Game.GetCombatHUDTransform() != null) {
             if (GameBindings.Player.TargetList.GetTargets().Count == 0) {
@@ -163,7 +156,6 @@ class TargetListControllerPlugin {
     }
 
     private static void RecallTargets() {
-        if (NOAutopilotComponent.InternalState.showMenu) return;
         Plugin.Log($"[TC] HandleClick");
         if (TargetListControllerComponent.InternalState.unitRecallList != null) {
             if (TargetListControllerComponent.InternalState.unitRecallList.Count > 0) {
@@ -179,7 +171,6 @@ class TargetListControllerPlugin {
     }
 
     private static void SortTargetsByDistance() {
-        if (NOAutopilotComponent.InternalState.showMenu) return;
         Plugin.Log($"[TC] SortTargetsByDistance");
         if (GameBindings.Player.TargetList.GetTargets().Count < 2) {
             return;
@@ -206,7 +197,6 @@ class TargetListControllerPlugin {
     }
 
     private static void SortTargetsByName() {
-        if (NOAutopilotComponent.InternalState.showMenu) return;
         Plugin.Log($"[TC] SortTargetsByName");
         if (GameBindings.Player.TargetList.GetTargets().Count < 2) {
             return;

@@ -552,7 +552,6 @@ public class UIBindings {
         private static readonly TraverseCache<CombatHUD, GameObject> _topRightPanelCache = new("topRightPanel");
         private static readonly TraverseCache<TargetCam, TargetScreenUI> _targetScreenUICache = new("targetScreenUI");
         private static readonly TraverseCache<Cockpit, TacScreen> _tacScreenCache = new("tacScreen");
-        private static readonly TraverseCache<FlightHud, Transform> _flightHUDCenterCache = new("HUDCenter");
 
         private static TacScreen
             _cachedTacScreen = null; // For caching the tacscreen instance since finding it is expensive
@@ -586,17 +585,6 @@ public class UIBindings {
             // HUD
             try {
                 return SceneSingleton<FlightHud>.i.transform;
-            }
-            catch (NullReferenceException e) {
-                Plugin.Log(e.ToString());
-                return null;
-            }
-        }
-
-        public static Transform GetFlightHUDCenterTransform() {
-            try {
-                Transform hudLockedTransform = _flightHUDCenterCache.GetValue(SceneSingleton<FlightHud>.i);
-                return hudLockedTransform;
             }
             catch (NullReferenceException e) {
                 Plugin.Log(e.ToString());
@@ -717,16 +705,6 @@ public class UIBindings {
         public static CameraStateManager GetCameraStateManager() {
             try {
                 return SceneSingleton<CameraStateManager>.i;
-            }
-            catch (NullReferenceException e) {
-                Plugin.Log(e.ToString());
-                return null;
-            }
-        }
-
-        public static DynamicMap GetDynamicMapComponent() {
-            try {
-                return SceneSingleton<DynamicMap>.i;
             }
             catch (NullReferenceException e) {
                 Plugin.Log(e.ToString());

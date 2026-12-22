@@ -13,7 +13,7 @@ using NO_Tactitools.UI.HUD;
 using BepInEx.Bootstrap;
 
 namespace NO_Tactitools.Core {
-    [BepInPlugin("com.george.NO_Tactitools", "NOTT", "0.7.2")]
+    [BepInPlugin("NO_TOOLS", "NO_TOOLS", "0.7.2")]
     public class Plugin : BaseUnityPlugin {
         public static Harmony harmony;
         public static RewiredInputConfig MFDNavEnter;
@@ -23,7 +23,6 @@ namespace NO_Tactitools.Core {
         public static RewiredInputConfig MFDNavRight;
         public static RewiredInputConfig MFDNavToggle;
         public static ConfigEntry<bool> targetListControllerEnabled;
-        public static ConfigEntry<bool> interceptionVectorEnabled;
         public static ConfigEntry<bool> countermeasureControlsEnabled;
         public static RewiredInputConfig countermeasureControlsFlare;
         public static RewiredInputConfig countermeasureControlsJammer;
@@ -41,24 +40,9 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<int> unitDistanceThreshold;
         public static ConfigEntry<bool> unitDistanceSoundEnabled;
         public static ConfigEntry<bool> deliveryCheckerEnabled;
-        public static ConfigEntry<bool> unitIconRecolorEnabled;
-        public static ConfigEntry<Color> unitIconRecolorEnemyColor;
         public static ConfigEntry<bool> bootScreenEnabled;
         public static ConfigEntry<bool> artificialHorizonEnabled;
         public static ConfigEntry<float> artificialHorizonTransparency;
-        public static ConfigEntry<bool> bankIndicatorEnabled;
-        public static ConfigEntry<int> bankIndicatorMaxBank;
-        public static ConfigEntry<bool> bankIndicatorShowLabel;
-        public static ConfigEntry<float> bankIndicatorTransparency;
-        public static ConfigEntry<int> bankIndicatorPositionX;
-        public static ConfigEntry<int> bankIndicatorPositionY;
-        public static ConfigEntry<bool> slipIndicatorEnabled;
-        public static ConfigEntry<float> slipIndicatorTransparency;
-        public static ConfigEntry<int> slipIndicatorPositionX;
-        public static ConfigEntry<int> slipIndicatorPositionY;
-        public static ConfigEntry<float> slipIndicatorDamping;
-        public static ConfigEntry<float> slipIndicatorSensitivity;
-        public static ConfigEntry<bool> autopilotMenuEnabled;
         public static ConfigEntry<bool> loadoutPreviewEnabled;
         public static ConfigEntry<bool> loadoutPreviewOnlyShowOnBoot;
         public static ConfigEntry<float> loadoutPreviewDuration;
@@ -73,10 +57,8 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<int> resetCockpitFOVSpeed;
         public static RewiredInputConfig resetCockpitFOV;
         public static RewiredInputConfig lookAtNearestAirbase;
-        public static ConfigEntry<bool> ILSWidgetEnabled;
-        public static ConfigEntry<float> ILSIndicatorMaxAngle;
-        public static ConfigEntry<int> ILSIndicatorPositionX;
-        public static ConfigEntry<int> ILSIndicatorPositionY;
+        public static ConfigEntry<bool> fuelHudEnabled;
+        public static ConfigEntry<float> fuelHudOffset3D;
         public static ConfigEntry<bool> debugModeEnabled;
         internal static new ManualLogSource Logger;
         public static Plugin Instance;
@@ -105,16 +87,6 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 2
                     })); // Description of the setting
-            // Interception Vector settings
-            interceptionVectorEnabled = Config.Bind("Interception Vector",
-                "Interception Vector - Enabled",
-                true,
-                new ConfigDescription(
-                    "Enable or disable the Interception Vector feature.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
             // Countermeasure Controls settings
             countermeasureControlsEnabled = Config.Bind("Countermeasures",
                 "Countermeasure Controls - Enabled",
@@ -210,25 +182,6 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
-            // Unit Icon Recolor settings
-            unitIconRecolorEnabled = Config.Bind("AA Units Icon Recolor",
-                "AA Units Icon Recolor - Enabled",
-                false,
-                new ConfigDescription(
-                    "Enable or disable the AA Units Icon Recolor feature.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
-            unitIconRecolorEnemyColor = Config.Bind("AA Units Icon Recolor",
-                "AA Units Icon Recolor - Enemy Unit Color",
-                new Color(0.8f, 0.2f, 1f),
-                new ConfigDescription(
-                    "Color for enemy AA unit icons in RGB format.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
             // Boot Screen settings
             bootScreenEnabled = Config.Bind("Boot Screen Animation",
                 "Boot Screen Animation - Enabled",
@@ -258,126 +211,6 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
-            // Bank Indicator settings
-            bankIndicatorEnabled = Config.Bind("Bank Indicator",
-                "Bank Indicator - Enabled",
-                true,
-                new ConfigDescription(
-                    "Enable or disable the Bank Indicator feature.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
-            bankIndicatorMaxBank = Config.Bind("Bank Indicator",
-                "Bank Indicator - Max Bank Angle",
-                45,
-                new ConfigDescription(
-                    "Maximum bank angle shown on the Bank Indicator (Default is 15 degrees, value is rounded to 5).",
-                    new AcceptableValueRange<int>(5, 45),
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            bankIndicatorShowLabel = Config.Bind("Bank Indicator",
-                "Bank Indicator - Show Label",
-                true,
-                new ConfigDescription(
-                    "Show the bank angle label below the indicator.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = -1
-                    }));
-            bankIndicatorTransparency = Config.Bind("Bank Indicator",
-                "Bank Indicator - Transparency",
-                0.8f,
-                new ConfigDescription(
-                    "Transparency level for the Bank Indicator display (0.2 = almost transparent, 0.8 = vanilla opaque).",
-                    new AcceptableValueRange<float>(0.2f, 0.8f),
-                    new ConfigurationManagerAttributes {
-                        Order = -2
-                    }));
-            bankIndicatorPositionX = Config.Bind("Bank Indicator",
-                "Bank Indicator - Position X",
-                0,
-                new ConfigDescription(
-                    "X position of the Bank Indicator in the HUD.",
-                    new AcceptableValueRange<int>(-1000, 1000),
-                    new ConfigurationManagerAttributes {
-                        Order = -3
-                    }));
-            bankIndicatorPositionY = Config.Bind("Bank Indicator",
-                "Bank Indicator - Position Y",
-                0,
-                new ConfigDescription(
-                    "Y position of the Bank Indicator in the HUD.",
-                    new AcceptableValueRange<int>(-1000, 1000),
-                    new ConfigurationManagerAttributes {
-                        Order = -4
-                    }));
-            // Slip/Skid Indicator settings
-            slipIndicatorEnabled = Config.Bind("Slip/Skid Indicator",
-                "Slip/Skid Indicator - Enabled",
-                true,
-                new ConfigDescription(
-                    "Enable or disable the Slip/Skid Indicator feature.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
-            slipIndicatorDamping = Config.Bind("Slip/Skid Indicator",
-                "Slip/Skid Indicator - Damping",
-                0.5f,
-                new ConfigDescription(
-                    "Ball damping time in seconds (0.1 = snappy, 1.0 = sluggish).",
-                    new AcceptableValueRange<float>(0.1f, 1.0f),
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            slipIndicatorSensitivity = Config.Bind("Slip/Skid Indicator",
-                "Slip/Skid Indicator - Sensitivity ratio",
-                0.25f,
-                new ConfigDescription(
-                    "Lateral/vertical force ratio at which the ball hits max deflection (0.05 = very sensitive, 0.5 = very dull).",
-                    new AcceptableValueRange<float>(0.05f, 0.5f),
-                    new ConfigurationManagerAttributes {
-                        Order = -1
-                    }));
-            slipIndicatorTransparency = Config.Bind("Slip/Skid Indicator",
-                "Slip/Skid Indicator - Transparency",
-                0.8f,
-                new ConfigDescription(
-                    "Transparency level for the Slip/Skid Indicator display (0.2 = almost transparent, 0.8 = vanilla opaque).",
-                    new AcceptableValueRange<float>(0.2f, 0.8f),
-                    new ConfigurationManagerAttributes {
-                        Order = -2
-                    }));
-            slipIndicatorPositionX = Config.Bind("Slip/Skid Indicator",
-                "Slip/Skid Indicator - Position X",
-                0,
-                new ConfigDescription(
-                    "X position center of the Slip/Skid Indicator in the HUD.",
-                    new AcceptableValueRange<int>(-1000, 1000),
-                    new ConfigurationManagerAttributes {
-                        Order = -3
-                    }));
-            slipIndicatorPositionY = Config.Bind("Slip/Skid Indicator",
-                "Slip/Skid Indicator - Position Y",
-                230,
-                new ConfigDescription(
-                    "Y position center of the Slip/Skid Indicator in the HUD.",
-                    new AcceptableValueRange<int>(-1000, 1000),
-                    new ConfigurationManagerAttributes {
-                        Order = -4
-                    }));
-            // Autopilot settings
-            autopilotMenuEnabled = Config.Bind("Autopilot",
-                "Autopilot - Enabled",
-                true,
-                new ConfigDescription(
-                    "Enable or disable the Autopilot Menu feature.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 7
-                    }));
             // Camera Tweaks settings
             cameraTweaksEnabled = Config.Bind("Camera Tweaks",
                 "Camera Tweaks - Enabled",
@@ -399,43 +232,6 @@ namespace NO_Tactitools.Core {
                     }));
             resetCockpitFOV = new RewiredInputConfig(Config, "Camera Tweaks", "Camera Tweaks - Reset Cockpit FOV", "Input you want to assign for Resetting Cockpit FOV", 0);
             lookAtNearestAirbase = new RewiredInputConfig(Config, "Camera Tweaks", "Camera Tweaks - Look At Nearest Airbase", "Input for pointing the camera at the nearest Airbase.", 0);
-            // ILS Widget settings
-            ILSWidgetEnabled = Config.Bind("ILS Widget",
-                "ILS Widget - Enabled",
-                true,
-                new ConfigDescription(
-                    "Enable or disable the LS Widget feature.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 2
-                    }));
-            ILSIndicatorPositionX = Config.Bind("ILS Widget",
-                "ILS Widget - Position X",
-                430,
-                new ConfigDescription(
-                    "X position of the ILS Widget on the HUD.",
-                    new AcceptableValueRange<int>(-1000, 1000),
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
-            ILSIndicatorPositionY = Config.Bind("ILS Widget",
-                "ILS Widget - Position Y",
-                10,
-                new ConfigDescription(
-                    "Y position of the ILS Widget on the HUD.",
-                    new AcceptableValueRange<int>(-1000, 1000),
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            ILSIndicatorMaxAngle = Config.Bind("ILS Widget",
-                "ILS Widget - Max Glideslope Error Angle",
-                1f,
-                new ConfigDescription(
-                    "Maximum glideslope error angle shown on the ILS Widget (Default is 1 degree).",
-                    new AcceptableValueRange<float>(0.5f, 5f),
-                    new ConfigurationManagerAttributes {
-                        Order = -1
-                    }));
             // Loadout Preview settings
             loadoutPreviewEnabled = Config.Bind("Loadout Preview",
                 "Loadout Preview - Enabled",
@@ -527,13 +323,32 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = -5
                     }));
+            // Fuel HUD settings
+            fuelHudEnabled = Config.Bind("Fuel HUD",
+                "Fuel HUD - Enabled",
+                true,
+                new ConfigDescription(
+                    "Show FUEL % and AFT/ABK under the G readout (legacy and 3D HUD). Requires restart.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 1
+                    }));
+            fuelHudOffset3D = Config.Bind("Fuel HUD",
+                "Fuel HUD - 3D HUD Vertical Offset",
+                -5f,
+                new ConfigDescription(
+                    "Vertical offset of the FUEL text under the G value in the 3D HUD (negative = lower). Applies immediately.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 0
+                    }));
             // Debug Mode settings
             debugModeEnabled = Config.Bind("Debug Mode",
                 "Debug Mode - Enabled",
                 true,
                 "Enable or disable the debug mode for logging");
             // Plugin startup logic
-            harmony = new Harmony("george.no_tactitools");
+            harmony = new Harmony("no_tools");
             Logger = base.Logger;
             // CORE PATCHES
             harmony.PatchAll(typeof(RegisterControllerPatch));
@@ -549,6 +364,7 @@ namespace NO_Tactitools.Core {
             if (countermeasureControlsEnabled.Value) {
                 Log($"Countermeasure Controls is enabled, patching...");
                 harmony.PatchAll(typeof(CountermeasureControlsPlugin));
+                harmony.PatchAll(typeof(CountermeasureHoldToDeployPatch));
             }
             // Patch Weapon Switcher
             if (weaponSwitcherEnabled.Value) {
@@ -556,11 +372,6 @@ namespace NO_Tactitools.Core {
                 harmony.PatchAll(typeof(WeaponSwitcherPlugin));
             }
             // COCKPIT DISPLAY PATCHES
-            // Patch Interception Vector
-            if (interceptionVectorEnabled.Value) {
-                Log($"Interception Vector is enabled, patching...");
-                harmony.PatchAll(typeof(InterceptionVectorPlugin));
-            }
             // Patch Weapon Display
             if (weaponDisplayEnabled.Value) {
                 Log($"Weapon Display is enabled, patching...");
@@ -599,37 +410,17 @@ namespace NO_Tactitools.Core {
                 harmony.PatchAll(typeof(ArtificialHorizonPlugin));
             }
             // HUD DISPLAY PATCHES
-            // Patch ILS
-            if (ILSWidgetEnabled.Value) {
-                Log($"ILS is enabled, patching...");
-                harmony.PatchAll(typeof(ILSIndicatorPlugin));
-            }
-            // Patch Bank Indicator
-            if (bankIndicatorEnabled.Value) {
-                Log($"Bank Indicator is enabled, patching...");
-                harmony.PatchAll(typeof(BankIndicatorPlugin));
-            }
-            // Patch Slip/Skid Indicator
-            if (slipIndicatorEnabled.Value) {
-                Log($"Slip/Skid Indicator is enabled, patching...");
-                harmony.PatchAll(typeof(SlipIndicatorPlugin));
-            }
             // MAP DISPLAY PATCHES
-            // Patch Unit Icon Recolor
-            if (unitIconRecolorEnabled.Value) {
-                Log($"Unit Icon Recolor is enabled, patching...");
-                harmony.PatchAll(typeof(UnitIconRecolorPlugin));
+            // Patch Fuel HUD
+            if (fuelHudEnabled.Value) {
+                Log($"Fuel HUD is enabled, patching...");
+                harmony.PatchAll(typeof(FuelHudPlugin));
             }
             // CAMERA TWEAKS PATCHES
             // Patch Camera Tweaks
             if (cameraTweaksEnabled.Value) {
                 Log($"Camera Tweaks is enabled, patching...");
                 harmony.PatchAll(typeof(CameraTweaksPlugin));
-            }
-            // MOD COMPAT PATCHES
-            if (autopilotMenuEnabled.Value) {
-                Log($"Autopilot Menu is enabled, patching...");
-                harmony.PatchAll(typeof(NOAutopilotControlPlugin));
             }
             //Finished patching
             //Load audio assets
