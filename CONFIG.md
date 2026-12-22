@@ -149,7 +149,6 @@ Shows your loadout on the main MFD after a slot switch.
 | Key | Default | Description |
 |---|---|---|
 | `Debug Mode - Enabled` | `true` | Verbose output to `BepInEx\LogOutput.log`. Turn it off (`false`) for normal play. Errors are always logged. |
-| `MFD Color - …` | – | **Does nothing.** Left over from an older version of the mod; the code no longer has this feature. These lines can be deleted from the cfg. |
 
 ## Text config files
 
@@ -161,4 +160,4 @@ The `plugins\NO_TOOLS\config\` folder contains a list of aircraft. Lines startin
 
 ## Verification status
 
-Countermeasures, Fuel HUD and controller input are verified in game on the 12/2026 game version. All other features compile against the current game and their patch targets exist, but they have not been tested in game yet.
+Countermeasures, Fuel HUD, Target List and controller input are verified in game on the 12/2026 game version. All other features compile against the current game and their patch targets exist, but they have not been tested in game yet.

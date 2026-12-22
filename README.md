@@ -1,42 +1,25 @@
-# ☢️ Nuclear Option Tactical Tools ☢️
+# ☢️ NO_TOOLS ☢️
 
 ---
 
 ## About
 
-Nuclear Option Tactical Tools is an immersion and QoL focused gameplay mod.
+NO_TOOLS is a fork of [Nuclear Option Tactical Tools](https://github.com/clumzy/NO_Tactitools) (NOTT 0.7.2) by George, updated for the current version of Nuclear Option.
 
-The mod aims to enhance cockpit immersion and reduce repetitive UI actions without automating core combat mechanics, with a heavy focus on ensuring non-mod users are not at a disadvantage and a *vanilla* feel for the new functionalities.
-Every component of the mod is togglable, and you can use your keyboard and HOTAS to interact with some of the new functionalities.
+It keeps NOTT's immersion and QoL focus: less repetitive UI work, no automation of core combat, and a *vanilla* feel. Every feature can be turned on or off.
 
-I sincerely hope you enjoy the mod as much as I enjoy developing it, feel free to hit me up on [Discord](https://discord.com/channels/909034158205059082/1387441277414539316) !
+What changed compared to NOTT 0.7.2 is listed in [CHANGELOG.md](CHANGELOG.md).
 
-Fly safe,
-
-George
+All settings are documented in [CONFIG.md](CONFIG.md).
 
 ## Main features
 
 ### **Combat & Targeting Features**
 
-### 🎯 Interception vector on the target screen for single targets
-
-- Only works for single targets
-- Takes 3 seconds to spool up
-- ETA and bearing are displayed at the bottom of the target screen
-- The interception solution is not updated if the target is not tracked
-- The interception solution is reset and deactivated when you are being jammed
-- The solution is based on the target's last 3 seconds of movement to ensure this feature provides no advantage in combat
-<details>
-<summary>Screenshot :</summary>
-<IMG src="readme_content/intercept.png"  alt="1.png"/>
-</details>
-
 ### 💾 Target list handling (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - Control and navigate through your target list
 - Currently focused target is displayed on the targeting screen, as well as its information
-- The inputs used for this feature will function when the Autopilot screen is not in use
 - **Target Navigation** (Uses **MFD Nav Left/Right**):
   - **Short press** -> Cycle through selected targets (Previous/Next)
   - **Long press** -> Sort targets (Name/Distance)
@@ -78,11 +61,19 @@ George
 - Direct-select weapon slots via dedicated buttons (0–5)
 - Slot order is based on the order weapons are first shown on the loadout screen
 
-### 💥 Separate, dedicated buttons for Flares and Jammer selection (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
+### 💥 Hold-to-deploy buttons for Flares and Jammer (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - Can be assigned to any peripheral button
+- While held, the button selects flares or jammer and deploys it, like holding the game's own *Countermeasures* button
+- If both are held, flares take priority
 
 ### **Quality-of-Life Features**
+
+### ⛽ Fuel HUD
+
+- Shows `FUEL: xx %` below the G readout, with `AFT` (afterburner) or `ABK` (airbrake) on the line below
+- Works in both the legacy HUD and the 3D HUD
+- Turns orange at 25 % and red below 10 %
 
 ### 📊 Weapon & Countermeasure Display MFD (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
@@ -138,70 +129,7 @@ George
 <IMG src="readme_content/horizon.png"  alt="1.png"/>
 </details>
 
-### 🛬 ILS Widget on the HUD
-- Shows an ILS widget on the HUD when you are cleared for landing at a friendly runway
-- The widget ranges from -1° to +1°, this setting is configurable
-- The widget's position is adjustable in Config Manager
-<details>
-<summary>Screenshot :</summary>
-<IMG src="readme_content/ils.png"  alt="1.png"/>
-</details>
-
-### ⚖️ Bank Indicator on the HUD
-- Shows a bank angle indicator on the HUD at all times
-- The indicator ranges from -45° to +45°, the max angle is configurable
-  - The preferred setting for the max angle is 45° since the needle will always point to the ground
-- The indicator's position is adjustable in Config Manager
-- The number of notches adapts to the max angle setting
-- The transparency is configurable
-- You can select for which airframe you want the Bank Indicator to display by editing an included config file
-  - The default airframes for this feature are:
-    - SAH-46 Chicane
-    - VL-49 Tarantula
-    - UH-80 Ibis
-    - CI-22 Cricket
-    - EW-1 Medusa
-    - SFB-81
-    - A-19 Brawler
-<details>
-<summary>Screenshot :</summary>
-<IMG src="readme_content/slipskid.png"  alt="1.png"/>
-</details>
-
-### ↗️ Slip/Skid Indicator on the HUD
-- Shows a slip/skid indicator on the HUD at all times
-- The indicator calculates the ratio between the lateral acceleration and the upwards acceleration to determine if you are slipping or skidding, and in which direction
-- The sensitivity of the indicator (ratio at max offset) is adjustable in Config Manager
-- The damping of the indicator is adjustable in Config Manager
-- The indicator's position is adjustable in Config Manager
-- The transparency is configurable
-- You can select for which airframe you want the Slip/Skid Indicator to display by editing an included config file
-  - The default airframes for this feature are:
-    - SAH-46 Chicane
-    - VL-49 Tarantula
-    - UH-80 Ibis
-    - CI-22 Cricket
-    - EW-1 Medusa
-    - SFB-81
-    - A-19 Brawler
-<details>
-<summary>Screenshot :</summary>
-<IMG src="readme_content/slipskid.png"  alt="1.png"/>
-</details>
-
 ### **Cosmetic & Enhancement Features**
-
-### 🎨 Cockpit MFD color customization
-
-- Set main and texts MFD colors
-- Optional alternative attitude (horizon/ground) colors
-- Works with vanilla and modded cockpit UI elements
-- The MFD main color is updated in real time ingame
-<details>
-<summary>Screenshots :</summary>
-<IMG src="readme_content/mfd1.png"  alt="1.png"/>
-<IMG src="readme_content/mfd2.png"  alt="2.png"/>
-</details>
 
 ### ⚡ Boot Screen animation
 
@@ -215,56 +143,6 @@ George
 - Adds a button that smoothly resets the cockpit's camera FOV to it's set default value when pressed
   - The reset speed is configurable in Config Manager
 - Adds a button that focuses the cockpit's camera on the closest airbase when held
-
-### **Mod Compatibility Features**
-
-### 🛩️ NOAutopilot Control Menu (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
-
-- Full HOTAS-friendly menu navigation for the [NOAutopilot mod](https://github.com/qwerty1423/no-autopilot-mod) with intuitive short/long press inputs
-- Toggleables are visually indicated on the new MFD menu
-- **Opening/Closing the menu** (Uses **MFD Nav Toggle Screens**):
-  - **Short press** -> Open/Close the menu
-- **Menu Navigation** (Uses **MFD Nav Up/Down/Left/Right**):
-  - **Short press** -> Single-step navigation
-  - **Long press** -> Continuous navigation
-- **Staged Value Adjustment** (Uses **MFD Nav Enter** on +/- buttons):
-  - **Short press** -> Increment/decrement by 1 step
-  - **Long press** -> Rapid adjustment
-- **Set Staged Value to Current** (Uses **MFD Nav Enter** on staged value fields):
-  - Loads current flight values into editable fields, rounded to appropriate increments
-- **Clear Staged Value** (Uses **MFD Nav Enter** on C buttons):
-  - **Short press** -> Resets individual parameters to OFF state
-  - **Long press** -> Resets all parameters to OFF state and disengages entire autopilot
-- **Apply Staged Values** (Uses **MFD Nav Enter** on SET button):
-  - Commits all staged values to the autopilot system
-- **Speed Mode Toggle** (Uses **MFD Nav Enter** on Target Speed value field):
-  - **Long press** -> Switches between **Mach** and **True Air Speed (TAS)** modes
-- **Navigation Mode Toggle** (Uses **MFD Nav Enter** on Target Bearing value field):
-  - **Long press** -> Enables/disables autopilot bearing hold mode
-- **Extreme Throttle Toggle** (Uses **MFD Nav Enter** on Target Climb Rate value field):
-  - **Long press** -> Allows autopilot to command full throttle range when enabled
-- **System Toggles** (Uses **MFD Nav Enter** on specific buttons):
-  - **Autopilot** -> Engage/disengage entire autopilot
-  - **Auto-Jammer** -> Toggle automatic countermeasure deployment
-  - **GCAS** -> Ground Collision Avoidance System on/off with status indication
-
-<details>
-<summary>Screenshots :</summary>
-<IMG src="readme_content/autopilot1.png"  alt="1.png"/>
-<IMG src="readme_content/autopilot2.png"  alt="2.png"/>
-</details>
-
-### **Deprecated Features**
-
-### 🛡️ AA unit icon recolor on the main map (**DEPRECATED**)
-
-- **I recommend you switch to the excellent Vanilla Icons Plus mod for the same
-functionnality and more**
-- **Download it [here](https://discord.com/channels/909034158205059082/1465420909295697942)**
-- **Current mod users should deactivate the feature using Config Manager**
-- Enemy AA units are recolored on the main map
-- The color is configurable
-- You can select which units are recolored by editing an included config file
 
 ## Installing
 
@@ -288,70 +166,50 @@ functionnality and more**
 
 ### :three: Installing the mod
 
-- Download Nuclear Option Tactical Tools [here](https://github.com/clumzy/NO_Tactitools/releases)
+- Download NO_TOOLS [here](https://github.com/polachp/NO_Tools/releases)
 - Extract the content of the ZIP file in *Nuclear Option/BepInEx/plugins* (where Configuration Manager is already located)
-- The plugins folder should now have a new folder called *NOTT* inside
+- The plugins folder should now have a new folder called *NO_TOOLS* inside
+- If you have NOTT installed, remove its *NO_Tactitools* folder first: both mods patch the same things
+- To build from source, run `dotnet build -c Release` in the *NO_Tools* project folder. It builds straight into the game's *BepInEx/plugins/NO_TOOLS* folder (default Steam path; override with `-p:GameDirectory=...`)
 
 ## Configuring the mod
 
 ### How to activate/deactivate and configure features
 
 - Open Configuration Manager once the main menu of Nuclear Option is loaded
-- Click on the *NOTT* tab
+- Click on the *NO_TOOLS* tab
 - Hovering your mouse over each setting will give you more details
 - Disable/Enable the components you want, and edit their settings if appliable
 - **RESTART THE WHOLE GAME** (activated mod components are patched on game start)
 
-### Advanced configuration (Unit Icon Recolor, Artificial Horizon, Slip Indicator, Bank Indicator)
+### Advanced configuration (Artificial Horizon)
 
-You can configure these modules using text files located in the mod's folder.
-As time goes on I will allow more features to be precisely configured using text files.
-
-- Open the *config* folder located in *Nuclear Option/BepInEx/plugins/NOTT*
-- Open the two text files and follow the instructions in the comments (comments start with *//*)
+- Open the *config* folder located in *Nuclear Option/BepInEx/plugins/NO_TOOLS*
+- Open the text file and follow the instructions in the comments (comments start with *//*)
 
 ### How to setup the mod to use your peripherals
 
 - Open Configuration Manager once the main menu of Nuclear Option is loaded
-- Click on the *NOTT* tab
+- Click on the *NO_TOOLS* tab
 - Bind the controls as you would in-game
   - Press ESC to cancel the assignement
-  - Press SUPPR to clear the assignement
+  - Press Delete to clear the assignement
 - That's it !
-
-## Compatibility
-
-### Compatible mods
-
-- **QoL** (qol_1.1.6.1b3)
-- **FQ-106** Kestrel (fq106_2.0.2)
-- **Vanilla Icons PLUS** (VanillaIconsPLUS_1.5.1)
-- **NOAutopilot** (NOAutopilot v4.17.1)
-- **ThirdPersonHud** (ThirdPersonHud v1.2.2)
 
 ## Common issues
 
 ### I've activated/deactivated a feature but I don't see any change ingame
 
-Restart the game, **I BEG YOU**.
+Restart the whole game. Features are patched in at startup.
 
-## Contributing
+## Reporting bugs
 
-### Reporting bugs
-
-- You can either send me a DM on Discord (look for *cleunaygeorges*), or report it in [the mod's thread](https://discord.com/channels/909034158205059082/1387441277414539316)
-- You can also submit an issue on GitHub
-- When submitting bugs, I request that you provide two files :
+- Open an issue on [GitHub](https://github.com/polachp/NO_Tools/issues)
+- Attach two files:
   - *LogOutput.log*, found in *[your steam folder]/steamapps/common/Nuclear Option/BepInEx/*
   - *Player.log*, found in *[your user folder]/AppData/LocalLow/Shockfront/NuclearOption/*
-- Please be as descriptive as possible so that I can reproduce the bug
-- **NO LOGS, NO HELP**
+- Bugs in features NO_TOOLS did not change may also exist in the original NOTT, but please report them here, not to George
 
-### Contributing to the mod
+## Credits
 
-- Feel free to suggest additions
-- You can also submit a pull request if you want to help me develop the mod !
-
-## FAQ
-
-*Coming soon*
+NO_TOOLS is based on [NO Tactical Tools](https://github.com/clumzy/NO_Tactitools) by George (*cleunaygeorges*). See [LICENSE](LICENSE).

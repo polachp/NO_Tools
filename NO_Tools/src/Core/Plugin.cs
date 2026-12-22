@@ -13,7 +13,7 @@ using NO_Tactitools.UI.HUD;
 using BepInEx.Bootstrap;
 
 namespace NO_Tactitools.Core {
-    [BepInPlugin("NO_TOOLS", "NO_TOOLS", "0.7.2")]
+    [BepInPlugin("NO_TOOLS", "NO_TOOLS", MyPluginInfo.PLUGIN_VERSION)]
     public class Plugin : BaseUnityPlugin {
         public static Harmony harmony;
         public static RewiredInputConfig MFDNavEnter;

@@ -11,14 +11,14 @@ Pracovní plán. Postupujeme shora dolů, hotové položky se odškrtávají.
 
 ## 2. Repo a build
 - [ ] Přejmenovat lokální složku `NO_Tactitools` → `NO_Tools` (udělá uživatel mimo běžící session)
-- [ ] Přejmenovat vnitřní projekt: složka, `.sln`, `.csproj` → `NO_Tools`
-- [ ] Zjednodušit build: výchozí `GameDirectory` = standardní cesta Steamu, odstranit autorovy targety (zip přes 7-Zip, spuštění hry po buildu), aby stačilo `dotnet build -c Release`
-- [ ] Build rovnou nasadí do `BepInEx\plugins\NO_TOOLS\` (dnes se kopíruje ručně z `bin/out`)
-- [ ] Vlastní verzování: `0.7.2` → `1.0.0` (`BepInPlugin` + `<Version>` v csproj)
+- [x] Přejmenovat vnitřní projekt: složka, `.sln`, `.csproj` → `NO_Tools`
+- [x] Zjednodušit build: výchozí `GameDirectory` = standardní cesta Steamu, odstranit autorovy targety (zip přes 7-Zip, spuštění hry po buildu), aby stačilo `dotnet build -c Release`
+- [x] Build rovnou nasadí do `BepInEx\plugins\NO_TOOLS\` (dnes se kopíruje ručně z `bin/out`)
+- [x] Vlastní verzování: `0.7.2` → `1.0.0` (`BepInPlugin` + `<Version>` v csproj)
 
 ## 3. Dokumentace
-- [ ] Přepsat `README.md` pro NO_TOOLS: co mod je, instalace, odkaz na `CONFIG.md`, bez odstraněných funkcí
-- [ ] Changelog NO_TOOLS (co se změnilo oproti NOTT 0.7.2)
+- [x] Přepsat `README.md` pro NO_TOOLS: co mod je, instalace, odkaz na `CONFIG.md`, bez odstraněných funkcí
+- [x] Changelog NO_TOOLS (co se změnilo oproti NOTT 0.7.2)
 
 ## 4. Ověření ve hře
 Ověřeno: Countermeasures (držení), Fuel HUD, Target List, načtení bez chyb.
