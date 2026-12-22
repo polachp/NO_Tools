@@ -156,6 +156,7 @@ Shows your loadout on the main MFD after a slot switch.
 
 | Key | Default | Description |
 |---|---|---|
+| `Custom Cursor - Enabled` | `true` | Replaces the mouse cursor with `plugins\NO_TOOLS\assets\cursor\cursor.png` (hotspot = image center, 15x15 by default, odd sizes give an exact center pixel). Replace that PNG (transparent background) to use your own cursor. Applies immediately. |
 | `Debug Mode - Enabled` | `true` | Verbose output to `BepInEx\LogOutput.log`. Turn it off (`false`) for normal play. Errors are always logged. |
 
 ## Text config files

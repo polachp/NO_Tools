@@ -75,6 +75,16 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Works in both the legacy HUD and the 3D HUD
 - Turns orange at 25 % and red below 10 %
 
+### Gun Dot Sight
+
+- Replaces the gun boresight cross with a tiny 4-pixel cross (hollow center) in the primary HUD color
+- Works in both the legacy HUD and the 3D HUD; visibility stays the game's (shown while the gun is selected)
+
+### Custom Cursor
+
+- Replaces the mouse cursor with `assets/cursor/cursor.png` in the mod folder (a small green cross by default)
+- Use your own cursor by replacing the PNG (transparent background, 15x15 by default, odd sizes give an exact center pixel, hotspot = image center)
+
 ### 📊 Weapon & Countermeasure Display MFD (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - Shows flares/jammer status, current weapon name, and ammo in the cockpit
@@ -213,3 +223,5 @@ Restart the whole game. Features are patched in at startup.
 ## Credits
 
 NO_TOOLS is based on [NO Tactical Tools](https://github.com/clumzy/NO_Tactitools) by George (*cleunaygeorges*). See [LICENSE](LICENSE).
+
+The Custom Cursor feature is inspired by [NOCursorOverride](https://github.com/KopterBuzz/NOCursorOverride) by KopterBuzz (reimplemented, no code or assets copied).

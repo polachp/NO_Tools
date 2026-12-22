@@ -60,6 +60,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> fuelHudEnabled;
         public static ConfigEntry<float> fuelHudOffset3D;
         public static ConfigEntry<bool> gunDotSightEnabled;
+        public static ConfigEntry<bool> customCursorEnabled;
         public static ConfigEntry<bool> debugModeEnabled;
         internal static new ManualLogSource Logger;
         public static Plugin Instance;
@@ -353,6 +354,16 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
+            // Custom Cursor settings
+            customCursorEnabled = Config.Bind("Custom Cursor",
+                "Custom Cursor - Enabled",
+                true,
+                new ConfigDescription(
+                    "Replace the mouse cursor with assets/cursor/cursor.png from the mod folder (hotspot = image center). Applies immediately.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 0
+                    }));
             // Debug Mode settings
             debugModeEnabled = Config.Bind("Debug Mode",
                 "Debug Mode - Enabled",
@@ -441,6 +452,9 @@ namespace NO_Tactitools.Core {
                 Log($"Camera Tweaks is enabled, patching...");
                 harmony.PatchAll(typeof(CameraTweaksPlugin));
             }
+            // Custom Cursor (no patch: sets the hardware cursor once)
+            NO_Tactitools.UI.CustomCursor.Apply();
+            customCursorEnabled.SettingChanged += (_, _) => NO_Tactitools.UI.CustomCursor.Apply();
             //Finished patching
             //Load audio assets
             Log("Loading audio assets...");
