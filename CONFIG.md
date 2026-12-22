@@ -37,7 +37,8 @@ Shared buttons for Target List Controller and CM & Weapon Display. This section 
 | `MFD Nav - Enter` | Target List: short = deselect current target, long = keep only the current target |
 | `MFD Nav - Up` | Target List: long = save target group, short = recall target group |
 | `MFD Nav - Down` | Target List: short = keep only data-linked targets, long = keep the closest targets based on available ammo |
-| `MFD Nav - Left` / `Right` | Target List: short = previous/next target, long = sort targets (name/distance) |
+| `MFD Nav - Left` | Target List: short = previous target, long = sort targets by name |
+| `MFD Nav - Right` | Target List: short = next target, long = sort targets by distance |
 
 ### Countermeasures
 | Key | Default | Description |
@@ -78,6 +79,13 @@ Shows `FUEL: xx %` below the G readout, with `AFT` (full throttle with afterburn
 |---|---|---|
 | `Fuel HUD - Enabled` | `true` | Feature toggle |
 | `Fuel HUD - 3D HUD Vertical Offset` | `-5` | Vertical offset of the text in the 3D HUD (negative = lower). Applies immediately. |
+
+### Gun Dot Sight (NO_TOOLS)
+Replaces the gun boresight cross with a tiny 4-pixel cross (hollow center) in the primary HUD color, in both the legacy and the 3D HUD. It shows whenever the gun is selected, with or without a target, and hides with the gear down (game behavior). The sight no longer changes color when the lead lines up; the lead pipper and SHOOT hint work as before.
+
+| Key | Default | Description |
+|---|---|---|
+| `Gun Dot Sight - Enabled` | `true` | Feature toggle |
 
 ---
 

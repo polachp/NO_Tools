@@ -59,6 +59,7 @@ namespace NO_Tactitools.Core {
         public static RewiredInputConfig lookAtNearestAirbase;
         public static ConfigEntry<bool> fuelHudEnabled;
         public static ConfigEntry<float> fuelHudOffset3D;
+        public static ConfigEntry<bool> gunDotSightEnabled;
         public static ConfigEntry<bool> debugModeEnabled;
         internal static new ManualLogSource Logger;
         public static Plugin Instance;
@@ -70,12 +71,12 @@ namespace NO_Tactitools.Core {
         private void Awake() {
             Instance = this;
             // MFD Nav
-            MFDNavEnter = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Enter", "Input you want to assign for MFD Nav - Enter", 0);
-            MFDNavUp = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Up", "Input you want to assign for MFD Nav - Up", -1);
-            MFDNavDown = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Down", "Input you want to assign for MFD Nav - Down", -2);
-            MFDNavLeft = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Left", "Input you want to assign for MFD Nav - Left", -3);
-            MFDNavRight = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Right", "Input you want to assign for MFD Nav - Right", -4);
-            MFDNavToggle = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Toggle Screens", "Input you want to assign for toggling MFD screens", 1);
+            MFDNavEnter = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Enter", "Target List: short press = deselect current target, long press = keep ONLY current target", 0);
+            MFDNavUp = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Up", "Target List: short press = recall saved target group, long press = save target group", -1);
+            MFDNavDown = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Down", "Target List: short press = keep only data-linked targets, long press = keep closest targets based on available ammo count", -2);
+            MFDNavLeft = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Left", "Target List: short press = previous target, long press = sort targets by name", -3);
+            MFDNavRight = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Right", "Target List: short press = next target, long press = sort targets by distance", -4);
+            MFDNavToggle = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Toggle Screens", "CM & Weapon Display: long press = toggle between the mod display and the original MFD content", 1);
 
             // Target Recall settings
             targetListControllerEnabled = Config.Bind("Target List Controller", //Category
@@ -342,6 +343,16 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
+            // Gun Dot Sight settings
+            gunDotSightEnabled = Config.Bind("Gun Dot Sight",
+                "Gun Dot Sight - Enabled",
+                true,
+                new ConfigDescription(
+                    "Replace the gun boresight cross with a tiny 4-pixel cross in the primary HUD color (legacy and 3D HUD). Requires restart.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 0
+                    }));
             // Debug Mode settings
             debugModeEnabled = Config.Bind("Debug Mode",
                 "Debug Mode - Enabled",
@@ -415,6 +426,14 @@ namespace NO_Tactitools.Core {
             if (fuelHudEnabled.Value) {
                 Log($"Fuel HUD is enabled, patching...");
                 harmony.PatchAll(typeof(FuelHudPlugin));
+            }
+            // Patch Gun Dot Sight
+            if (gunDotSightEnabled.Value) {
+                Log($"Gun Dot Sight is enabled, patching...");
+                harmony.PatchAll(typeof(GunDotSight.LegacyInitPatch));
+                harmony.PatchAll(typeof(GunDotSight.LegacyUpdatePatch));
+                harmony.PatchAll(typeof(GunDotSight.PhysicalInitPatch));
+                harmony.PatchAll(typeof(GunDotSight.PhysicalUpdatePatch));
             }
             // CAMERA TWEAKS PATCHES
             // Patch Camera Tweaks
