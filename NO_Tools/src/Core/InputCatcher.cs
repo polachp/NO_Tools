@@ -185,53 +185,50 @@ class ControllerInputInterceptionPatch {
             || GameBindings.GameState.IsGamePaused()) {
             return;
         }
-        foreach (Controller controller in InputCatcher.controllerInputs.Keys) {
-            if (controller.name.Trim() == "Keyboard"
-                || controller.name.Trim() == "Mouse") {
-                if (GameBindings.GameState.IsChatboxActive()) {
-                    continue; // Don't process keyboard inputs if chatbox is active
+        if (!InputCatcher.controllerInputs.TryGetValue(__instance, out List<ControllerInput> buttons)) return;
+        string name = __instance.name.Trim();
+        if ((name == "Keyboard" || name == "Mouse") && GameBindings.GameState.IsChatboxActive()) {
+            return; // Don't process keyboard inputs if chatbox is active
+        }
+        // index loop instead of foreach over a copy: no allocation per poll; callbacks may rebind and shrink the list
+        for (int i = 0; i < buttons.Count; i++) {
+            ControllerInput button = buttons[i];
+            try {
+                button.currentButtonState = __instance.Buttons[button.buttonNumber].value;
+                if (!button.previousButtonState && button.currentButtonState) {
+                    // Button just pressed
+                    button.buttonPressTime = Time.time;
+                    button.longPressHandled = false;
+                    button.holdLongHandled = false;
                 }
+                else if (button.previousButtonState && button.currentButtonState) {
+                    // Button is being held down
+                    float holdDuration = Time.time - button.buttonPressTime;
+                    if (holdDuration >= button.registration.longPressThreshold && !button.longPressHandled && button.registration.onLongPress != null) {
+                        Plugin.Log($"[IC] Long press detected on button {button.buttonNumber.ToString()}");
+                        button.registration.onLongPress?.Invoke();
+                        button.longPressHandled = true;
+                    }
+                    else if (holdDuration < button.registration.longPressThreshold && button.registration.onHold != null) {
+                        if (!button.holdLongHandled) {
+                            Plugin.Log($"[IC] Hold detected on button {button.buttonNumber.ToString()}");
+                            button.holdLongHandled = true;
+                        }
+                        button.registration.onHold?.Invoke();
+                    }
+                }
+                else if (button.previousButtonState && !button.currentButtonState && button.registration.onShortPress != null) {
+                    // Button just released
+                    if (!button.longPressHandled) {
+                        Plugin.Log($"[IC] Short press detected on button {button.buttonNumber.ToString()}");
+                        button.registration.onShortPress?.Invoke();
+                    }
+                }
+                button.previousButtonState = button.currentButtonState;
             }
-            if (__instance == controller) {
-                foreach (ControllerInput button in InputCatcher.controllerInputs[controller].ToList()) {
-                    try {
-                        button.currentButtonState = __instance.Buttons[button.buttonNumber].value;
-                        if (!button.previousButtonState && button.currentButtonState) {
-                            // Button just pressed
-                            button.buttonPressTime = Time.time;
-                            button.longPressHandled = false;
-                            button.holdLongHandled = false;
-                        }
-                        else if (button.previousButtonState && button.currentButtonState) {
-                            // Button is being held down
-                            float holdDuration = Time.time - button.buttonPressTime;
-                            if (holdDuration >= button.registration.longPressThreshold && !button.longPressHandled && button.registration.onLongPress != null) {
-                                Plugin.Log($"[IC] Long press detected on button {button.buttonNumber.ToString()}");
-                                button.registration.onLongPress?.Invoke();
-                                button.longPressHandled = true;
-                            }
-                            else if (holdDuration < button.registration.longPressThreshold && button.registration.onHold != null) {
-                                if (!button.holdLongHandled) {
-                                    Plugin.Log($"[IC] Hold detected on button {button.buttonNumber.ToString()}");
-                                    button.holdLongHandled = true;
-                                }
-                                button.registration.onHold?.Invoke();
-                            }
-                        }
-                        else if (button.previousButtonState && !button.currentButtonState && button.registration.onShortPress != null) {
-                            // Button just released
-                            if (!button.longPressHandled) {
-                                Plugin.Log($"[IC] Short press detected on button {button.buttonNumber.ToString()}");
-                                button.registration.onShortPress?.Invoke();
-                            }
-                        }
-                        button.previousButtonState = button.currentButtonState;
-                    }
-                    catch (ArgumentOutOfRangeException) {
-                        Plugin.Log("[IC] Error processing button " + button.buttonNumber.ToString() + " on controller" + __instance.name.Trim().ToString() + ". Removing from registered inputs.");
-                        InputCatcher.controllerInputs[controller].Remove(button);
-                    }
-                }
+            catch (ArgumentOutOfRangeException) {
+                Plugin.Log("[IC] Error processing button " + button.buttonNumber.ToString() + " on controller" + name + ". Removing from registered inputs.");
+                buttons.RemoveAt(i--);
             }
         }
         return;

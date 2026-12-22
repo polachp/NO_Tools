@@ -75,11 +75,13 @@ class AmmoConIndicatorComponent {
 
     static public class InternalState {
         static public Dictionary<Missile, Unit> activeMissiles = [];
+        static public Dictionary<Image, GameObject> trackerDots = []; // per target box, cleared on platform start
         public static readonly TraverseCache<TargetScreenUI, List<Image>> _targetBoxesCache = new("targetBoxes");
     }
 
     static public class DisplayEngine {
         public static void Init() {
+            InternalState.trackerDots.Clear();
         }
 
         public static void Update() {
@@ -101,15 +103,20 @@ class AmmoConIndicatorComponent {
             for (int i = 0; i < targets.Count; i++) {
                 bool isTracked = InternalState.activeMissiles.ContainsValue(targets[i]);
 
-                UIBindings.Draw.UIRectangle trackerDot = new(
-                    "TrackerDot",
-                    new Vector2(-5, -30),
-                    new Vector2(5, -40),
-                    fillColor: new Color(0f, 1f, 0f, 0.95f),
-                    UIParent: targetIcons[i].rectTransform
-                );
-                trackerDot.GetGameObject().SetActive(isTracked);
-                trackerDot.GetImageComponent().raycastTarget = false;
+                Image box = targetIcons[i];
+                if (!InternalState.trackerDots.TryGetValue(box, out GameObject dot) || dot == null) {
+                    UIBindings.Draw.UIRectangle trackerDot = new(
+                        "TrackerDot",
+                        new Vector2(-5, -30),
+                        new Vector2(5, -40),
+                        fillColor: new Color(0f, 1f, 0f, 0.95f),
+                        UIParent: box.rectTransform
+                    );
+                    trackerDot.GetImageComponent().raycastTarget = false;
+                    dot = trackerDot.GetGameObject();
+                    InternalState.trackerDots[box] = dot;
+                }
+                if (dot.activeSelf != isTracked) dot.SetActive(isTracked);
             }
         }
     }

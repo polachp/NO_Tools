@@ -76,7 +76,8 @@ public class GameBindings {
             
             public static global::Aircraft GetAircraft(bool silent = false) {
                 try {
-                    return SceneSingleton<CombatHUD>.i.aircraft;
+                    CombatHUD hud = SceneSingleton<CombatHUD>.i;
+                    return hud != null ? hud.aircraft : null; // no exception in menus (called per input poll)
                 }
                 catch (NullReferenceException e) {
                     if (!silent)
