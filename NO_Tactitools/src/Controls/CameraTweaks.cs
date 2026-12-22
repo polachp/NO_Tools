@@ -34,7 +34,7 @@ class CameraTweaksPlugin {
         }
     }
 
-    private static TraverseCache<CameraCockpitState, bool> _padlockCache = new("padlock");
+    private static TraverseCache<CameraCockpitState, bool> _padlockCache = new("padLock");
     private static TraverseCache<CameraCockpitState, float> _panViewCache = new("panView");
     private static TraverseCache<CameraCockpitState, float> _tiltViewCache = new("tiltView");
     private static AirbaseOverlay _airbaseOverlayCached = null;

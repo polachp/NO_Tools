@@ -159,12 +159,6 @@ The `plugins\NO_TOOLS\config\` folder contains a list of aircraft. Lines startin
 |---|---|
 | `ArtificialHorizon_AuthorizedPlatforms.txt` | Aircraft that show the Artificial Horizon |
 
-## Known limitations with the current game version
+## Verification status
 
-The mod is based on the upstream code from 08/2026. Since then the game has renamed some internal methods and fields these features rely on, so they may not work:
-
-- **Unit Marker Distance Indicator** (`HUDUnitMarker.UpdatePosition` is missing)
-- **Camera Tweaks**: the padlock part
-- **Target List Controller**: the selection sound
-
-Countermeasures, Fuel HUD and controller input are verified on the 12/2026 game version.
+Countermeasures, Fuel HUD and controller input are verified in game on the 12/2026 game version. All other features compile against the current game and their patch targets exist, but they have not been tested in game yet.
