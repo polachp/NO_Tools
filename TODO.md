@@ -1,13 +1,12 @@
 # NO_TOOLS – TODO
 
 Pracovní plán. Postupujeme shora dolů, hotové položky se odškrtávají.
-(`TODO.txt` je původní changelog upstreamu NOTT, ten neměníme.)
 
 ## 1. Úklid po zprovoznění
 - [x] Vypnout `Debug Mode` v `NO_TOOLS.cfg`
 - [x] Smazat sirotčí sekci `[MFD Color]` z `NO_TOOLS.cfg`
 - [x] Smazat `NO_Tactitools-handoff.md` a `_dl\noap\` (NOAutopilot DLL už není potřeba)
-- [ ] Push commitů na GitHub (`polachp/NO_Tools`)
+- [x] Push commitů na GitHub (`polachp/NO_Tools`)
 
 ## 2. Repo a build
 - [ ] Přejmenovat lokální složku `NO_Tactitools` → `NO_Tools` (udělá uživatel mimo běžící session)
