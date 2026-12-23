@@ -40,9 +40,6 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<int> unitDistanceThreshold;
         public static ConfigEntry<bool> unitDistanceSoundEnabled;
         public static ConfigEntry<bool> deliveryCheckerEnabled;
-        public static ConfigEntry<bool> bootScreenEnabled;
-        public static ConfigEntry<bool> artificialHorizonEnabled;
-        public static ConfigEntry<float> artificialHorizonTransparency;
         public static ConfigEntry<bool> loadoutPreviewEnabled;
         public static ConfigEntry<bool> loadoutPreviewOnlyShowOnBoot;
         public static ConfigEntry<float> loadoutPreviewDuration;
@@ -181,35 +178,6 @@ namespace NO_Tactitools.Core {
                 new ConfigDescription(
                     "Enable or disable the Delivery Checker feature.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Boot Screen settings
-            bootScreenEnabled = Config.Bind("Boot Screen Animation",
-                "Boot Screen Animation - Enabled",
-                true,
-                new ConfigDescription(
-                    "Enable or disable the Boot Screen Animation feature.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Artificial Horizon settings
-            artificialHorizonEnabled = Config.Bind("Artificial Horizon",
-                "Artificial Horizon - Enabled",
-                true,
-                new ConfigDescription(
-                    "Enable or disable the Artificial Horizon feature.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
-            artificialHorizonTransparency = Config.Bind("Artificial Horizon",
-                "Artificial Horizon - Transparency",
-                0.4f,
-                new ConfigDescription(
-                    "Transparency level for the Artificial Horizon display (0.2 = almost transparent, 0.8 = vanilla opaque).",
-                    new AcceptableValueRange<float>(0.2f, 0.8f),
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
@@ -375,6 +343,7 @@ namespace NO_Tactitools.Core {
             // CORE PATCHES
             harmony.PatchAll(typeof(RegisterControllerPatch));
             harmony.PatchAll(typeof(ControllerInputInterceptionPatch));
+            harmony.PatchAll(typeof(LoadingScreenFix)); // game bug fix, always on
             //harmony.PatchAll(typeof(TestInput));
             // CONTROL PATCHES
             // Patch Target List Controller
@@ -414,22 +383,11 @@ namespace NO_Tactitools.Core {
                 Log("Ammo Conservation Indicator is enabled, patching...");
                 harmony.PatchAll(typeof(AmmoConIndicatorPlugin));
             }
-            // we load this one last so that the boot applies to the elements we add to the cockpit as well
-            // Patch Boot Screen
-            if (bootScreenEnabled.Value) {
-                Log($"Boot Screen is enabled, patching...");
-                harmony.PatchAll(typeof(BootScreenPlugin));
-            }
             // HMD DISPLAY PATCHES
             // Patch Unit Distance
             if (unitDistanceEnabled.Value) {
                 Log($"Unit Marker Distance Indicator is enabled, patching...");
                 harmony.PatchAll(typeof(UnitDistancePlugin));
-            }
-            // Patch Artificial Horizon
-            if (artificialHorizonEnabled.Value) {
-                Log($"Artificial Horizon is enabled, patching...");
-                harmony.PatchAll(typeof(ArtificialHorizonPlugin));
             }
             // HUD DISPLAY PATCHES
             // MAP DISPLAY PATCHES

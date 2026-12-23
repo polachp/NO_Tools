@@ -66,15 +66,13 @@ public class LoadoutPreviewComponent {
             if (GameBindings.GameState.IsGamePaused() || GameBindings.Player.Aircraft.GetAircraft() == null || !InternalState.hasStations || !InternalState.isAircraftRecognized)
                 return;
             if (InternalState.onlyShowOnBoot 
-                && InternalState.neverShown 
-                && BootScreenComponent.InternalState.hasBooted) {
+                && InternalState.neverShown) {
                 InternalState.lastUpdateTime = Time.time;
                 InternalState.currentWeaponStation = GameBindings.Player.Aircraft.Weapons.GetActiveStationName();
                 InternalState.neverShown = false;
             }
             else if (
                 InternalState.currentWeaponStation != GameBindings.Player.Aircraft.Weapons.GetActiveStationName() 
-                && BootScreenComponent.InternalState.hasBooted 
                 && !InternalState.onlyShowOnBoot) {
                 InternalState.lastUpdateTime = Time.time;
                 InternalState.currentWeaponStation = GameBindings.Player.Aircraft.Weapons.GetActiveStationName();

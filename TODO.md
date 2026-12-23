@@ -27,8 +27,6 @@ Zbývá vyzkoušet:
 - [ ] Loadout Preview (MFD i HMD)
 - [ ] Delivery Checker
 - [ ] Ammo Conservation Indicator
-- [ ] Boot Screen Animation
-- [ ] Artificial Horizon
 - [ ] Unit Marker Distance Indicator (+ zvuk)
 - [ ] Camera Tweaks (reset FOV, pohled na letiště, padlock)
 

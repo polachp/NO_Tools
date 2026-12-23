@@ -91,14 +91,6 @@ Replaces the gun boresight cross with a tiny 4-pixel cross (hollow center) in th
 
 ## HMD (helmet)
 
-### Artificial Horizon
-Horizon line and cardinal directions on the HMD.
-
-| Key | Default | Range | Description |
-|---|---|---|---|
-| `Artificial Horizon - Enabled` | `true` | | Feature toggle |
-| `Artificial Horizon - Transparency` | `0.4` | 0.2–0.8 | Transparency |
-
 ### Unit Marker Distance Indicator
 An enemy aircraft's icon on the HMD turns to point downward once it is closer than the set distance.
 
@@ -145,11 +137,6 @@ Shows your loadout on the main MFD after a slot switch.
 |---|---|---|
 | `Ammo Conservation Indicator - Enabled` | `true` | Green dot below a target that your munitions are already tracking |
 
-### Boot Screen Animation
-| Key | Default | Description |
-|---|---|---|
-| `Boot Screen Animation - Enabled` | `true` | 2-second MFD boot animation when the aircraft starts |
-
 ---
 
 ## Other
@@ -158,14 +145,6 @@ Shows your loadout on the main MFD after a slot switch.
 |---|---|---|
 | `Custom Cursor - Enabled` | `true` | Replaces the mouse cursor with `plugins\NO_TOOLS\assets\cursor\cursor.png` (hotspot = image center, 15x15 by default, odd sizes give an exact center pixel). Replace that PNG (transparent background) to use your own cursor. Applies immediately. |
 | `Debug Mode - Enabled` | `true` | Verbose output to `BepInEx\LogOutput.log`. Turn it off (`false`) for normal play. Errors are always logged. |
-
-## Text config files
-
-The `plugins\NO_TOOLS\config\` folder contains a list of aircraft. Lines starting with `//` are disabled. Uncomment a line to add that aircraft to the list.
-
-| File | Controls |
-|---|---|
-| `ArtificialHorizon_AuthorizedPlatforms.txt` | Aircraft that show the Artificial Horizon |
 
 ## Verification status
 

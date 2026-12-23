@@ -85,6 +85,11 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Replaces the mouse cursor with `assets/cursor/cursor.png` in the mod folder (a small green cross by default)
 - Use your own cursor by replacing the PNG (transparent background, 15x15 by default, odd sizes give an exact center pixel, hotspot = image center)
 
+### Game fix: stuck 3D HUD loading screen
+
+- When the game skips the cockpit boot sequence, its 3D HUD loading screen (`[VeryLongAndVeryCoolAppName` with a bar) could stay on the HUD forever; NO_TOOLS hides it once you are airborne
+- Always on
+
 ### 📊 Weapon & Countermeasure Display MFD (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - Shows flares/jammer status, current weapon name, and ammo in the cockpit
@@ -123,28 +128,6 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 <summary>Screenshot :</summary>
 <IMG src="readme_content/distance.png"  alt="1.png"/>
 </details>
-
-### 🧭 Artificial Horizon on the HMD
-
-- Horizon line always shown
-- Cardinal directions are indicated and hidden when in front of the main HUD
-- The transparency is configurable
-- You can select for which airframe you want the Artificial Horizon to display by editing an included config file
-  - The default airframes for this feature are:
-    - SAH-46 Chicane
-    - VL-49 Tarantula
-    - UH-80 Ibis
-<details>
-<summary>Screenshot :</summary>
-<IMG src="readme_content/horizon.png"  alt="1.png"/>
-</details>
-
-### **Cosmetic & Enhancement Features**
-
-### ⚡ Boot Screen animation
-
-- A short booting animation is displayed on airframe start
-- The animation lasts for 2 seconds
 
 ### **Camera features**
 
@@ -191,11 +174,6 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Hovering your mouse over each setting will give you more details
 - Disable/Enable the components you want, and edit their settings if appliable
 - **RESTART THE WHOLE GAME** (activated mod components are patched on game start)
-
-### Advanced configuration (Artificial Horizon)
-
-- Open the *config* folder located in *Nuclear Option/BepInEx/plugins/NO_TOOLS*
-- Open the text file and follow the instructions in the comments (comments start with *//*)
 
 ### How to setup the mod to use your peripherals
 
