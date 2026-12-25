@@ -53,13 +53,10 @@ The version is only in the csproj (`<Version>`).
 
 ## Issue area labels
 
-Each issue gets one `area:*` label. Existing:
+Each issue gets one `area:*` label:
 
 - `area:controls`: controller input, `src/Controls`
 - `area:docs`: documentation and agent instructions
-
-Proposed, not created yet (the owner creates labels):
-
 - `area:core`: rest of `src/Core`, csproj
 - `area:hud`: `src/UI/HUD`, `src/UI/HMD`, `CustomCursor.cs`
 - `area:mfd`: `src/UI/MFD`
