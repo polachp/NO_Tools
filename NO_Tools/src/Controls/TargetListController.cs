@@ -37,8 +37,8 @@ class TargetListControllerPlugin {
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavEnter,
                 0.2f,
-                onRelease: PopCurrentTarget,
-                onLongPress: KeepOnlyCurrentTarget);
+                onRelease: KeepOnlyCurrentTarget,
+                onLongPress: PopCurrentTarget);
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavDown,
                 0.2f,
