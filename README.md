@@ -24,8 +24,8 @@ All settings are documented in [CONFIG.md](CONFIG.md).
   - **Short press** -> Cycle through selected targets (Previous/Next)
   - **Long press** -> Sort targets (Name/Distance)
 - **Target Pop/Keep Only** (Uses **MFD Nav Enter**):
-  - **Short press** -> Deselect current target
-  - **Long press** -> Keep ONLY current target
+  - **Short press** -> Keep ONLY current target
+  - **Long press** -> Deselect current target
 - **Save/Recall Group** (Uses **MFD Nav Up**):
   - **Long press** -> Save target group
   - **Short press** -> Recall target group

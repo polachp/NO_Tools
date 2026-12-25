@@ -15,6 +15,9 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - Custom Cursor: replaces the mouse cursor with a PNG from the mod folder; sets only the hardware cursor, so there is no doubled cursor as in NOCursorOverride 0.0.2; the image is centered on a canvas of the system cursor size so Windows does not stretch it
 - Flares/Jammer buttons deploy while held, like the game's own *Countermeasures* button
 
+### Changed
+- Target List Controller: `MFD Nav - Enter` short press now keeps only the current target, long press deselects it (previously the other way round)
+
 ### Fixed (game bugs)
 - 3D HUD loading screen (`[VeryLongAndVeryCoolAppName` with a bar) no longer stays on the HUD when the boot sequence was skipped; it is hidden once airborne
 

@@ -34,7 +34,7 @@ Shared buttons for Target List Controller and CM & Weapon Display. This section 
 | Button | Used for |
 |---|---|
 | `MFD Nav - Toggle Screens` | CM & Weapon Display: long press toggles between the mod's display and the original MFD content |
-| `MFD Nav - Enter` | Target List: short = deselect current target, long = keep only the current target |
+| `MFD Nav - Enter` | Target List: short = keep only the current target, long = deselect current target |
 | `MFD Nav - Up` | Target List: long = save target group, short = recall target group |
 | `MFD Nav - Down` | Target List: short = keep only data-linked targets, long = keep the closest targets based on available ammo |
 | `MFD Nav - Left` | Target List: short = previous target, long = sort targets by name |

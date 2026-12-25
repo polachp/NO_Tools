@@ -69,7 +69,7 @@ namespace NO_Tactitools.Core {
         private void Awake() {
             Instance = this;
             // MFD Nav
-            MFDNavEnter = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Enter", "Target List: short press = deselect current target, long press = keep ONLY current target", 0);
+            MFDNavEnter = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Enter", "Target List: short press = keep ONLY current target, long press = deselect current target", 0);
             MFDNavUp = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Up", "Target List: short press = recall saved target group, long press = save target group", -1);
             MFDNavDown = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Down", "Target List: short press = keep only data-linked targets, long press = keep closest targets based on available ammo count", -2);
             MFDNavLeft = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Left", "Target List: short press = previous target, long press = sort targets by name", -3);
