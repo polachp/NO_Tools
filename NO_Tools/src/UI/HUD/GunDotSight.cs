@@ -1,5 +1,6 @@
 // Replaces the gun boresight cross with a thin solid cross in the primary HUD color (legacy canvas HUD and 3D HUD).
 // Visibility stays the game's: shown while a boresight weapon (gun) is selected, hidden with gear down.
+// The hide patches are independent of the replacement and also hide the game's own cross.
 using System;
 using HarmonyLib;
 using NO_Tactitools.Core;
@@ -102,6 +103,26 @@ public static class GunDotSight {
             if (mr == null) return;
             mr.SetColor(ThemeManager.Active.ColorTheme.AllClear);
             mr.transform.localScale = _physicalScale * (Plugin.gunDotSightSize.Value / 100f);
+        }
+    }
+
+    // --- hide the cross ---
+    // The game sets enabled again on every UpdateWeaponDisplay, so turning the setting off needs no restore.
+    [HarmonyPatch(typeof(HUDBoresightState), nameof(HUDBoresightState.UpdateWeaponDisplay))]
+    public static class LegacyHidePatch {
+        public static void Postfix(HUDBoresightState __instance) {
+            if (!Plugin.gunDotSightHidden.Value) return;
+            Image img = _boresight.GetValue(__instance, true);
+            if (img != null) img.enabled = false;
+        }
+    }
+
+    [HarmonyPatch(typeof(PhysicalHUDBoresightState), nameof(PhysicalHUDBoresightState.UpdateWeaponDisplay))]
+    public static class PhysicalHidePatch {
+        public static void Postfix(PhysicalHUDBoresightState __instance) {
+            if (!Plugin.gunDotSightHidden.Value) return;
+            MeshRenderer mr = _crosshair.GetValue(__instance, true);
+            if (mr != null) mr.enabled = false;
         }
     }
 

@@ -85,7 +85,8 @@ Replaces the gun boresight cross with a thin solid cross (like the F/A-18 gun cr
 
 | Key | Default | Description |
 |---|---|---|
-| `Gun Dot Sight - Enabled` | `true` | Feature toggle |
+| `Gun Dot Sight - Enabled` | `true` | Feature toggle. When off, the game's own cross is shown (unless `Hidden` is on). |
+| `Gun Dot Sight - Hidden` | `false` | Hides the boresight cross completely in both HUDs, whether it is the NO_TOOLS cross (`Enabled` on) or the game's own (`Enabled` off). The lead pipper and SHOOT hint stay. Applies immediately. The FunnelGunSight mod draws its own small cross in the funnel; turn that one off with its `ShowPipper` setting. |
 | `Gun Dot Sight - Size` | `100` | Size of the cross in percent, 50–400; the line thickness scales with it. `100` is about 14 screen pixels at 1440p in the 3D HUD (grows with the resolution) and 14 pixels at any resolution in the legacy HUD. Applies immediately. |
 
 ### Map Zoom (NO_TOOLS)
