@@ -1,6 +1,6 @@
 // Replaces the gun boresight cross with a thin solid cross in the primary HUD color (legacy canvas HUD and 3D HUD).
 // Visibility stays the game's: shown while a boresight weapon (gun) is selected, hidden with gear down.
-// The hide patches are independent of the replacement and also hide the game's own cross.
+// Which cross is shown is the option Gun Dot Sight - Cross.
 using System;
 using HarmonyLib;
 using NO_Tactitools.Core;
@@ -10,6 +10,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace NO_Tactitools.UI.HUD;
+
+public enum GunCross { GameDefault, ThinCross, Hidden }
 
 public static class GunDotSight {
     // Quad sizes at 100 %; the cross fills 3/4 of the quad (see DotTexture).
@@ -21,7 +23,16 @@ public static class GunDotSight {
 
     static Texture2D _dotTex;
     static Sprite _dotSprite;
-    static Vector3 _physicalScale; // original scale of the 3D cross
+    static MeshRenderer _replaced3D; // the current 3D cross, if replaced
+    static Vector3 _physicalScale; // its original scale
+
+    // The game creates a new cross each time it shows a weapon station, so showing the current one again applies the option.
+    public static void Apply() {
+        CombatHUD hud = SceneSingleton<CombatHUD>.i;
+        if (hud == null || hud.aircraft == null) return;
+        WeaponStation station = hud.GetWeaponStation();
+        if (station?.WeaponInfo != null && station.WeaponInfo.boresight) hud.ShowWeaponStation(station);
+    }
 
     // A solid "+" with 6-texel lines (1/8 of its width). The 8-texel margin keeps the edges smooth when
     // rotated, the mip bias keeps the thin lines sharp at a few screen pixels. White with alpha only, like the game's own texture.
@@ -51,6 +62,7 @@ public static class GunDotSight {
     [HarmonyPatch(typeof(HUDBoresightState), nameof(HUDBoresightState.SetHUDWeaponState))]
     public static class LegacyInitPatch {
         public static void Postfix(HUDBoresightState __instance) {
+            if (Plugin.gunDotSightCross.Value != GunCross.ThinCross) return;
             try {
                 Image img = _boresight.GetValue(__instance, true);
                 if (img == null || img.sprite == _dotSprite) return;
@@ -67,7 +79,7 @@ public static class GunDotSight {
     public static class LegacyUpdatePatch {
         public static void Postfix(HUDBoresightState __instance) {
             Image img = _boresight.GetValue(__instance, true);
-            if (img == null) return;
+            if (img == null || img.sprite != _dotSprite) return;
             img.color = ThemeManager.Active.ColorTheme.AllClear;
             float d = LegacyDotSize * Plugin.gunDotSightSize.Value / 100f / (img.canvas != null ? img.canvas.scaleFactor : 1f);
             img.rectTransform.sizeDelta = new Vector2(d, d);
@@ -78,10 +90,12 @@ public static class GunDotSight {
     [HarmonyPatch(typeof(PhysicalHUDBoresightState), nameof(PhysicalHUDBoresightState.SetHUDWeaponState))]
     public static class PhysicalInitPatch {
         public static void Postfix(PhysicalHUDBoresightState __instance) {
+            if (Plugin.gunDotSightCross.Value != GunCross.ThinCross) return;
             try {
                 MeshRenderer mr = _crosshair.GetValue(__instance, true);
                 MeshFilter mf = mr != null ? mr.GetComponent<MeshFilter>() : null;
                 if (mf == null || mf.sharedMesh == null || mf.sharedMesh.name == "NO_GunDot") return;
+                _replaced3D = mr;
                 _physicalScale = mr.transform.localScale;
                 Bounds b = mf.sharedMesh.bounds;
                 mf.sharedMesh = BuildQuad(b, Mathf.Max(b.size.x, b.size.y, b.size.z) * PhysicalDotFraction);
@@ -100,18 +114,18 @@ public static class GunDotSight {
     public static class PhysicalUpdatePatch {
         public static void Postfix(PhysicalHUDBoresightState __instance) {
             MeshRenderer mr = _crosshair.GetValue(__instance, true);
-            if (mr == null) return;
+            if (mr == null || mr != _replaced3D) return;
             mr.SetColor(ThemeManager.Active.ColorTheme.AllClear);
             mr.transform.localScale = _physicalScale * (Plugin.gunDotSightSize.Value / 100f);
         }
     }
 
     // --- hide the cross ---
-    // The game sets enabled again on every UpdateWeaponDisplay, so turning the setting off needs no restore.
+    // The game sets enabled again on every UpdateWeaponDisplay, so leaving Hidden needs no restore.
     [HarmonyPatch(typeof(HUDBoresightState), nameof(HUDBoresightState.UpdateWeaponDisplay))]
     public static class LegacyHidePatch {
         public static void Postfix(HUDBoresightState __instance) {
-            if (!Plugin.gunDotSightHidden.Value) return;
+            if (Plugin.gunDotSightCross.Value != GunCross.Hidden) return;
             Image img = _boresight.GetValue(__instance, true);
             if (img != null) img.enabled = false;
         }
@@ -120,7 +134,7 @@ public static class GunDotSight {
     [HarmonyPatch(typeof(PhysicalHUDBoresightState), nameof(PhysicalHUDBoresightState.UpdateWeaponDisplay))]
     public static class PhysicalHidePatch {
         public static void Postfix(PhysicalHUDBoresightState __instance) {
-            if (!Plugin.gunDotSightHidden.Value) return;
+            if (Plugin.gunDotSightCross.Value != GunCross.Hidden) return;
             MeshRenderer mr = _crosshair.GetValue(__instance, true);
             if (mr != null) mr.enabled = false;
         }
