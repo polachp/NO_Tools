@@ -81,11 +81,12 @@ Shows `FUEL: xx %` below the G readout, with `AFT` (full throttle with afterburn
 | `Fuel HUD - 3D HUD Vertical Offset` | `-5` | Vertical offset of the text in the 3D HUD (negative = lower). Applies immediately. |
 
 ### Gun Dot Sight (NO_TOOLS)
-Replaces the gun boresight cross with a tiny 4-pixel cross (hollow center) in the primary HUD color, in both the legacy and the 3D HUD. It shows whenever the gun is selected, with or without a target, and hides with the gear down (game behavior). The sight no longer changes color when the lead lines up; the lead pipper and SHOOT hint work as before.
+Replaces the gun boresight cross with a small cross (hollow center) in the primary HUD color, in both the legacy and the 3D HUD. It shows whenever the gun is selected, with or without a target, and hides with the gear down (game behavior). The sight no longer changes color when the lead lines up; the lead pipper and SHOOT hint work as before.
 
 | Key | Default | Description |
 |---|---|---|
 | `Gun Dot Sight - Enabled` | `true` | Feature toggle |
+| `Gun Dot Sight - Size` | `100` | Size of the cross in percent, 50–400. `100` is about 6 screen pixels at 1440p in the 3D HUD (grows with the resolution) and 9 pixels in the legacy HUD. Applies immediately. |
 
 ### Map Zoom (NO_TOOLS)
 The full-screen map opens with the last used zoom instead of the default one. Only the zoom is remembered, not the position, and only until the game is closed. The minimap does not change.

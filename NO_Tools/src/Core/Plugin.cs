@@ -58,6 +58,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> fuelHudEnabled;
         public static ConfigEntry<float> fuelHudOffset3D;
         public static ConfigEntry<bool> gunDotSightEnabled;
+        public static ConfigEntry<int> gunDotSightSize;
         public static ConfigEntry<bool> mapZoomEnabled;
         public static ConfigEntry<bool> hudScalingRangeEnabled;
         public static ConfigEntry<bool> customCursorEnabled;
@@ -330,8 +331,17 @@ namespace NO_Tactitools.Core {
                 "Gun Dot Sight - Enabled",
                 true,
                 new ConfigDescription(
-                    "Replace the gun boresight cross with a tiny 4-pixel cross in the primary HUD color (legacy and 3D HUD). Requires restart.",
+                    "Replace the gun boresight cross with a small cross with a hollow center in the primary HUD color (legacy and 3D HUD). Requires restart.",
                     null,
+                    new ConfigurationManagerAttributes {
+                        Order = 1
+                    }));
+            gunDotSightSize = Config.Bind("Gun Dot Sight",
+                "Gun Dot Sight - Size",
+                100,
+                new ConfigDescription(
+                    "Size of the cross in percent (legacy and 3D HUD). Applies immediately.",
+                    new AcceptableValueRange<int>(50, 400),
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
