@@ -77,7 +77,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 ### Gun Dot Sight
 
-- Replaces the gun boresight cross with a small cross (hollow center) in the primary HUD color; its size is adjustable
+- Replaces the gun boresight cross with a thin solid cross (like the F/A-18 gun cross) in the primary HUD color; its size is adjustable
 - Works in both the legacy HUD and the 3D HUD; visibility stays the game's (shown while the gun is selected)
 
 ### Map Zoom

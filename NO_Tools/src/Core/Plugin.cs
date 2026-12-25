@@ -331,7 +331,7 @@ namespace NO_Tactitools.Core {
                 "Gun Dot Sight - Enabled",
                 true,
                 new ConfigDescription(
-                    "Replace the gun boresight cross with a small cross with a hollow center in the primary HUD color (legacy and 3D HUD). Requires restart.",
+                    "Replace the gun boresight cross with a thin solid cross in the primary HUD color (legacy and 3D HUD). Requires restart.",
                     null,
                     new ConfigurationManagerAttributes {
                         Order = 1
