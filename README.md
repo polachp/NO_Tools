@@ -90,6 +90,10 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Widens the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* from 75–150 % to 25–200 %
 - The game applies both settings only to the 3D HUD
 
+### Chat size
+
+- Makes the message window (chat, kill feed, background and chat input) smaller, from 100 % (game default) down to 30 %
+
 ### Custom Cursor
 
 - Replaces the mouse cursor with `assets/cursor/cursor.png` in the mod folder (a small green cross by default)
