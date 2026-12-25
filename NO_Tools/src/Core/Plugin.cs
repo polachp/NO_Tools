@@ -39,6 +39,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> unitDistanceEnabled;
         public static ConfigEntry<int> unitDistanceThreshold;
         public static ConfigEntry<bool> unitDistanceSoundEnabled;
+        public static ConfigEntry<int> chatSize;
         public static ConfigEntry<bool> deliveryCheckerEnabled;
         public static ConfigEntry<bool> loadoutPreviewEnabled;
         public static ConfigEntry<bool> loadoutPreviewOnlyShowOnBoot;
@@ -170,6 +171,16 @@ namespace NO_Tactitools.Core {
                 new ConfigDescription(
                     "Enable or disable the sound notification indicating that an enemy unit has crossed the distance threshold.",
                     null,
+                    new ConfigurationManagerAttributes {
+                        Order = 0
+                    }));
+            // Chat settings
+            chatSize = Config.Bind("Chat",
+                "Chat - Size",
+                100,
+                new ConfigDescription(
+                    "Size of the message window (chat, kill feed, background and chat input) in percent (100 = game default). Applies immediately.",
+                    new AcceptableValueRange<int>(30, 100),
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
@@ -411,6 +422,9 @@ namespace NO_Tactitools.Core {
                 Log($"Unit Marker Distance Indicator is enabled, patching...");
                 harmony.PatchAll(typeof(UnitDistancePlugin));
             }
+            // Chat Size (100 % = game default)
+            harmony.PatchAll(typeof(ChatSize));
+            chatSize.SettingChanged += (_, _) => ChatSize.Apply();
             // HUD DISPLAY PATCHES
             // MAP DISPLAY PATCHES
             // Patch Map Zoom
