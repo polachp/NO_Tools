@@ -25,10 +25,7 @@ Zbývá vyzkoušet:
 - [ ] Advanced Slot Selection
 - [ ] CM & Weapon Display (+ přepínání MFD Nav Toggle Screens)
 - [ ] Loadout Preview (MFD i HMD)
-- [ ] Delivery Checker
 - [ ] Ammo Conservation Indicator
-- [ ] Unit Marker Distance Indicator (+ zvuk)
-- [ ] Camera Tweaks (reset FOV, pohled na letiště, padlock)
 
 ## 5. Odolnost vůči aktualizacím hry
 - [ ] Hook na vstupy ovladače (`ControllerInputInterceptionPatch`) cílí na zamaskované jméno metody Rewired (`IABYVXCCfipGKoUulcRWScgoDgfh`), které se mění s aktualizacemi hry. Najít metodu podle signatury, nebo přejít na veřejné API Rewired.

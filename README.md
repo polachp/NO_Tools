@@ -37,16 +37,6 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 <IMG src="readme_content/targetlist.png"  alt="1.png"/>
 </details>
 
-### 💣 Target Screen delivery indicators and per-shot indicators to indicate launch/detonation "delivery" status
-
-- Show indicators on each side of the Target Screen for each launched missile/bomb; indicators persist ~2s after impact
-- Color delivery: green = armor hit, red = miss for instant outcome feedback
-- Missiles are on the left side of the screen and bombs are on the right side of the screen
-<details>
-<summary>Screenshots :</summary>
-<IMG src="readme_content/newdeliveryindicator.png"  alt="1.png"/>
-</details>
-
 ### 🟢 Per-target Ammo Conservation indicator on the Target Screen
 - Shows a green dot below the target box on the Target Screen if the target is already being tracked by a deliverable
 - Works with multiple targets, each target will have its own indicator
@@ -132,25 +122,6 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 <IMG src="readme_content/loadout1.png"  alt="1.png"/>
 <IMG src="readme_content/loadout2.png"  alt="2.png"/>
 </details>
-
-### 📡 Unit marker distance indicator
-
-- Changes HMD marker orientation for enemy air units when within a configurable distance threshold
-  - The enemy unit's icon points downwards when the enemy unit is under the threshold
-  - The speed at which the icon rotates when crossing the threshold indicates the enemy unit's speed
-- Optional “near” sound cue
-<details>
-<summary>Screenshot :</summary>
-<IMG src="readme_content/distance.png"  alt="1.png"/>
-</details>
-
-### **Camera features**
-
-### 📷 New cockpit camera QoL inputs (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
-
-- Adds a button that smoothly resets the cockpit's camera FOV to it's set default value when pressed
-  - The reset speed is configurable in Config Manager
-- Adds a button that focuses the cockpit's camera on the closest airbase when held
 
 ## Installing
 

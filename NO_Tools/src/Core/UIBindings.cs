@@ -485,38 +485,6 @@ public class UIBindings {
             }
         }
 
-        public class UIAdvancedRectangleLabeled : UIAdvancedRectangle {
-            private UILabel label;
-
-            public UIAdvancedRectangleLabeled(
-                string name,
-                Vector2 cornerA,
-                Vector2 cornerB,
-                Color borderColor,
-                float borderThickness,
-                Transform UIParent = null,
-                Color? fillColor = null,
-                FontStyles fontStyle = FontStyles.Normal,
-                Color? textColor = null,
-                int fontSize = 24,
-                Material material = null)
-                : base(name, cornerA, cornerB, borderColor, borderThickness, UIParent, fillColor, material: material) {
-                label = new UILabel(name + "_Label", Vector2.zero, gameObject.transform, fontStyle, textColor, fontSize,
-                    0, material: material);
-                label.SetPosition(Vector2.zero);
-            }
-
-            public void SetText(string text) {
-                label.SetText(text);
-            }
-
-            public void SetTextColor(Color color) {
-                label.SetColor(color);
-            }
-
-            public UILabel GetLabel() => label;
-        }
-
         public static void LoadAllStyleLabels() {
             StyleLabels[ThemeManager.ThemeContext.HUD] = new Dictionary<string, StyleLabel>();
             StyleLabels[ThemeManager.ThemeContext.Menu] = new Dictionary<string, StyleLabel>();
@@ -700,16 +668,6 @@ public class UIBindings {
             catch (IndexOutOfRangeException) {
                 return null;
             } // this means the game is paused and there is no weapon status displayed
-        }
-
-        public static CameraStateManager GetCameraStateManager() {
-            try {
-                return SceneSingleton<CameraStateManager>.i;
-            }
-            catch (NullReferenceException e) {
-                Plugin.Log(e.ToString());
-                return null;
-            }
         }
 
         public static void HideWeaponPanel() {

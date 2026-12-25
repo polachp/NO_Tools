@@ -60,14 +60,6 @@ Shared buttons for Target List Controller and CM & Weapon Display. This section 
 | `Advanced Slot Selection - Enabled` | `true` | Select a weapon slot directly with a dedicated button |
 | `Advanced Slot Selection - Slot 0…5 - …` | – | Button for slots 0–5. Slot order follows the loadout screen. Slot 0: long press toggles turret auto control. |
 
-### Camera Tweaks
-| Key | Default | Range | Description |
-|---|---|---|---|
-| `Camera Tweaks - Enabled` | `true` | | Feature toggle |
-| `Camera Tweaks - Reset Cockpit FOV - Speed` | `150` | 50–300 | How fast the FOV returns to its default value |
-| `Camera Tweaks - Reset Cockpit FOV - …` | – | | Button: smoothly resets the cockpit FOV |
-| `Camera Tweaks - Look At Nearest Airbase - …` | – | | Button: while held, the camera looks at the nearest airbase |
-
 ---
 
 ## HUD
@@ -105,19 +97,6 @@ Widens the sliders *HMD/HUD Text Scaling* and *Unit Icon Scaling* in the game's 
 
 ---
 
-## HMD (helmet)
-
-### Unit Marker Distance Indicator
-An enemy aircraft's icon on the HMD turns to point downward once it is closer than the set distance.
-
-| Key | Default | Range | Description |
-|---|---|---|---|
-| `Unit Marker Distance Indicator - Enabled` | `true` | | Feature toggle |
-| `Unit Marker Distance Indicator - Threshold` | `10` | 5–50 | Distance in km |
-| `Unit Marker Distance Sound - Enabled` | `true` | | Sound cue when a unit crosses the threshold |
-
----
-
 ## MFD and target screen
 
 ### CM & Weapon Display
@@ -142,11 +121,6 @@ Shows your loadout on the main MFD after a slot switch.
 | `… - Send To HMD - Position X` / `Y` | `0` / `0` | ±960 / ±540 | Position when placed manually |
 | `… - Send To HMD - Background Transparency` | `0.6` | 0–0.8 | Background transparency |
 | `… - Send To HMD - Text and Border Transparency` | `0.8` | 0–0.8 | Text and border transparency |
-
-### Delivery Checker
-| Key | Default | Description |
-|---|---|---|
-| `Delivery Checker - Enabled` | `true` | Indicators for launched missiles (left) and bombs (right) on the target screen. Green = hit, red = miss. |
 
 ### Ammo Conservation Indicator
 | Key | Default | Description |

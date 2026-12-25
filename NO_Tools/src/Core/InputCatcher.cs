@@ -12,7 +12,6 @@ public class InputRegistration {
     public RewiredInputConfig config;
     public float longPressThreshold;
     public System.Action onShortPress;
-    public System.Action onHold;
     public System.Action onLongPress;
 }
 
@@ -30,7 +29,6 @@ public class InputCatcher {
         RewiredInputConfig config,
         float longPressThreshold = 0.2f,
         System.Action onRelease = null,
-        System.Action onHold = null,
         System.Action onLongPress = null
         ) {
         
@@ -38,7 +36,6 @@ public class InputCatcher {
             config = config,
             longPressThreshold = longPressThreshold,
             onShortPress = onRelease,
-            onHold = onHold,
             onLongPress = onLongPress
         };
         allRegistrations.Add(reg);
@@ -150,7 +147,6 @@ public class ControllerInput {
     public bool previousButtonState;
     public float buttonPressTime;
     public bool longPressHandled;
-    public bool holdLongHandled;
 
     public ControllerInput(
         InputRegistration registration,
@@ -163,8 +159,7 @@ public class ControllerInput {
         this.previousButtonState = this.currentButtonState;
         this.buttonPressTime = Time.time;
         this.longPressHandled = true; // Assume it's already handled if they're holding it down on registration
-        this.holdLongHandled = true;
-        if (registration.onShortPress == null && registration.onLongPress == null && registration.onHold == null) {
+        if (registration.onShortPress == null && registration.onLongPress == null) {
             Plugin.Logger.LogError("[IC] No actions provided for button " + buttonNumber);
         }
         else {
@@ -199,7 +194,6 @@ class ControllerInputInterceptionPatch {
                     // Button just pressed
                     button.buttonPressTime = Time.time;
                     button.longPressHandled = false;
-                    button.holdLongHandled = false;
                 }
                 else if (button.previousButtonState && button.currentButtonState) {
                     // Button is being held down
@@ -208,13 +202,6 @@ class ControllerInputInterceptionPatch {
                         Plugin.Log($"[IC] Long press detected on button {button.buttonNumber.ToString()}");
                         button.registration.onLongPress?.Invoke();
                         button.longPressHandled = true;
-                    }
-                    else if (holdDuration < button.registration.longPressThreshold && button.registration.onHold != null) {
-                        if (!button.holdLongHandled) {
-                            Plugin.Log($"[IC] Hold detected on button {button.buttonNumber.ToString()}");
-                            button.holdLongHandled = true;
-                        }
-                        button.registration.onHold?.Invoke();
                     }
                 }
                 else if (button.previousButtonState && !button.currentButtonState && button.registration.onShortPress != null) {
