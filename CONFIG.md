@@ -87,6 +87,13 @@ Replaces the gun boresight cross with a tiny 4-pixel cross (hollow center) in th
 |---|---|---|
 | `Gun Dot Sight - Enabled` | `true` | Feature toggle |
 
+### Map Zoom (NO_TOOLS)
+The full-screen map opens with the last used zoom instead of the default one. Only the zoom is remembered, not the position, and only until the game is closed. The minimap does not change.
+
+| Key | Default | Description |
+|---|---|---|
+| `Map Zoom - Enabled` | `true` | Feature toggle |
+
 ---
 
 ## HMD (helmet)

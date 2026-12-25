@@ -80,6 +80,11 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Replaces the gun boresight cross with a tiny 4-pixel cross (hollow center) in the primary HUD color
 - Works in both the legacy HUD and the 3D HUD; visibility stays the game's (shown while the gun is selected)
 
+### Map Zoom
+
+- The full-screen map opens with the zoom you last used, instead of the default zoom; it still centers on you
+- The zoom is remembered until you close the game
+
 ### Custom Cursor
 
 - Replaces the mouse cursor with `assets/cursor/cursor.png` in the mod folder (a small green cross by default)

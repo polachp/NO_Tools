@@ -57,6 +57,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> fuelHudEnabled;
         public static ConfigEntry<float> fuelHudOffset3D;
         public static ConfigEntry<bool> gunDotSightEnabled;
+        public static ConfigEntry<bool> mapZoomEnabled;
         public static ConfigEntry<bool> customCursorEnabled;
         public static ConfigEntry<bool> debugModeEnabled;
         internal static new ManualLogSource Logger;
@@ -322,6 +323,16 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
+            // Map Zoom settings
+            mapZoomEnabled = Config.Bind("Map Zoom",
+                "Map Zoom - Enabled",
+                true,
+                new ConfigDescription(
+                    "Open the full-screen map with the last used zoom instead of the default one. Requires restart.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 0
+                    }));
             // Custom Cursor settings
             customCursorEnabled = Config.Bind("Custom Cursor",
                 "Custom Cursor - Enabled",
@@ -391,6 +402,12 @@ namespace NO_Tactitools.Core {
             }
             // HUD DISPLAY PATCHES
             // MAP DISPLAY PATCHES
+            // Patch Map Zoom
+            if (mapZoomEnabled.Value) {
+                Log($"Map Zoom is enabled, patching...");
+                harmony.PatchAll(typeof(MapZoom.SavePatch));
+                harmony.PatchAll(typeof(MapZoom.RestorePatch));
+            }
             // Patch Fuel HUD
             if (fuelHudEnabled.Value) {
                 Log($"Fuel HUD is enabled, patching...");
