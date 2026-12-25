@@ -14,6 +14,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - Gun Dot Sight: the gun boresight cross is replaced by a tiny 4-pixel cross (hollow center) in the primary HUD color
 - Map Zoom: the full-screen map opens with the last used zoom instead of the default one (remembered until the game is closed)
 - Custom Cursor: replaces the mouse cursor with a PNG from the mod folder; sets only the hardware cursor, so there is no doubled cursor as in NOCursorOverride 0.0.2; the image is centered on a canvas of the system cursor size so Windows does not stretch it
+- HUD Scaling Range: the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* go from 25 % to 200 % (game: 75–150 %)
 - Flares/Jammer buttons deploy while held, like the game's own *Countermeasures* button
 
 ### Changed

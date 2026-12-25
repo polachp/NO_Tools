@@ -58,6 +58,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<float> fuelHudOffset3D;
         public static ConfigEntry<bool> gunDotSightEnabled;
         public static ConfigEntry<bool> mapZoomEnabled;
+        public static ConfigEntry<bool> hudScalingRangeEnabled;
         public static ConfigEntry<bool> customCursorEnabled;
         public static ConfigEntry<bool> debugModeEnabled;
         internal static new ManualLogSource Logger;
@@ -333,6 +334,16 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
+            // HUD Scaling Range settings
+            hudScalingRangeEnabled = Config.Bind("HUD Scaling Range",
+                "HUD Scaling Range - Enabled",
+                true,
+                new ConfigDescription(
+                    "Widen the game settings HMD/HUD Text Scaling and Unit Icon Scaling from 75-150 % to 25-200 %. Requires restart.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 0
+                    }));
             // Custom Cursor settings
             customCursorEnabled = Config.Bind("Custom Cursor",
                 "Custom Cursor - Enabled",
@@ -420,6 +431,12 @@ namespace NO_Tactitools.Core {
                 harmony.PatchAll(typeof(GunDotSight.LegacyUpdatePatch));
                 harmony.PatchAll(typeof(GunDotSight.PhysicalInitPatch));
                 harmony.PatchAll(typeof(GunDotSight.PhysicalUpdatePatch));
+            }
+            // Patch HUD Scaling Range
+            if (hudScalingRangeEnabled.Value) {
+                Log($"HUD Scaling Range is enabled, patching...");
+                harmony.PatchAll(typeof(HudScalingRange.LimitsPatch));
+                harmony.PatchAll(typeof(HudScalingRange.SliderPatch));
             }
             // CAMERA TWEAKS PATCHES
             // Patch Camera Tweaks
