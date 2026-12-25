@@ -1,4 +1,4 @@
-// Replaces the gun boresight cross with a small cross (hollow center) in the primary HUD color (legacy canvas HUD and 3D HUD).
+// Replaces the gun boresight cross with a thin solid cross in the primary HUD color (legacy canvas HUD and 3D HUD).
 // Visibility stays the game's: shown while a boresight weapon (gun) is selected, hidden with gear down.
 using System;
 using HarmonyLib;
@@ -12,8 +12,8 @@ namespace NO_Tactitools.UI.HUD;
 
 public static class GunDotSight {
     // Quad sizes at 100 %; the cross fills 3/4 of the quad (see DotTexture).
-    const float LegacyDotSize = 12f;     // screen pixels
-    const float PhysicalDotFraction = 0.12f; // 3D: relative to the original cross
+    const float LegacyDotSize = 18.7f;   // screen pixels
+    const float PhysicalDotFraction = 0.27f; // 3D: relative to the original cross
 
     static readonly TraverseCache<HUDBoresightState, Image> _boresight = new("boresight");
     static readonly TraverseCache<PhysicalHUDBoresightState, MeshRenderer> _crosshair = new("boresightCrosshair");
@@ -22,15 +22,15 @@ public static class GunDotSight {
     static Sprite _dotSprite;
     static Vector3 _physicalScale; // original scale of the 3D cross
 
-    // Four 16-texel squares around a transparent center (a "+" with a hole). The 8-texel margin keeps the edges smooth when
-    // rotated, the mip bias keeps the hole open at a few screen pixels. White with alpha only, like the game's own texture.
+    // A solid "+" with 6-texel lines (1/8 of its width). The 8-texel margin keeps the edges smooth when
+    // rotated, the mip bias keeps the thin lines sharp at a few screen pixels. White with alpha only, like the game's own texture.
     static Texture2D DotTexture() {
         if (_dotTex != null) return _dotTex;
         _dotTex = new Texture2D(64, 64, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, mipMapBias = -1f };
         for (int x = 0; x < 64; x++)
             for (int y = 0; y < 64; y++) {
                 float dx = Mathf.Abs(x - 31.5f), dy = Mathf.Abs(y - 31.5f);
-                bool filled = (dx < 8f) != (dy < 8f) && dx < 24f && dy < 24f;
+                bool filled = (dx < 3f || dy < 3f) && dx < 24f && dy < 24f;
                 _dotTex.SetPixel(x, y, new Color(1f, 1f, 1f, filled ? 1f : 0f));
             }
         _dotTex.Apply();
