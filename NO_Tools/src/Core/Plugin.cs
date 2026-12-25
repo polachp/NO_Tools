@@ -380,7 +380,7 @@ namespace NO_Tactitools.Core {
                 "Custom Cursor - Enabled",
                 true,
                 new ConfigDescription(
-                    "Replace the mouse cursor with assets/cursor/cursor.png from the mod folder (hotspot = image center). Applies immediately.",
+                    "Replace the mouse cursor with assets/cursor/cursor.png from the mod folder (by default a bright yellow 21x21 cross with a dark outline, hotspot = image center). Applies immediately.",
                     null,
                     new ConfigurationManagerAttributes {
                         Order = 0
