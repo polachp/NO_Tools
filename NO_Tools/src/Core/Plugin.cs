@@ -59,6 +59,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<float> fuelHudOffset3D;
         public static ConfigEntry<bool> gunDotSightEnabled;
         public static ConfigEntry<int> gunDotSightSize;
+        public static ConfigEntry<bool> gunDotSightHidden;
         public static ConfigEntry<bool> mapZoomEnabled;
         public static ConfigEntry<bool> hudScalingRangeEnabled;
         public static ConfigEntry<bool> customCursorEnabled;
@@ -334,7 +335,7 @@ namespace NO_Tactitools.Core {
                     "Replace the gun boresight cross with a thin solid cross in the primary HUD color (legacy and 3D HUD). Requires restart.",
                     null,
                     new ConfigurationManagerAttributes {
-                        Order = 1
+                        Order = 2
                     }));
             gunDotSightSize = Config.Bind("Gun Dot Sight",
                 "Gun Dot Sight - Size",
@@ -344,6 +345,15 @@ namespace NO_Tactitools.Core {
                     new AcceptableValueRange<int>(50, 400),
                     new ConfigurationManagerAttributes {
                         Order = 0
+                    }));
+            gunDotSightHidden = Config.Bind("Gun Dot Sight",
+                "Gun Dot Sight - Hidden",
+                false,
+                new ConfigDescription(
+                    "Hide the gun boresight cross completely (legacy and 3D HUD), both the game's and the NO_TOOLS one. Works even when Gun Dot Sight - Enabled is off. Applies immediately.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 1
                     }));
             // Map Zoom settings
             mapZoomEnabled = Config.Bind("Map Zoom",
@@ -456,6 +466,8 @@ namespace NO_Tactitools.Core {
                 harmony.PatchAll(typeof(GunDotSight.PhysicalInitPatch));
                 harmony.PatchAll(typeof(GunDotSight.PhysicalUpdatePatch));
             }
+            harmony.PatchAll(typeof(GunDotSight.LegacyHidePatch));
+            harmony.PatchAll(typeof(GunDotSight.PhysicalHidePatch));
             // Patch HUD Scaling Range
             if (hudScalingRangeEnabled.Value) {
                 Log($"HUD Scaling Range is enabled, patching...");
