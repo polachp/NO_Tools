@@ -1,0 +1,65 @@
+# NO_TOOLS: instructions for agents
+
+BepInEx 5 / Harmony mod for the game Nuclear Option. `README.md` describes the features, `CONFIG.md` every setting, `CHANGELOG.md` the changes. Code and documents are in English.
+
+## Layout
+
+- `NO_Tools/NO_Tools.csproj`: the only project. The root namespace is still `NO_Tactitools`.
+- `NO_Tools/src/Core/`: `Plugin.cs` (config entries, patch registration), `InputCatcher.cs` (controller input, short/long press), `GameBindings.cs` and `UIBindings.cs` (access to game objects and UI), `TraverseUtils.cs` (`TraverseCache`).
+- `NO_Tools/src/Controls/`, `NO_Tools/src/UI/{HUD,HMD,MFD}/`, `NO_Tools/src/UI/CustomCursor.cs`: one file per feature.
+- `NO_Tools/assets/`: copied next to the DLL.
+- Decompiled game code, not in the repo, read-only: `C:/Development/NuclearOption/_dl/decomp/Assembly-CSharp.decompiled.cs`. Verify game member names there. Searching for strings in the DLL gives false results, because .NET metadata shares name endings (`selectSound` is stored as the end of `deselectSound`).
+- The decompiled file can be older than the installed game: compare its date with `NuclearOption_Data/Managed/Assembly-CSharp.dll` in the game folder. If the DLL is newer, print the type you need with `C:/Development/NuclearOption/_dl/tools/ilspycmd.exe -t <Type> <dll>`. Do the same with `Rewired_Core.dll` for Rewired, which the decompiled file does not contain.
+
+## Build check
+
+From the repo root:
+
+```
+dotnet build NO_Tools/NO_Tools.csproj -c Release -p:OutputPath=bin/check/
+```
+
+It resolves references from the installed game and writes only to `NO_Tools/bin/` and `NO_Tools/obj/` (both ignored by git). It must end with 0 errors; there are no automated tests.
+
+- Never leave out `-p:OutputPath`. The plain build deploys: it writes to `BepInEx/plugins/NO_TOOLS` in the game folder, and it fails while the game runs because the DLL is locked.
+- Do not redirect the output with `GameDirectory`; the references are resolved from it.
+
+## Unattended agents must not
+
+- deploy to the game folder or write anything else there,
+- start the game,
+- edit the game's config (`BepInEx/config/NO_TOOLS.cfg`).
+
+In-game testing is the owner's. Every PR lists what to test in the game and what could not be verified.
+
+## Pitfalls
+
+- **MonoMod.Backports:** keep `ExcludeAssets="compile"` in the csproj. The game does not ship this library; without the exclusion, `$"..."` strings compile against it and throw `FileNotFoundException` at runtime. After changing packages, `grep -c MonoMod.Backports NO_Tools/bin/check/NO_TOOLS.dll` must print 0.
+- **Aircraft init postfixes** (`TacScreen.Initialize`, `PhysicalGIndicator.Initialize`): an exception aborts the aircraft's initialization (cockpit not loaded, stuck sound). Wrap the body of new ones in try/catch and log with `Plugin.Logger.LogError`, as `FuelHud.cs` does. Several older `TacScreen.Initialize` postfixes have no such guard.
+- **Non-public game members:** read them through `TraverseCache<TObject, TValue>`; there is no publicizer. The compiler does not check names given as strings (here and in `[HarmonyPatch]`), so verify each one in the decompiled code.
+- **Obfuscated Rewired names:** `ControllerInputInterceptionPatch` (`InputCatcher.cs`) patches `Rewired.Controller.IABYVXCCfipGKoUulcRWScgoDgfh`, and `ConfigManagerAdditions.cs` reads the field `jwuHEgCkuUYsZcYplTdKcGXHmGtg`. A game update can rename them; then the mod's buttons, or binding them in the UI, stop working.
+- **Patch registration:** patches are applied per class with `harmony.PatchAll(typeof(X))`, not by scanning the assembly. Register every new patch class, including nested ones, in `Plugin.cs` or in the feature's `MainMenu.Start` postfix.
+- **Logging:** `Plugin.Log` prints only in Debug Mode. Use `Plugin.Logger` for errors and warnings.
+- **Two HUDs:** the game has a legacy canvas HUD and a 3D one (`NuclearOption.PhysicalHUD`). A HUD change usually needs both.
+- **Colors** come from the game's theme (`ThemeManager.Active.ColorTheme`), which the player can change. The selected target marker uses `HudUnitSelected`.
+
+## Docs to update with a behavior change
+
+- `README.md`: features, installation.
+- `CONFIG.md`: settings, defaults, button functions.
+- `CHANGELOG.md`: every change the player notices.
+
+The version is only in the csproj (`<Version>`).
+
+## Issue area labels
+
+Each issue gets one `area:*` label. Existing:
+
+- `area:controls`: controller input, `src/Controls`
+- `area:docs`: documentation and agent instructions
+
+Proposed, not created yet (the owner creates labels):
+
+- `area:core`: rest of `src/Core`, csproj
+- `area:hud`: `src/UI/HUD`, `src/UI/HMD`, `CustomCursor.cs`
+- `area:mfd`: `src/UI/MFD`
