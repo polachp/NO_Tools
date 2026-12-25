@@ -85,6 +85,11 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - The full-screen map opens with the zoom you last used, instead of the default zoom; it still centers on you
 - The zoom is remembered until you close the game
 
+### HUD Scaling Range
+
+- Widens the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* from 75–150 % to 25–200 %
+- The game applies both settings only to the 3D HUD
+
 ### Custom Cursor
 
 - Replaces the mouse cursor with `assets/cursor/cursor.png` in the mod folder (a small green cross by default)

@@ -94,6 +94,13 @@ The full-screen map opens with the last used zoom instead of the default one. On
 |---|---|---|
 | `Map Zoom - Enabled` | `true` | Feature toggle |
 
+### HUD Scaling Range (NO_TOOLS)
+Widens the sliders *HMD/HUD Text Scaling* and *Unit Icon Scaling* in the game's own settings from 75–150 % to 25–200 %. Set the values there; the game saves them and applies them only to the 3D HUD. With the feature off, the game limits a saved value to 75–150 % again.
+
+| Key | Default | Description |
+|---|---|---|
+| `HUD Scaling Range - Enabled` | `true` | Feature toggle |
+
 ---
 
 ## HMD (helmet)
