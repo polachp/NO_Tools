@@ -6,7 +6,7 @@ BepInEx 5 / Harmony mod for the game Nuclear Option. `README.md` describes the f
 
 - `NO_Tools/NO_Tools.csproj`: the only project. The root namespace is still `NO_Tactitools`.
 - `NO_Tools/src/Core/`: `Plugin.cs` (config entries, patch registration), `InputCatcher.cs` (controller input, short/long press), `GameBindings.cs` and `UIBindings.cs` (access to game objects and UI), `TraverseUtils.cs` (`TraverseCache`).
-- `NO_Tools/src/Controls/`, `NO_Tools/src/UI/{HUD,HMD,MFD}/`, `NO_Tools/src/UI/CustomCursor.cs`: one file per feature.
+- `NO_Tools/src/Controls/`, `NO_Tools/src/UI/{HUD,MFD}/`, `NO_Tools/src/UI/CustomCursor.cs`: one file per feature.
 - `NO_Tools/assets/`: copied next to the DLL.
 - Decompiled game code, not in the repo, read-only: `C:/Development/NuclearOption/_dl/decomp/Assembly-CSharp.decompiled.cs`. Verify game member names there. Searching for strings in the DLL gives false results, because .NET metadata shares name endings (`selectSound` is stored as the end of `deselectSound`).
 - The decompiled file can be older than the installed game: compare its date with `NuclearOption_Data/Managed/Assembly-CSharp.dll` in the game folder. If the DLL is newer, print the type you need with `C:/Development/NuclearOption/_dl/tools/ilspycmd.exe -t <Type> <dll>`. Do the same with `Rewired_Core.dll` for Rewired, which the decompiled file does not contain.
@@ -58,5 +58,5 @@ Each issue gets one `area:*` label:
 - `area:controls`: controller input, `src/Controls`
 - `area:docs`: documentation and agent instructions
 - `area:core`: rest of `src/Core`, csproj
-- `area:hud`: `src/UI/HUD`, `src/UI/HMD`, `CustomCursor.cs`
+- `area:hud`: `src/UI/HUD`, `CustomCursor.cs`
 - `area:mfd`: `src/UI/MFD`

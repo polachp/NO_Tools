@@ -7,7 +7,6 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 ### Fixed for the current game version
 - Countermeasure station index (`activeIndex` is now nullable)
 - Theme change event (`ThemeGroupChanged` is now a `SafeEvent`)
-- Camera Tweaks: game renamed `padlock` to `padLock`
 
 ### Added
 - Fuel HUD: fuel percentage below the G readout, plus afterburner/airbrake state; works in the legacy and 3D HUD
@@ -33,6 +32,9 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - AA unit icon recolor
 - Boot Screen animation (MFD "Booting ..." label)
 - Artificial Horizon (and its `config/ArtificialHorizon_AuthorizedPlatforms.txt`)
+- Camera Tweaks (cockpit FOV reset, look at nearest airbase)
+- Delivery Checker (hit/miss indicators on the Target Screen)
+- Unit Marker Distance Indicator and its sound
 
 ### Other
 - New plugin identity: GUID `NO_TOOLS`, folder `BepInEx/plugins/NO_TOOLS`, config `NO_TOOLS.cfg` (settings from `com.george.NO_Tactitools.cfg` are not migrated)

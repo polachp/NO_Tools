@@ -7,7 +7,6 @@ using HarmonyLib;
 using UnityEngine;
 using Rewired;
 using NO_Tactitools.Controls;
-using NO_Tactitools.UI.HMD;
 using NO_Tactitools.UI.MFD;
 using NO_Tactitools.UI.HUD;
 using BepInEx.Bootstrap;
@@ -36,11 +35,7 @@ namespace NO_Tactitools.Core {
         public static RewiredInputConfig weaponSwitcher5;
         public static ConfigEntry<bool> weaponDisplayEnabled;
         public static ConfigEntry<bool> weaponDisplayVanillaUIEnabled;
-        public static ConfigEntry<bool> unitDistanceEnabled;
-        public static ConfigEntry<int> unitDistanceThreshold;
-        public static ConfigEntry<bool> unitDistanceSoundEnabled;
         public static ConfigEntry<int> chatSize;
-        public static ConfigEntry<bool> deliveryCheckerEnabled;
         public static ConfigEntry<bool> loadoutPreviewEnabled;
         public static ConfigEntry<bool> loadoutPreviewOnlyShowOnBoot;
         public static ConfigEntry<float> loadoutPreviewDuration;
@@ -51,10 +46,6 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<int> loadoutPreviewPositionY;
         public static ConfigEntry<float> loadoutPreviewBackgroundTransparency;
         public static ConfigEntry<float> loadoutPreviewTextAndBorderTransparency;
-        public static ConfigEntry<bool> cameraTweaksEnabled;
-        public static ConfigEntry<int> resetCockpitFOVSpeed;
-        public static RewiredInputConfig resetCockpitFOV;
-        public static RewiredInputConfig lookAtNearestAirbase;
         public static ConfigEntry<bool> fuelHudEnabled;
         public static ConfigEntry<float> fuelHudOffset3D;
         public static ConfigEntry<bool> gunDotSightEnabled;
@@ -148,34 +139,6 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 2
                     }));
-            // Unit Distance settings
-            unitDistanceEnabled = Config.Bind("Unit Marker Distance Indicator",
-                "Unit Marker Distance Indicator - Enabled",
-                true,
-                new ConfigDescription(
-                    "Enable or disable the Unit Marker Distance Indicator feature.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 2
-                    }));
-            unitDistanceThreshold = Config.Bind("Unit Marker Distance Indicator",
-                "Unit Marker Distance Indicator - Threshold",
-                10,
-                new ConfigDescription(
-                    "Distance threshold in kilometers for the Unit Marker Distance Indicator to change the marker's orientation.",
-                    new AcceptableValueRange<int>(5, 50),
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
-            unitDistanceSoundEnabled = Config.Bind("Unit Marker Distance Indicator",
-                "Unit Marker Distance Sound - Enabled",
-                true,
-                new ConfigDescription(
-                    "Enable or disable the sound notification indicating that an enemy unit has crossed the distance threshold.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
             // Chat settings
             chatSize = Config.Bind("Chat",
                 "Chat - Size",
@@ -186,37 +149,6 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
-            // Delivery Checker settings
-            deliveryCheckerEnabled = Config.Bind("Delivery Checker",
-                "Delivery Checker - Enabled",
-                true,
-                new ConfigDescription(
-                    "Enable or disable the Delivery Checker feature.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Camera Tweaks settings
-            cameraTweaksEnabled = Config.Bind("Camera Tweaks",
-                "Camera Tweaks - Enabled",
-                true,
-                new ConfigDescription(
-                    "Enable or disable the Reset Cockpit FOV feature.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 2
-                    }));
-            resetCockpitFOVSpeed = Config.Bind("Camera Tweaks",
-                "Camera Tweaks - Reset Cockpit FOV - Speed",
-                150,
-                new ConfigDescription(
-                    "Speed at which the FOV resets (50 - 300).",
-                    new AcceptableValueRange<int>(50, 300),
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
-            resetCockpitFOV = new RewiredInputConfig(Config, "Camera Tweaks", "Camera Tweaks - Reset Cockpit FOV", "Input you want to assign for Resetting Cockpit FOV", 0);
-            lookAtNearestAirbase = new RewiredInputConfig(Config, "Camera Tweaks", "Camera Tweaks - Look At Nearest Airbase", "Input for pointing the camera at the nearest Airbase.", 0);
             // Loadout Preview settings
             loadoutPreviewEnabled = Config.Bind("Loadout Preview",
                 "Loadout Preview - Enabled",
@@ -426,22 +358,12 @@ namespace NO_Tactitools.Core {
                 Log($"Loadout Preview is enabled, patching...");
                 harmony.PatchAll(typeof(LoadoutPreviewPlugin));
             }
-            // Patch Delivery Checker
-            if (deliveryCheckerEnabled.Value) {
-                Log($"Delivery Checker is enabled, patching...");
-                harmony.PatchAll(typeof(DeliveryCheckerPlugin));
-            }
             // Patch Ammo Conservation Indicator
             if (ammoConIndicatorEnabled.Value) {
                 Log("Ammo Conservation Indicator is enabled, patching...");
                 harmony.PatchAll(typeof(AmmoConIndicatorPlugin));
             }
             // HMD DISPLAY PATCHES
-            // Patch Unit Distance
-            if (unitDistanceEnabled.Value) {
-                Log($"Unit Marker Distance Indicator is enabled, patching...");
-                harmony.PatchAll(typeof(UnitDistancePlugin));
-            }
             // Chat Size (100 % = game default)
             harmony.PatchAll(typeof(ChatSize));
             chatSize.SettingChanged += (_, _) => ChatSize.Apply();
@@ -473,12 +395,6 @@ namespace NO_Tactitools.Core {
                 Log($"HUD Scaling Range is enabled, patching...");
                 harmony.PatchAll(typeof(HudScalingRange.LimitsPatch));
                 harmony.PatchAll(typeof(HudScalingRange.SliderPatch));
-            }
-            // CAMERA TWEAKS PATCHES
-            // Patch Camera Tweaks
-            if (cameraTweaksEnabled.Value) {
-                Log($"Camera Tweaks is enabled, patching...");
-                harmony.PatchAll(typeof(CameraTweaksPlugin));
             }
             // Custom Cursor (no patch: sets the hardware cursor once)
             NO_Tactitools.UI.CustomCursor.Apply();
