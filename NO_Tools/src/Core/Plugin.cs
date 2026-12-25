@@ -48,9 +48,8 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<float> loadoutPreviewTextAndBorderTransparency;
         public static ConfigEntry<bool> fuelHudEnabled;
         public static ConfigEntry<float> fuelHudOffset3D;
-        public static ConfigEntry<bool> gunDotSightEnabled;
+        public static ConfigEntry<GunCross> gunDotSightCross;
         public static ConfigEntry<int> gunDotSightSize;
-        public static ConfigEntry<bool> gunDotSightHidden;
         public static ConfigEntry<bool> mapZoomEnabled;
         public static ConfigEntry<bool> hudScalingRangeEnabled;
         public static ConfigEntry<bool> customCursorEnabled;
@@ -260,32 +259,15 @@ namespace NO_Tactitools.Core {
                         Order = 0
                     }));
             // Gun Dot Sight settings
-            gunDotSightEnabled = Config.Bind("Gun Dot Sight",
-                "Gun Dot Sight - Enabled",
-                true,
-                new ConfigDescription(
-                    "Replace the gun boresight cross with a thin solid cross in the primary HUD color (legacy and 3D HUD). Requires restart.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 2
-                    }));
+            gunDotSightCross = BindGunCross(Config);
             gunDotSightSize = Config.Bind("Gun Dot Sight",
                 "Gun Dot Sight - Size",
                 100,
                 new ConfigDescription(
-                    "Size of the cross in percent (legacy and 3D HUD). Applies immediately.",
+                    "Size of the thin cross in percent (legacy and 3D HUD). Applies immediately.",
                     new AcceptableValueRange<int>(50, 400),
                     new ConfigurationManagerAttributes {
                         Order = 0
-                    }));
-            gunDotSightHidden = Config.Bind("Gun Dot Sight",
-                "Gun Dot Sight - Hidden",
-                false,
-                new ConfigDescription(
-                    "Hide the gun boresight cross completely (legacy and 3D HUD), both the game's and the NO_TOOLS one. Works even when Gun Dot Sight - Enabled is off. Applies immediately.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 1
                     }));
             // Map Zoom settings
             mapZoomEnabled = Config.Bind("Map Zoom",
@@ -380,16 +362,14 @@ namespace NO_Tactitools.Core {
                 Log($"Fuel HUD is enabled, patching...");
                 harmony.PatchAll(typeof(FuelHudPlugin));
             }
-            // Patch Gun Dot Sight
-            if (gunDotSightEnabled.Value) {
-                Log($"Gun Dot Sight is enabled, patching...");
-                harmony.PatchAll(typeof(GunDotSight.LegacyInitPatch));
-                harmony.PatchAll(typeof(GunDotSight.LegacyUpdatePatch));
-                harmony.PatchAll(typeof(GunDotSight.PhysicalInitPatch));
-                harmony.PatchAll(typeof(GunDotSight.PhysicalUpdatePatch));
-            }
+            // Gun Dot Sight (always patched: the option can change in flight)
+            harmony.PatchAll(typeof(GunDotSight.LegacyInitPatch));
+            harmony.PatchAll(typeof(GunDotSight.LegacyUpdatePatch));
+            harmony.PatchAll(typeof(GunDotSight.PhysicalInitPatch));
+            harmony.PatchAll(typeof(GunDotSight.PhysicalUpdatePatch));
             harmony.PatchAll(typeof(GunDotSight.LegacyHidePatch));
             harmony.PatchAll(typeof(GunDotSight.PhysicalHidePatch));
+            gunDotSightCross.SettingChanged += (_, _) => GunDotSight.Apply();
             // Patch HUD Scaling Range
             if (hudScalingRangeEnabled.Value) {
                 Log($"HUD Scaling Range is enabled, patching...");
@@ -409,6 +389,29 @@ namespace NO_Tactitools.Core {
             Log("NO Tactitools loaded successfully !");
         }
 
+
+        // Binds the gun cross option and takes over the two switches it replaced (Hidden wins, otherwise Enabled decides).
+        static ConfigEntry<GunCross> BindGunCross(ConfigFile config) {
+            const string section = "Gun Dot Sight";
+            ConfigEntry<GunCross> cross = config.Bind(section,
+                "Gun Dot Sight - Cross",
+                GunCross.ThinCross,
+                new ConfigDescription(
+                    "Gun boresight cross in the legacy and 3D HUD. Game Default = the game's own cross, Thin Cross = a thin solid cross in the primary HUD color, Hidden = no cross. Applies immediately.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 1
+                    }));
+            ConfigEntry<bool> oldEnabled = config.Bind(section, "Gun Dot Sight - Enabled", true, "");
+            ConfigEntry<bool> oldHidden = config.Bind(section, "Gun Dot Sight - Hidden", false, "");
+            config.Remove(oldEnabled.Definition);
+            config.Remove(oldHidden.Definition);
+            // Without the old keys both have their defaults, so the saved option stays as it is.
+            if (oldHidden.Value) cross.Value = GunCross.Hidden;
+            else if (!oldEnabled.Value) cross.Value = GunCross.GameDefault;
+            config.Save();
+            return cross;
+        }
 
         public static void Log(string message) {
             if (debugModeEnabled.Value) {

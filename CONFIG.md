@@ -73,13 +73,12 @@ Shows `FUEL: xx %` below the G readout, with `AFT` (full throttle with afterburn
 | `Fuel HUD - 3D HUD Vertical Offset` | `-5` | Vertical offset of the text in the 3D HUD (negative = lower). Applies immediately. |
 
 ### Gun Dot Sight (NO_TOOLS)
-Replaces the gun boresight cross with a thin solid cross (like the F/A-18 gun cross) in the primary HUD color, in both the legacy and the 3D HUD. It shows whenever the gun is selected, with or without a target, and hides with the gear down (game behavior). The sight no longer changes color when the lead lines up; the lead pipper and SHOOT hint work as before.
+Chooses the gun boresight cross in both the legacy and the 3D HUD. The cross shows whenever the gun is selected, with or without a target, and hides with the gear down (game behavior). The thin cross does not change color when the lead lines up; the lead pipper and SHOOT hint work as before.
 
 | Key | Default | Description |
 |---|---|---|
-| `Gun Dot Sight - Enabled` | `true` | Feature toggle. When off, the game's own cross is shown (unless `Hidden` is on). |
-| `Gun Dot Sight - Hidden` | `false` | Hides the boresight cross completely in both HUDs, whether it is the NO_TOOLS cross (`Enabled` on) or the game's own (`Enabled` off). The lead pipper and SHOOT hint stay. Applies immediately. The FunnelGunSight mod draws its own small cross in the funnel; turn that one off with its `ShowPipper` setting. |
-| `Gun Dot Sight - Size` | `100` | Size of the cross in percent, 50–400; the line thickness scales with it. `100` is about 14 screen pixels at 1440p in the 3D HUD (grows with the resolution) and 14 pixels at any resolution in the legacy HUD. Applies immediately. |
+| `Gun Dot Sight - Cross` | `ThinCross` | `GameDefault` = the game's own cross, `ThinCross` = a thin solid cross (like the F/A-18 gun cross) in the primary HUD color, `Hidden` = no cross; the lead pipper and SHOOT hint stay. Applies immediately (while spectating, at the next weapon or aircraft change). It replaces the switches `Enabled` and `Hidden`; their values are taken over at the first start. The FunnelGunSight mod draws its own small cross in the funnel; turn that one off with its `ShowPipper` setting. |
+| `Gun Dot Sight - Size` | `100` | Size of the thin cross in percent, 50–400; the line thickness scales with it. `100` is about 14 screen pixels at 1440p in the 3D HUD (grows with the resolution) and 14 pixels at any resolution in the legacy HUD. Applies immediately. |
 
 ### Map Zoom (NO_TOOLS)
 The full-screen map opens with the last used zoom instead of the default one. Only the zoom is remembered, not the position, and only until the game is closed. The minimap does not change.

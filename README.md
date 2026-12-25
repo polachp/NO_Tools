@@ -67,9 +67,8 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 ### Gun Dot Sight
 
-- Replaces the gun boresight cross with a thin solid cross (like the F/A-18 gun cross) in the primary HUD color; its size is adjustable
+- One option for the gun boresight cross: the game's own, a thin solid cross (like the F/A-18 gun cross) in the primary HUD color with adjustable size, or no cross at all, e.g. to use only the funnel of the FunnelGunSight mod
 - Works in both the legacy HUD and the 3D HUD; visibility stays the game's (shown while the gun is selected)
-- Optional `Hidden` setting shows no boresight cross at all, neither this one nor the game's own (works even with the feature turned off), e.g. to use only the funnel of the FunnelGunSight mod
 
 ### Map Zoom
 
