@@ -1,4 +1,4 @@
-// Replaces the gun boresight cross with a tiny 4-pixel cross (hollow center) in the primary HUD color (legacy canvas HUD and 3D HUD).
+// Replaces the gun boresight cross with a small cross (hollow center) in the primary HUD color (legacy canvas HUD and 3D HUD).
 // Visibility stays the game's: shown while a boresight weapon (gun) is selected, hidden with gear down.
 using System;
 using HarmonyLib;
@@ -11,29 +11,35 @@ using UnityEngine.UI;
 namespace NO_Tactitools.UI.HUD;
 
 public static class GunDotSight {
-    const float LegacyDotSize = 3f;     // screen pixels (3x3 texture)
-    const float PhysicalDotFraction = 0.03f; // 3D: dot diameter relative to the original cross
+    // Quad sizes at 100 %; the cross fills 3/4 of the quad (see DotTexture).
+    const float LegacyDotSize = 12f;     // screen pixels
+    const float PhysicalDotFraction = 0.12f; // 3D: relative to the original cross
 
     static readonly TraverseCache<HUDBoresightState, Image> _boresight = new("boresight");
     static readonly TraverseCache<PhysicalHUDBoresightState, MeshRenderer> _crosshair = new("boresightCrosshair");
 
     static Texture2D _dotTex;
     static Sprite _dotSprite;
+    static Vector3 _physicalScale; // original scale of the 3D cross
 
-    // 3x3 texels: four opaque pixels around a transparent center (a tiny "+" with a hole).
+    // Four 16-texel squares around a transparent center (a "+" with a hole). The 8-texel margin keeps the edges smooth when
+    // rotated, the mip bias keeps the hole open at a few screen pixels. White with alpha only, like the game's own texture.
     static Texture2D DotTexture() {
         if (_dotTex != null) return _dotTex;
-        _dotTex = new Texture2D(3, 3, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        for (int x = 0; x < 3; x++)
-            for (int y = 0; y < 3; y++)
-                _dotTex.SetPixel(x, y, (x == 1) != (y == 1) ? Color.white : Color.clear);
+        _dotTex = new Texture2D(64, 64, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, mipMapBias = -1f };
+        for (int x = 0; x < 64; x++)
+            for (int y = 0; y < 64; y++) {
+                float dx = Mathf.Abs(x - 31.5f), dy = Mathf.Abs(y - 31.5f);
+                bool filled = (dx < 8f) != (dy < 8f) && dx < 24f && dy < 24f;
+                _dotTex.SetPixel(x, y, new Color(1f, 1f, 1f, filled ? 1f : 0f));
+            }
         _dotTex.Apply();
         return _dotTex;
     }
 
     static Sprite DotSprite() =>
         _dotSprite != null ? _dotSprite
-            : _dotSprite = Sprite.Create(DotTexture(), new Rect(0, 0, 3, 3), new Vector2(0.5f, 0.5f));
+            : _dotSprite = Sprite.Create(DotTexture(), new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
 
     static void HideChildren(Component root) {
         foreach (var g in root.GetComponentsInChildren<Graphic>(true)) if (g.gameObject != root.gameObject) g.enabled = false;
@@ -47,14 +53,11 @@ public static class GunDotSight {
             try {
                 Image img = _boresight.GetValue(__instance, true);
                 if (img == null || img.sprite == _dotSprite) return;
-                Vector2 s = img.rectTransform.sizeDelta;
-                float d = LegacyDotSize / (img.canvas != null ? img.canvas.scaleFactor : 1f); // 1 texel = 1 screen pixel
                 img.sprite = DotSprite();
                 img.type = Image.Type.Simple;
                 img.preserveAspect = true;
-                img.rectTransform.sizeDelta = new Vector2(d, d);
                 HideChildren(img);
-                Plugin.Logger.LogInfo($"[GunDot] Legacy boresight replaced, size {s} -> {d}");
+                Plugin.Logger.LogInfo("[GunDot] Legacy boresight replaced");
             } catch (Exception e) { Plugin.Logger.LogError("[GunDot] Legacy init failed: " + e); }
         }
     }
@@ -63,7 +66,10 @@ public static class GunDotSight {
     public static class LegacyUpdatePatch {
         public static void Postfix(HUDBoresightState __instance) {
             Image img = _boresight.GetValue(__instance, true);
-            if (img != null) img.color = ThemeManager.Active.ColorTheme.AllClear;
+            if (img == null) return;
+            img.color = ThemeManager.Active.ColorTheme.AllClear;
+            float d = LegacyDotSize * Plugin.gunDotSightSize.Value / 100f / (img.canvas != null ? img.canvas.scaleFactor : 1f);
+            img.rectTransform.sizeDelta = new Vector2(d, d);
         }
     }
 
@@ -75,6 +81,7 @@ public static class GunDotSight {
                 MeshRenderer mr = _crosshair.GetValue(__instance, true);
                 MeshFilter mf = mr != null ? mr.GetComponent<MeshFilter>() : null;
                 if (mf == null || mf.sharedMesh == null || mf.sharedMesh.name == "NO_GunDot") return;
+                _physicalScale = mr.transform.localScale;
                 Bounds b = mf.sharedMesh.bounds;
                 mf.sharedMesh = BuildQuad(b, Mathf.Max(b.size.x, b.size.y, b.size.z) * PhysicalDotFraction);
                 mr.SetBaseMap(DotTexture());
@@ -92,7 +99,9 @@ public static class GunDotSight {
     public static class PhysicalUpdatePatch {
         public static void Postfix(PhysicalHUDBoresightState __instance) {
             MeshRenderer mr = _crosshair.GetValue(__instance, true);
-            if (mr != null) mr.SetColor(ThemeManager.Active.ColorTheme.AllClear);
+            if (mr == null) return;
+            mr.SetColor(ThemeManager.Active.ColorTheme.AllClear);
+            mr.transform.localScale = _physicalScale * (Plugin.gunDotSightSize.Value / 100f);
         }
     }
 
