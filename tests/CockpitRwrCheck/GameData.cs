@@ -202,7 +202,7 @@ class GameData {
     }
 
     // Unity serialized file (version 22), only what is needed here.
-    private class SerializedFile {
+    public class SerializedFile {
         private readonly byte[] _data;
         public readonly Dictionary<long, (int type, int start, int size)> Objects = [];
 

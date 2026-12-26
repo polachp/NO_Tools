@@ -8,6 +8,7 @@ BepInEx 5 / Harmony mod for the game Nuclear Option. `README.md` describes the f
 - `NO_Tools/src/Core/`: `Plugin.cs` (config entries, patch registration), `InputCatcher.cs` (controller input, short/long press), `GameBindings.cs` and `UIBindings.cs` (access to game objects and UI), `TraverseUtils.cs` (`TraverseCache`).
 - `NO_Tools/src/Controls/`, `NO_Tools/src/UI/{HUD,MFD}/`, `NO_Tools/src/UI/CustomCursor.cs`: one file per feature.
 - `tests/CockpitRwrCheck/`: console check of `CockpitRwrLogic.cs` and `CockpitRwrLayout.cs`, runs without Unity. It also compares the places with the asset files of the installed game (only reads them): the panels exist, and every part of the page is whole on one glass and not stretched, so run it after a game update too.
+- `tests/EscMenusCheck/`: compares the button paths of `EscMenuPaths.cs` with the asset files of the installed game (only reads them). Run it after changing them and after a game update.
 - `NO_Tools/assets/`: copied next to the DLL.
 - Decompiled game code, not in the repo, read-only: `C:/Development/NuclearOption/_dl/decomp/Assembly-CSharp.decompiled.cs`. Verify game member names there. Searching for strings in the DLL gives false results, because .NET metadata shares name endings (`selectSound` is stored as the end of `deselectSound`).
 - The decompiled file can be older than the installed game: compare its date with `NuclearOption_Data/Managed/Assembly-CSharp.dll` in the game folder. If the DLL is newer, print the type you need with `C:/Development/NuclearOption/_dl/tools/ilspycmd.exe -t <Type> <dll>`. Do the same with `Rewired_Core.dll` for Rewired, which the decompiled file does not contain.
@@ -20,7 +21,7 @@ From the repo root:
 dotnet build NO_Tools/NO_Tools.csproj -c Release -p:OutputPath=bin/check/
 ```
 
-It resolves references from the installed game and writes only to `NO_Tools/bin/` and `NO_Tools/obj/` (both ignored by git). It must end with 0 errors. The only automated test is for the logic and the places of the Cockpit RWR; after changing them run `dotnet run --project tests/CockpitRwrCheck`, it must print `OK`.
+It resolves references from the installed game and writes only to `NO_Tools/bin/` and `NO_Tools/obj/` (both ignored by git). It must end with 0 errors. The automated tests are for the logic and the places of the Cockpit RWR (`dotnet run --project tests/CockpitRwrCheck`) and for the button paths of Esc Closes Menus (`dotnet run --project tests/EscMenusCheck`); after changing them run the one that belongs to them, it must print `OK`.
 
 - Never leave out `-p:OutputPath`. The plain build deploys: it writes to `BepInEx/plugins/NO_TOOLS` in the game folder, and it fails while the game runs because the DLL is locked.
 - Do not redirect the output with `GameDirectory`; the references are resolved from it.

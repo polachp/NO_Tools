@@ -59,12 +59,18 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<string> mapPanelsRight;
         public static ConfigEntry<bool> hudScalingRangeEnabled;
         public static ConfigEntry<bool> customCursorEnabled;
+        public static ConfigEntry<bool> escMenusEnabled;
         public static ConfigEntry<bool> debugModeEnabled;
         internal static new ManualLogSource Logger;
         public static Plugin Instance;
 
         private void Update() {
             RewiredConfigManager.Update();
+            EscMenus.Handle();
+        }
+
+        private void LateUpdate() {
+            EscMenus.Remember();
         }
 
         private void Awake() {
@@ -345,6 +351,16 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
+            // Esc Closes Menus settings
+            escMenusEnabled = Config.Bind("Esc Closes Menus",
+                "Esc Closes Menus - Enabled",
+                true,
+                new ConfigDescription(
+                    "Esc does the same as the Back, Close or Cancel button of the menu on top, one step per press. Applies immediately.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 0
+                    }));
             // Debug Mode settings
             debugModeEnabled = Config.Bind("Debug Mode",
                 "Debug Mode - Enabled",
@@ -375,6 +391,10 @@ namespace NO_Tactitools.Core {
                 Log($"Weapon Switcher is enabled, patching...");
                 harmony.PatchAll(typeof(WeaponSwitcherPlugin));
             }
+            // Esc Closes Menus (always patched: the option can change while the game runs)
+            harmony.PatchAll(typeof(EscMenus.PausePatch));
+            harmony.PatchAll(typeof(EscMenus.AircraftSelectionPatch));
+            harmony.PatchAll(typeof(EscMenus.KeyBindingPatch));
             // COCKPIT DISPLAY PATCHES
             // Patch Weapon Display
             if (weaponDisplayEnabled.Value) {
