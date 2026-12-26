@@ -91,6 +91,14 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 - Makes the message window (chat, kill feed, background and chat input) smaller, from 100 % (game default) down to 30 %
 
+### Esc closes menus
+
+- Esc does the same as the Back, Close or Cancel button of the menu on top, one step per press. The first Esc in a text field or an open dropdown only ends the input
+- Outside a mission: settings, single player and mission selection with the mission customization, multiplayer (lobby list, lobby details, new lobby, password, joining), encyclopedia, workshop, the news panels and the exit question of the main menu
+- In a mission: settings opened from the pause, the question before ending a game with other players, the donation panel in the aircraft selection, an invitation from a friend
+- Control bindings and Tobii settings: Esc cancels waiting for a key or closes the open window, then closes the screen like `Done`
+- The game still handles Esc itself in the pause menu, aircraft selection, chat, camera panel and on the full-screen map. Esc does nothing in the first screen of the main menu, on loading screens and in windows with only an `OK` button. The mission editor, including its menu for a new or saved mission, stays as it is
+
 ### Custom Cursor
 
 - Replaces the mouse cursor with `assets/cursor/cursor.png` in the mod folder (a thin green cross with a faint black outline by default)
