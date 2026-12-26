@@ -64,6 +64,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Shows `FUEL: xx %` below the G readout, with `AFT` (afterburner) or `ABK` (airbrake) on the line below
 - Works in both the legacy HUD and the 3D HUD
 - Turns orange at 25 % and red below 10 %
+- Hidden in an aircraft with the Cockpit RWR page, which shows the same
 
 ### Gun Dot Sight
 
@@ -110,6 +111,15 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 <IMG src="readme_content/weapon1.png"  alt="1.png"/>
 <IMG src="readme_content/weapon2.png"  alt="2.png"/>
 </details>
+
+### Cockpit RWR and fuel panel (T/A-30 Compass)
+
+- A radar warning receiver in the style of the F/A-18 on the cockpit display, in place of the two engine panels. It shows only what the game already tells you elsewhere
+- Up is your nose. The distance from the middle is the danger, not a range: outer band = a radar detects you, middle band = it tracks you (underlined), inside the inner ring = missiles on their way to you
+- Units your side knows show their type (`67` with a roof = KR-67, `45` = SAM with RAM-45, `RDR` = radar), all others `U`
+- Missiles: a blinking `M` in their direction, closer to the middle the closer they are; at the upper right the seeker and distance of the three nearest, red up to 5 km. For radar guided missiles (`ARH`, `SARH`) a dashed line shows the direction of the game's notch line
+- Fuel with an adjustable `BINGO` limit, and lights for landing gear, airbrake and afterburner
+- Other aircraft keep their original display
 
 ### 📋 Loadout Preview on main MFD
 

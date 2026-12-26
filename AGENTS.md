@@ -4,9 +4,10 @@ BepInEx 5 / Harmony mod for the game Nuclear Option. `README.md` describes the f
 
 ## Layout
 
-- `NO_Tools/NO_Tools.csproj`: the only project. The root namespace is still `NO_Tactitools`.
+- `NO_Tools/NO_Tools.csproj`: the mod. The root namespace is still `NO_Tactitools`.
 - `NO_Tools/src/Core/`: `Plugin.cs` (config entries, patch registration), `InputCatcher.cs` (controller input, short/long press), `GameBindings.cs` and `UIBindings.cs` (access to game objects and UI), `TraverseUtils.cs` (`TraverseCache`).
 - `NO_Tools/src/Controls/`, `NO_Tools/src/UI/{HUD,MFD}/`, `NO_Tools/src/UI/CustomCursor.cs`: one file per feature.
+- `tests/CockpitRwrCheck/`: console check of `CockpitRwrLogic.cs`, runs without Unity and the game.
 - `NO_Tools/assets/`: copied next to the DLL.
 - Decompiled game code, not in the repo, read-only: `C:/Development/NuclearOption/_dl/decomp/Assembly-CSharp.decompiled.cs`. Verify game member names there. Searching for strings in the DLL gives false results, because .NET metadata shares name endings (`selectSound` is stored as the end of `deselectSound`).
 - The decompiled file can be older than the installed game: compare its date with `NuclearOption_Data/Managed/Assembly-CSharp.dll` in the game folder. If the DLL is newer, print the type you need with `C:/Development/NuclearOption/_dl/tools/ilspycmd.exe -t <Type> <dll>`. Do the same with `Rewired_Core.dll` for Rewired, which the decompiled file does not contain.
@@ -19,7 +20,7 @@ From the repo root:
 dotnet build NO_Tools/NO_Tools.csproj -c Release -p:OutputPath=bin/check/
 ```
 
-It resolves references from the installed game and writes only to `NO_Tools/bin/` and `NO_Tools/obj/` (both ignored by git). It must end with 0 errors; there are no automated tests.
+It resolves references from the installed game and writes only to `NO_Tools/bin/` and `NO_Tools/obj/` (both ignored by git). It must end with 0 errors. The only automated test is for the Cockpit RWR logic; after changing it run `dotnet run --project tests/CockpitRwrCheck`, it must print `OK`.
 
 - Never leave out `-p:OutputPath`. The plain build deploys: it writes to `BepInEx/plugins/NO_TOOLS` in the game folder, and it fails while the game runs because the DLL is locked.
 - Do not redirect the output with `GameDirectory`; the references are resolved from it.
