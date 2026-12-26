@@ -19,10 +19,10 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 ### 💾 Target list handling (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - Control and navigate through your target list
-- Currently focused target is displayed on the targeting screen, as well as its information
+- The current target is outlined on the targeting screen with its information; it is the game's own current target, so the HUD and the weapons use the same one
 - **Target Navigation** (Uses **MFD Nav Left/Right**):
-  - **Short press** -> Cycle through selected targets (Previous/Next)
-  - **Long press** -> Sort targets (Name/Distance)
+  - **Short press** -> Make the previous/next selected target the current one
+  - **Long press** -> Sort targets (Name/Distance); the first one becomes the current target
 - **Target Pop/Keep Only** (Uses **MFD Nav Enter**):
   - **Short press** -> Keep ONLY current target
   - **Long press** -> Deselect current target

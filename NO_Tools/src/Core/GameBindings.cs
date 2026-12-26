@@ -372,6 +372,23 @@ public class GameBindings {
                 catch (NullReferenceException e) { Plugin.Log(e.ToString()); }
             }
 
+            // Makes the next (or previous) target the current one, the first in the game's list. False if nothing changed.
+            public static bool Rotate(bool forward) {
+                try {
+                    global::Aircraft aircraft = Aircraft.GetAircraft();
+                    List<Unit> targets = aircraft.weaponManager.GetTargetList();
+                    // A running salvo walks this same list by index: rotating it would hit one target twice and skip another.
+                    if (targets.Count < 2 || aircraft.weaponStations.Exists(s => s.SalvoInProgress)) return false;
+                    int from = forward ? 0 : targets.Count - 1;
+                    Unit moved = targets[from];
+                    targets.RemoveAt(from);
+                    targets.Insert(forward ? targets.Count : 0, moved);
+                    aircraft.weaponManager.TargetListChanged();
+                    return true;
+                }
+                catch (NullReferenceException e) { Plugin.Log(e.ToString()); return false; }
+            }
+
             public static void DeselectAll() {
                 try {
                     SceneSingleton<CombatHUD>.i.DeselectAll(false);

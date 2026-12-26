@@ -51,20 +51,14 @@ class TargetListControllerPlugin {
 
     private static void NextTarget() {
         Plugin.Log($"[TC] NextTarget");
-        int targetCount = GameBindings.Player.TargetList.GetTargets().Count;
-        if (targetCount > 1) {
-            TargetListControllerComponent.InternalState.targetIndex = (TargetListControllerComponent.InternalState.targetIndex - 1 + targetCount) % targetCount;
-            TargetListControllerComponent.InternalState.updateDisplay = true;
+        if (GameBindings.Player.TargetList.Rotate(forward: true)) {
             UIBindings.Sound.PlaySound("beep_scroll");
         }
     }
 
     private static void PreviousTarget() {
         Plugin.Log($"[TC] PreviousTarget");
-        int targetCount = GameBindings.Player.TargetList.GetTargets().Count;
-        if (targetCount > 1) {
-            TargetListControllerComponent.InternalState.targetIndex = (TargetListControllerComponent.InternalState.targetIndex + 1) % targetCount;
-            TargetListControllerComponent.InternalState.updateDisplay = true;
+        if (GameBindings.Player.TargetList.Rotate(forward: false)) {
             UIBindings.Sound.PlaySound("beep_scroll");
         }
     }
@@ -72,22 +66,19 @@ class TargetListControllerPlugin {
     private static void PopCurrentTarget() {
         Plugin.Log($"[TC] DeselectCurrentTarget");
         List<Unit> currentTargets = GameBindings.Player.TargetList.GetTargets();
-        if (currentTargets.Count > 0 && TargetListControllerComponent.InternalState.targetIndex < currentTargets.Count) {
-            Unit targetToDeselect = currentTargets[TargetListControllerComponent.InternalState.targetIndex];
-            TargetListControllerComponent.InternalState.targetIndex = Mathf.Clamp(TargetListControllerComponent.InternalState.targetIndex, 0, Mathf.Max(0, currentTargets.Count - 1));
+        if (currentTargets.Count > 0) {
+            Unit targetToDeselect = currentTargets[0];
             GameBindings.Player.TargetList.DeselectUnit(targetToDeselect);
-            TargetListControllerComponent.InternalState.updateDisplay = true;
         }
     }
 
     private static void KeepOnlyCurrentTarget() {
         Plugin.Log($"[TC] KeepOnlyCurrentTarget");
         List<Unit> currentTargets = GameBindings.Player.TargetList.GetTargets();
-        if (currentTargets.Count > 0 && TargetListControllerComponent.InternalState.targetIndex < currentTargets.Count) {
-            Unit targetToKeep = currentTargets[TargetListControllerComponent.InternalState.targetIndex];
+        if (currentTargets.Count > 0) {
+            Unit targetToKeep = currentTargets[0];
             GameBindings.Player.TargetList.DeselectAll();
             GameBindings.Player.TargetList.AddTargets([targetToKeep]);
-            TargetListControllerComponent.InternalState.updateDisplay = true;
         }
     }
 
@@ -106,8 +97,7 @@ class TargetListControllerPlugin {
         if (dataLinkedTargets.Count >= 0) {
             GameBindings.Player.TargetList.DeselectAll();
             GameBindings.Player.TargetList.AddTargets(dataLinkedTargets);
-            TargetListControllerComponent.InternalState.resetIndex = true;
-            TargetListControllerComponent.InternalState.updateDisplay = true;
+            TargetListControllerComponent.InternalState.resetOrder = true;
             UIBindings.Game.DisplayToast($"Kept <b>{dataLinkedTargets.Count.ToString()}</b> data linked target" + (dataLinkedTargets.Count > 1 ? "s" : ""), 3f);
         }
     }
@@ -136,8 +126,7 @@ class TargetListControllerPlugin {
         if (targetsToKeep.Count >= 0) {
             GameBindings.Player.TargetList.DeselectAll();
             GameBindings.Player.TargetList.AddTargets(targetsToKeep);
-            TargetListControllerComponent.InternalState.resetIndex = true;
-            TargetListControllerComponent.InternalState.updateDisplay = true;
+            TargetListControllerComponent.InternalState.resetOrder = true;
             UIBindings.Game.DisplayToast($"Kept <b>{targetsToKeep.Count.ToString()}</b> closest targets", 3f);
         }
     }
@@ -163,8 +152,7 @@ class TargetListControllerPlugin {
                 GameBindings.Player.TargetList.AddTargets(TargetListControllerComponent.InternalState.unitRecallList);
                 TargetListControllerComponent.InternalState.unitRecallList = GameBindings.Player.TargetList.GetTargets();
                 string report = $"Recalled <b>{TargetListControllerComponent.InternalState.unitRecallList.Count.ToString()}</b> targets";
-                TargetListControllerComponent.InternalState.resetIndex = true;
-                TargetListControllerComponent.InternalState.updateDisplay = true;
+                TargetListControllerComponent.InternalState.resetOrder = true;
                 UIBindings.Game.DisplayToast(report, 3f);
             }
         }
@@ -177,7 +165,7 @@ class TargetListControllerPlugin {
         }
         List<Unit> currentTargets = GameBindings.Player.TargetList.GetTargets();
         List<Unit> sortedTargets = [.. currentTargets];
-        sortedTargets.Sort((b, a) => { // reverse order for LIFO
+        sortedTargets.Sort((a, b) => {
 
             float distanceA = Vector3.Distance(
                 GameBindings.Player.Aircraft.GetAircraft().transform.position.ToGlobalPosition().AsVector3(),
@@ -190,8 +178,7 @@ class TargetListControllerPlugin {
         GameBindings.Player.TargetList.DeselectAll();
         GameBindings.Player.TargetList.AddTargets(sortedTargets, muteSound: true);
         string report = $"Sorted <b>{sortedTargets.Count.ToString()}</b> targets by distance";
-        TargetListControllerComponent.InternalState.resetIndex = true;
-        TargetListControllerComponent.InternalState.updateDisplay = true;
+        TargetListControllerComponent.InternalState.resetOrder = true;
         UIBindings.Game.DisplayToast(report, 3f);
         UIBindings.Sound.PlaySound("beep_sort");
     }
@@ -203,14 +190,13 @@ class TargetListControllerPlugin {
         }
         List<Unit> currentTargets = GameBindings.Player.TargetList.GetTargets();
         List<Unit> sortedTargets = [.. currentTargets];
-        sortedTargets.Sort((b, a) => { // reverse order for LIFO
+        sortedTargets.Sort((a, b) => {
             return a.unitName.CompareTo(b.unitName);
         });
         GameBindings.Player.TargetList.DeselectAll();
         GameBindings.Player.TargetList.AddTargets(sortedTargets, muteSound: true);
         string report = $"Sorted <b>{sortedTargets.Count.ToString()}</b> targets by name";
-        TargetListControllerComponent.InternalState.resetIndex = true;
-        TargetListControllerComponent.InternalState.updateDisplay = true;
+        TargetListControllerComponent.InternalState.resetOrder = true;
         UIBindings.Game.DisplayToast(report, 3f);
         UIBindings.Sound.PlaySound("beep_sort");
     }
@@ -220,33 +206,21 @@ public static class TargetListControllerComponent {
     static class LogicEngine {
         public static void Init() {
             InternalState.previousTargetList = [];
-            InternalState.targetIndex = 0;
+            InternalState.targetOrder = [];
             InternalState.playerFactionHQ = GameBindings.GameState.GetCurrentFactionHQ();
         }
 
         public static void Update() {
-            int currentCount = GameBindings.Player.TargetList.GetTargets().Count;
-            if (InternalState.previousTargetList.Count != currentCount || InternalState.resetIndex) {
-                if (InternalState.previousTargetList.Count != currentCount) {
-                    if (currentCount <= 1) {
-                        InternalState.targetIndex = 0;
-                    }
-                    else {
-                        if (currentCount > InternalState.previousTargetList.Count) {
-                            InternalState.targetIndex++;
-                        }
-                        else {
-                            InternalState.targetIndex--;
-                        }
-                    }
-                }
-                InternalState.targetIndex = Mathf.Clamp(InternalState.targetIndex, 0, Mathf.Max(0, currentCount - 1));
-                InternalState.previousTargetList = GameBindings.Player.TargetList.GetTargets();
-                if (InternalState.resetIndex) { // don't forget that the list is in reverse order (LIFO), this is why we set to count - 1
-                    InternalState.targetIndex = currentCount - 1;
-                    InternalState.resetIndex = false;
-                }
-                InternalState.updateDisplay = true;
+            List<Unit> targets = GameBindings.Player.TargetList.GetTargets();
+            if (!InternalState.resetOrder && targets.SequenceEqual(InternalState.previousTargetList)) return;
+            InternalState.previousTargetList = targets;
+            // A new target or a new order restarts the count at the current target; removing or cycling keeps it.
+            if (InternalState.resetOrder || targets.Except(InternalState.targetOrder).Any()) {
+                InternalState.targetOrder = [.. targets];
+                InternalState.resetOrder = false;
+            }
+            else {
+                InternalState.targetOrder = [.. InternalState.targetOrder.Intersect(targets)];
             }
         }
     }
@@ -254,11 +228,11 @@ public static class TargetListControllerComponent {
     public static class InternalState {
         public static List<Unit> unitRecallList;
         public static FactionHQ playerFactionHQ;
-        public static List<Unit> previousTargetList;
+        public static List<Unit> previousTargetList = [];
         public static Color mainColor = Color.green;
-        public static bool updateDisplay = false;
-        public static bool resetIndex = false;
-        public static int targetIndex = 0;
+        public static List<Unit> targetOrder = []; // order for the counter; stays when the game's list rotates
+        public static bool resetOrder = false;
+        public static Image outlinedBox;
         public static readonly TraverseCache<TargetScreenUI, FactionHQ> _hqCache = new("hq");
         public static readonly TraverseCache<TargetScreenUI, TextMeshProUGUI> _typeTextCache = new("typeText");
         public static readonly TraverseCache<TargetScreenUI, TextMeshProUGUI> _headingCache = new("heading");
@@ -280,10 +254,7 @@ public static class TargetListControllerComponent {
                 if (targetScreen == null) return;
 
                 List<Unit> targets = GameBindings.Player.TargetList.GetTargets();
-                int index = InternalState.targetIndex;
-                if (index >= targets.Count) return;
-
-                Unit unit = targets[index];
+                Unit unit = targets[0];
                 FactionHQ hq = InternalState._hqCache.GetValue(targetScreen);
                 
                 TextMeshProUGUI typeText = InternalState._typeTextCache.GetValue(targetScreen);
@@ -340,7 +311,7 @@ public static class TargetListControllerComponent {
                     rel_speed.text = "REL -";
                 }
                 distance.text = "RNG " + UnitConverter.DistanceReading(Vector3.Distance(GameBindings.Player.Aircraft.GetAircraft().transform.position, unit.transform.position));
-                typeText.text = string.Format("[{0}/{1}] ", targets.Count - index, targets.Count) + ((unit is Aircraft) ? unit.definition.unitName : unit.unitName);
+                typeText.text = string.Format("[{0}/{1}] ", InternalState.targetOrder.IndexOf(unit) + 1, targets.Count) + ((unit is Aircraft) ? unit.definition.unitName : unit.unitName);
             }
             // PROPER UPDATE START
             if (UIBindings.Game.GetCombatHUDTransform() == null ||
@@ -351,38 +322,21 @@ public static class TargetListControllerComponent {
             List<Unit> targets = GameBindings.Player.TargetList.GetTargets();
             if (targets.Count == 0) return;
 
-            if (InternalState.updateDisplay) {
-                TargetScreenUI targetScreen = UIBindings.Game.GetTargetScreenUIComponent();
-                List<Image> targetIcons = InternalState._targetBoxesCache.GetValue(targetScreen);
-                // Wait until the UI has instantiated the boxes for the new targets
-                if (targetIcons.Count < targets.Count) {
-                    return;
-                }
-                for (int i = 0; i < targetIcons.Count; i++) {
-
-                    Rect rect = targetIcons[i].rectTransform.rect;
-                    Vector2 size = rect.size + new Vector2(4f, 4f);
-                    Vector2 halfSize = size / 2f;
-
-                    UIBindings.Draw.UIAdvancedRectangle selectionRect = new(
-                        "SelectionOutline",
-                        -halfSize,
-                        halfSize,
-                        InternalState.mainColor,
-                        4f,
-                        targetIcons[i].transform,
-                        Color.clear
-                    );
-                    selectionRect.GetImageComponent().raycastTarget = false;
-
-                    if (i == InternalState.targetIndex) {
-                        selectionRect.GetGameObject().SetActive(true);
-                    }
-                    else {
-                        selectionRect.GetGameObject().SetActive(false);
-                    }
-                }
-                InternalState.updateDisplay = false;
+            // The game's first box always marks the first target in its list, the current one.
+            List<Image> targetIcons = InternalState._targetBoxesCache.GetValue(UIBindings.Game.GetTargetScreenUIComponent());
+            if (targetIcons.Count > 0 && targetIcons[0] != InternalState.outlinedBox) {
+                InternalState.outlinedBox = targetIcons[0];
+                Vector2 halfSize = (targetIcons[0].rectTransform.rect.size + new Vector2(4f, 4f)) / 2f;
+                UIBindings.Draw.UIAdvancedRectangle selectionRect = new(
+                    "SelectionOutline",
+                    -halfSize,
+                    halfSize,
+                    InternalState.mainColor,
+                    4f,
+                    targetIcons[0].transform,
+                    Color.clear
+                );
+                selectionRect.GetImageComponent().raycastTarget = false;
             }
 
             if (targets.Count > 1) {
