@@ -52,6 +52,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<float> fuelHudOffset3D;
         public static ConfigEntry<GunCross> gunDotSightCross;
         public static ConfigEntry<int> gunDotSightSize;
+        public static ConfigEntry<NoseMark> gunDotSightNoseMark;
         public static ConfigEntry<bool> mapZoomEnabled;
         public static ConfigEntry<bool> mapPanelsEnabled;
         public static ConfigEntry<string> mapPanelsLeft;
@@ -288,8 +289,17 @@ namespace NO_Tactitools.Core {
                 "Gun Dot Sight - Size",
                 100,
                 new ConfigDescription(
-                    "Size of the thin cross in percent (legacy and 3D HUD). Applies immediately.",
+                    "Size of the circle and the thin cross in percent (legacy and 3D HUD). Applies immediately.",
                     new AcceptableValueRange<int>(50, 400),
+                    new ConfigurationManagerAttributes {
+                        Order = 1
+                    }));
+            gunDotSightNoseMark = Config.Bind("Gun Dot Sight",
+                "Gun Dot Sight - Nose Mark",
+                NoseMark.W,
+                new ConfigDescription(
+                    "Mark of the aircraft's nose in the middle of the HUD. W = a W like the waterline symbol of the F/A-18, Game Default = the game's small cross. Applies immediately.",
+                    null,
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
@@ -417,6 +427,8 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(GunDotSight.PhysicalUpdatePatch));
             harmony.PatchAll(typeof(GunDotSight.LegacyHidePatch));
             harmony.PatchAll(typeof(GunDotSight.PhysicalHidePatch));
+            harmony.PatchAll(typeof(GunDotSight.LegacyNosePatch));
+            harmony.PatchAll(typeof(GunDotSight.PhysicalNosePatch));
             gunDotSightCross.SettingChanged += (_, _) => GunDotSight.Apply();
             // Patch HUD Scaling Range
             if (hudScalingRangeEnabled.Value) {
@@ -443,12 +455,12 @@ namespace NO_Tactitools.Core {
             const string section = "Gun Dot Sight";
             ConfigEntry<GunCross> cross = config.Bind(section,
                 "Gun Dot Sight - Cross",
-                GunCross.ThinCross,
+                GunCross.Circle,
                 new ConfigDescription(
-                    "Gun boresight cross in the legacy and 3D HUD. Game Default = the game's own cross, Thin Cross = a thin solid cross in the primary HUD color, Hidden = no cross. Applies immediately.",
+                    "Gun boresight cross in the legacy and 3D HUD. Game Default = the game's own cross, Circle = a circle with a dot in the middle and four ticks, Thin Cross = a thin solid cross in the primary HUD color, Hidden = no cross. Applies immediately.",
                     null,
                     new ConfigurationManagerAttributes {
-                        Order = 1
+                        Order = 2
                     }));
             ConfigEntry<bool> oldEnabled = config.Bind(section, "Gun Dot Sight - Enabled", true, "");
             ConfigEntry<bool> oldHidden = config.Bind(section, "Gun Dot Sight - Hidden", false, "");
