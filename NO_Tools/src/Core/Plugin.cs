@@ -250,7 +250,7 @@ namespace NO_Tactitools.Core {
                 "Cockpit RWR - Enabled",
                 true,
                 new ConfigDescription(
-                    "T/A-30 Compass: radar warning receiver and fuel panel on the cockpit display in place of the engine panels; the fuel text on the HUD is hidden there. Applies immediately.",
+                    "Radar warning receiver and fuel panel on the cockpit display in place of the engine panels; the fuel text on the HUD is hidden in aircraft with this page. Applies immediately.",
                     null,
                     new ConfigurationManagerAttributes {
                         Order = 1

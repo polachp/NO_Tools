@@ -1,5 +1,8 @@
-// Checks what the Cockpit RWR shows, without Unity and the game. Exit code 1 = failed.
+// Checks what the Cockpit RWR shows and its place in every aircraft, without Unity. Exit code 1 = failed.
+// The first argument can be the NuclearOption_Data folder of the installed game (only read).
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Numerics;
 using NO_Tactitools.UI.MFD;
@@ -33,8 +36,8 @@ Eq(L.Symbol(true, false, "HLT Radar Truck", "RDR", null), "RDR", "radar");
 Eq(L.Symbol(true, false, "Shard Class Corvette", "SHP", null), "SHP", "ship");
 
 // missile list
-Eq(string.Join(",", L.NearestThree(new[] { 9f, 3f, 7f, 1f }, d => d)), "1,3,7", "nearest three");
-Eq(L.NearestThree(Array.Empty<float>(), d => d).Count, 0, "no missile");
+Eq(string.Join(",", L.Nearest(new[] { 9f, 3f, 7f, 1f }, 3, d => d)), "1,3,7", "nearest three");
+Eq(L.Nearest(Array.Empty<float>(), 3, d => d).Count, 0, "no missile");
 Eq(L.HasEvasionLine("ARH") && L.HasEvasionLine("SARH"), true, "evasion line for radar missiles");
 Eq(L.HasEvasionLine("IR") || L.HasEvasionLine("ARAD"), false, "no evasion line for others");
 
@@ -64,6 +67,50 @@ Eq(L.FuelCaption(L.FuelState.Low, 30), "FUEL LO", "low caption");
 Eq(L.Gear(true, false), L.Light.On, "gear down");
 Eq(L.Gear(false, true), L.Light.Blink, "gear moving");
 Eq(L.Gear(false, false), L.Light.Off, "gear up");
+
+// places: every part inside the page, nothing over the circle; 0.6 = width of a character / text size
+foreach (CockpitRwrLayout p in CockpitRwrLayout.All) {
+    float right = p.Width / 2, top = p.Height / 2, circle = p.Radius * L.WithTicks;
+    Eq(p.Left >= -512 && p.Left + p.Width <= 512 && p.Bottom >= -256 && p.Bottom + p.Height <= 256, true, p.Aircraft + " page inside the display");
+    Eq(MathF.Abs(p.CircleX) + circle <= right && MathF.Abs(p.CircleY) + circle <= top, true, p.Aircraft + " circle inside the page");
+    void Part(string what, float x, float y, float width, float height, bool rightEnd = false) {
+        if (rightEnd) x -= width;
+        Eq(x >= -right && x + width <= right && MathF.Abs(y) + height / 2 <= top, true, $"{p.Aircraft} {what} inside the page");
+        float dx = Math.Clamp(p.CircleX, x, x + width) - p.CircleX, dy = Math.Clamp(p.CircleY, y - height / 2, y + height / 2) - p.CircleY;
+        Eq(MathF.Sqrt(dx * dx + dy * dy) >= circle, true, $"{p.Aircraft} {what} beside the circle");
+    }
+    void Text(string text, float x, float y, float size, bool rightEnd = false) => Part(text, x, y, text.Length * 0.6f * size, 0.75f * size, rightEnd);
+    Text("FUEL", p.FuelX, p.FuelY, p.Text, p.FuelOnRight);
+    Text("100%", p.FuelX, p.ValueY, p.ValueText, p.FuelOnRight);
+    bool narrow = p.Shape == CockpitRwrLayout.Kind.Narrow, wide = p.Shape == CockpitRwrLayout.Kind.Wide;
+    if (!narrow) Text(wide ? "BINGO" : "BINGO 25%", p.FuelX, p.CaptionY, p.Text);
+    if (wide) Text("100%", p.FuelX, p.LimitY, p.Text);
+    for (int i = 0; i < p.Missiles; i++) {
+        float y = p.MissileY - i * p.MissileStep;
+        Text(p.MissileOnOneLine ? "SARH 9.2km" : "SARH", p.MissileX, y, p.MissileText, true);
+        if (!p.MissileOnOneLine) Text("9.2km", p.MissileX, y - p.MissileLine, p.MissileText, true);
+    }
+    Eq(p.LightWidth >= 4 * 0.6f * p.Text, true, p.Aircraft + " GEAR inside its frame");
+    for (int i = 0; i < 3; i++) Part("light " + i, p.LightX + i * p.LightStepX, p.LightY + i * p.LightStepY, p.LightWidth, p.LightHeight);
+    if (p.MissileOnOneLine) Eq((9 + 10) * 0.6f * p.Text <= p.Width - 12, true, p.Aircraft + " fuel and missiles side by side");
+    else Eq(p.MissileX <= p.LightX || p.MissileY - (p.Missiles - 1) * p.MissileStep - p.MissileLine - p.MissileText / 2 > p.LightY + p.LightHeight / 2, true, p.Aircraft + " missiles beside the lights");
+}
+Eq(CockpitRwrLayout.All.Select(p => p.Aircraft).Distinct().Count(), CockpitRwrLayout.All.Length, "one entry per aircraft");
+
+// places against the installed game
+string data = args.Length > 0 ? args[0] : "C:/Program Files (x86)/Steam/steamapps/common/Nuclear Option/NuclearOption_Data";
+if (Directory.Exists(data)) {
+    GameData game = new(data);
+    foreach (CockpitRwrLayout p in CockpitRwrLayout.All) {
+        if (!game.Displays.TryGetValue(p.Aircraft, out var panels)) { Eq("no such aircraft with a display", p.Aircraft, "aircraft"); continue; }
+        foreach (string panel in p.Panels) {
+            Eq(panels.ContainsKey(panel), true, $"{p.Aircraft} has {panel}");
+            Eq(MathF.Abs(panels.GetValueOrDefault(panel)) < 0.5f, true, $"{p.Aircraft} {panel} is not rotated");
+        }
+    }
+    Console.WriteLine("Without the page: " + string.Join(", ", game.Displays.Keys.Except(CockpitRwrLayout.All.Select(p => p.Aircraft))));
+}
+else Console.WriteLine("SKIPPED the check against the game, not found: " + data);
 
 Console.WriteLine(failed == 0 ? "OK" : failed + " failed");
 return failed == 0 ? 0 : 1;
