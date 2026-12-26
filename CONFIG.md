@@ -89,6 +89,15 @@ The full-screen map opens with the last used zoom instead of the default one. On
 |---|---|---|
 | `Map Zoom - Enabled` | `true` | Feature toggle |
 
+### Map Panels (NO_TOOLS)
+When the full-screen map opens for the first time in a mission, the panels that were open last time open with it. Each side is remembered separately, also when you closed it. After that the panels work as in the game. A panel that needs an aircraft (`HUD`) opens with the first map opening once you have one.
+
+| Key | Default | Description |
+|---|---|---|
+| `Map Panels - Enabled` | `true` | Feature toggle. When off, nothing is opened or remembered. |
+| `Map Panels - Left` | `Faction` | Only in the cfg, written by the mod: the last open panel on the left. `Faction` = the faction panel of that side, `Closed` = none, otherwise the label of its button (e.g. `MAP`). |
+| `Map Panels - Right` | `TGT` | The same for the right side. |
+
 ### HUD Scaling Range (NO_TOOLS)
 Widens the sliders *HMD/HUD Text Scaling* and *Unit Icon Scaling* in the game's own settings from 75–150 % to 25–200 %. Set the values there; the game saves them and applies them only to the 3D HUD. With the feature off, the game limits a saved value to 75–150 % again.
 
