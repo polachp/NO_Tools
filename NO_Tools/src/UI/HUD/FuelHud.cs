@@ -284,6 +284,11 @@ public class FuelHudComponent {
             Plugin.Logger.LogWarning("[Fuel] Afterburner: ThrottleGauge nenalezen.");
         }
 
+        // What the throttle gauge of the aircraft knows; without a gauge neither.
+        public static bool HasAfterburner => _throttleGauge != null && (bool)_fieldAftFlag.GetValue(_throttleGauge);
+        public static bool HasAirbrake =>
+            _throttleGauge != null && _fieldAbkFlag != null && (bool)_fieldAbkFlag.GetValue(_throttleGauge);
+
         public static bool IsAfterburnerOn() {
             if (_throttleGauge == null) return false;
             if (!(bool)_fieldAftFlag.GetValue(_throttleGauge)) return false;

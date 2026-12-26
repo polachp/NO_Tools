@@ -7,7 +7,8 @@ namespace NO_Tactitools.UI.MFD;
 
 // What the Cockpit RWR shows. No Unity or game types here: tests/CockpitRwrCheck compiles this file on its own.
 public static class CockpitRwrLogic {
-    public const float OuterRing = 105f, MiddleRing = 72f, InnerRing = 40f; // canvas units
+    public const float OuterRing = 105f, MiddleRing = 72f, InnerRing = 40f; // canvas units on the page of the Compass
+    public const float WithTicks = 1.067f; // radius with the ticks / OuterRing
     public const float SymbolLife = 4f; // seconds, as RadarWarning.RadarWarningIcon of the game
     public const float CloseMissile = 5000f; // m
 
@@ -32,8 +33,8 @@ public static class CockpitRwrLogic {
     public static float MissileRadius(float distance) =>
         16f + (InnerRing - 16f) * Math.Min(distance / 10000f, 1f);
 
-    public static List<T> NearestThree<T>(IEnumerable<T> missiles, Func<T, float> distance) =>
-        missiles.OrderBy(distance).Take(3).ToList();
+    public static List<T> Nearest<T>(IEnumerable<T> missiles, int count, Func<T, float> distance) =>
+        missiles.OrderBy(distance).Take(count).ToList();
 
     public static bool HasEvasionLine(string seeker) => seeker is "ARH" or "SARH"; // as ThreatItem.FoundIcon
 

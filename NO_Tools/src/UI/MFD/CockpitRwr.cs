@@ -15,18 +15,6 @@ namespace NO_Tactitools.UI.MFD;
 // Radar warning receiver and fuel panel on the cockpit display, in place of the engine panels.
 // Shows only what the game already tells the player elsewhere (radar pings, known missiles, notch line).
 public static class CockpitRwr {
-    // Everything placed for one aircraft. An aircraft without an entry keeps its original display.
-    private class Layout {
-        public string Aircraft; // AircraftParameters.aircraftName
-        public string Panel; // hidden panel, path under the Canvas of the TacScreen; the page goes next to it
-        public Vector2 Position; // center of the page from the center of the panel's parent
-        public float Scale; // 1 = 380x246 canvas units
-    }
-
-    private static readonly Layout[] layouts = {
-        new() { Aircraft = "T/A-30 Compass", Panel = "MainRight/EngPanel", Position = new Vector2(0, -49), Scale = 1f }
-    };
-
     private class Threat {
         public Unit Emitter;
         public Vector3 Direction; // at the last ping, as the game's own warning
@@ -36,28 +24,36 @@ public static class CockpitRwr {
     }
 
     private static Aircraft _aircraft;
-    private static Layout _layout;
-    private static CanvasGroup _panel; // hidden by alpha, so the engine telemetry keeps running behind the page
+    private static CockpitRwrLayout _layout;
+    private static Transform _canvas; // null = the display stays original
+    private static readonly List<Transform> _panels = [];
     private static Page _page;
 
     // The fuel text on the HUD is hidden while this is true.
     public static bool IsShown => _page != null && _page.Exists;
 
-    [HarmonyPatch(typeof(TacScreen), "Initialize")]
+    // First, so that an exception in another postfix on the display does not take the page with it.
+    [HarmonyPatch(typeof(TacScreen), "Initialize"), HarmonyPriority(Priority.First)]
     public static class InitPatch {
         public static void Postfix(TacScreen __instance, Aircraft aircraft) {
             try {
                 _page = null; // the old one was destroyed with its TacScreen
-                _panel = null;
+                _canvas = null;
+                _panels.Clear();
                 _aircraft = aircraft;
-                _layout = layouts.FirstOrDefault(l => l.Aircraft == aircraft.GetAircraftParameters().aircraftName);
+                string name = aircraft.GetAircraftParameters().aircraftName;
+                _layout = CockpitRwrLayout.All.FirstOrDefault(l => l.Aircraft == name);
                 if (_layout == null) return;
-                Transform panel = __instance.transform.Find("Canvas/" + _layout.Panel);
-                if (panel == null) {
-                    Plugin.Logger.LogWarning($"[RWR] {_layout.Panel} not found, the display stays original.");
-                    return;
+                Transform canvas = __instance.transform.Find("Canvas");
+                foreach (string path in _layout.Panels) {
+                    Transform panel = canvas.Find(path);
+                    if (panel == null) {
+                        Plugin.Logger.LogWarning($"[RWR] {path} not found, the display stays original.");
+                        return;
+                    }
+                    _panels.Add(panel);
                 }
-                if (!panel.TryGetComponent(out _panel)) _panel = panel.gameObject.AddComponent<CanvasGroup>();
+                _canvas = canvas;
                 FlightHud hud = SceneSingleton<FlightHud>.i;
                 if (hud != null) FuelHudComponent.AfterburnerDetector.Init(hud); // Fuel HUD can be off
             }
@@ -65,17 +61,14 @@ public static class CockpitRwr {
         }
     }
 
-    [HarmonyPatch(typeof(TacScreen), "Update")]
+    [HarmonyPatch(typeof(TacScreen), "Update"), HarmonyPriority(Priority.First)]
     public static class UpdatePatch {
         public static void Postfix() {
-            if (_panel == null || _aircraft == null) return;
+            if (_canvas == null || _aircraft == null || _canvas.lossyScale.x == 0f) return; // 0 = canvas not set up yet
             try {
                 if (Plugin.cockpitRwrEnabled.Value != IsShown) {
                     if (IsShown) Remove();
-                    else {
-                        _page = new Page(_panel.transform, _layout);
-                        _panel.alpha = 0f;
-                    }
+                    else _page = new Page();
                 }
                 if (IsShown) _page.Update();
             }
@@ -96,45 +89,50 @@ public static class CockpitRwr {
     private static void Remove() {
         _page?.Destroy();
         _page = null;
-        if (_panel != null) _panel.alpha = 1f;
     }
 
     // Back to the original display until the next aircraft.
     private static void Fail(Exception ex) {
         Plugin.Logger.LogError($"[RWR] Page turned off: {ex}");
         Remove();
-        _panel = null;
+        _canvas = null;
     }
 
     private class Page {
-        private const float TextSize = 18f; // the smallest text of the engine panels is about 16
-        private const float Edge = 184f;
-
+        private readonly CockpitRwrLayout _at = _layout;
+        private readonly float _scope = _layout.Radius / Logic.OuterRing; // scale of the circle
+        private readonly float _symbol = _layout.Text / 18f; // scale of the symbols, follows the text
         private readonly GameObject _root;
-        private readonly LineGraphic _lines;
+        // The hidden panels, by the alpha of their renderers: the engine telemetry keeps running behind the page,
+        // and neither the layout groups nor the boot sequence (alpha of the CanvasGroup) notice.
+        private readonly List<CanvasRenderer> _hidden;
         private readonly TextMeshProUGUI _reference;
-        private readonly List<TextMeshProUGUI> _labels = [];
+        private readonly List<Layer> _layers = [];
         private readonly List<Threat> _threats = [];
-        private int _usedLabels;
+        private int _usedLayers;
+        private Layer _layer; // the one being drawn
         private float _lastUpdate;
         private Color _main;
 
         public bool Exists => _root != null;
 
-        public Page(Transform panel, Layout layout) {
-            _reference = panel.GetComponentInChildren<TextMeshProUGUI>(true); // font of the display
-            _root = new GameObject("NO_CockpitRwr") { layer = panel.gameObject.layer };
+        public Page() {
+            _reference = _panels[0].GetComponentInChildren<TextMeshProUGUI>(true); // font of the display
+            _hidden = _panels.SelectMany(p => p.GetComponentsInChildren<CanvasRenderer>(true)).ToList();
+            _root = new GameObject("NO_CockpitRwr") { layer = _canvas.gameObject.layer };
             RectTransform rect = _root.AddComponent<RectTransform>(); // anchored to the center by default
-            rect.SetParent(panel.parent, false);
-            rect.SetSiblingIndex(panel.GetSiblingIndex() + 1);
-            rect.anchoredPosition = layout.Position;
-            rect.sizeDelta = new Vector2(380, 246);
-            rect.localScale = Vector3.one * layout.Scale;
-            _lines = _root.AddComponent<LineGraphic>();
-            _lines.raycastTarget = false;
+            _root.AddComponent<LayoutElement>().ignoreLayout = true;
+            rect.SetParent(_canvas, false);
+            rect.sizeDelta = new Vector2(_at.Width, _at.Height);
+            rect.anchoredPosition = new Vector2(_at.Left + _at.Width / 2f, _at.Bottom + _at.Height / 2f);
+            // Into the part of the display with the panels, which the boot sequence turns on.
+            rect.SetParent(_canvas.Find(_at.Panels[0].Split('/')[0]), true);
+            foreach (CanvasRenderer renderer in _hidden) renderer.SetAlpha(0f);
         }
 
         public void Destroy() {
+            foreach (CanvasRenderer renderer in _hidden)
+                if (renderer != null) renderer.SetAlpha(1f);
             if (_root != null) UnityEngine.Object.Destroy(_root);
         }
 
@@ -167,69 +165,84 @@ public static class CockpitRwr {
             bool blinkOn = Logic.BlinkOn(now);
             ColorTheme theme = ThemeManager.Active.ColorTheme;
             _main = theme.AllClear;
-            _lines.Clear();
-            _usedLabels = 0;
+            _usedLayers = 0;
+            NextLayer();
 
-            DrawScope();
-            List<Missile> missiles = _aircraft.GetMissileWarningSystem().knownMissiles;
-            DrawMissiles(missiles, theme, blinkOn);
-            DrawThreats(missiles, now);
-            DrawFuel(theme, blinkOn);
-            DrawLights(blinkOn);
-
-            for (int i = _usedLabels; i < _labels.Count; i++) _labels[i].enabled = false;
-            _lines.SetVerticesDirty();
-        }
-
-        private void DrawScope() {
-            Circle(Vector2.zero, Logic.OuterRing, 1.8f, _main);
-            Circle(Vector2.zero, Logic.MiddleRing, 1.8f, _main);
-            Circle(Vector2.zero, Logic.InnerRing, 1.8f, _main);
-            for (int i = 0; i < 36; i++) {
-                float angle = i * Mathf.PI / 18f;
-                _lines.Add(Polar(angle, Logic.OuterRing), Polar(angle, Logic.OuterRing + 7f), 1.6f, _main);
-            }
-            // own aircraft
-            _lines.Add(new Vector2(0, 10), new Vector2(0, -10), 2f, _main);
-            _lines.Add(new Vector2(-8, 2), new Vector2(8, 2), 2f, _main);
-            _lines.Add(new Vector2(-5, -8), new Vector2(5, -8), 2f, _main);
-            Label("RWR", new Vector2(-Edge, 108), TextSize, _main, TextAlignmentOptions.MidlineLeft);
-        }
-
-        private void DrawMissiles(List<Missile> known, ColorTheme theme, bool blinkOn) {
+            List<Missile> known = _aircraft.GetMissileWarningSystem().knownMissiles;
             Vector3 position = _aircraft.transform.position;
             float Distance(Missile m) => Vector3.Distance(position, m.transform.position);
             List<Missile> missiles = known.Where(m => m != null).OrderByDescending(Distance).ToList(); // nearest on top
 
-            Missile notched = missiles.LastOrDefault(m => Logic.HasEvasionLine(m.GetSeekerType()));
-            if (notched != null) {
-                Vector3 e = notched.GetEvasionPoint() - _aircraft.GlobalPosition();
-                Vector3 v = _aircraft.rb.velocity; // linearVelocity in Unity 6, the build references 2022
-                (float x, float z) = Logic.Notch(e.x, e.y, e.z, v.x, v.y, v.z);
-                float angle = Bearing(new Vector3(x, 0, z));
-                for (float r = 16f; r < Logic.OuterRing; r += 13f) {
-                    _lines.Add(Polar(angle, r), Polar(angle, r + 8f), 2f, _main);
-                    _lines.Add(Polar(angle, -r), Polar(angle, -r - 8f), 2f, _main);
-                }
-            }
+            DrawScope();
+            DrawEvasionLine(missiles.LastOrDefault(m => Logic.HasEvasionLine(m.GetSeekerType())));
+            DrawMissileList(Logic.Nearest(missiles, _at.Missiles, Distance), Distance, theme);
+            DrawFuel(theme, blinkOn);
+            DrawLights(blinkOn);
+            // Symbols from the least dangerous, each in its own layer above the previous one.
+            DrawThreats(known, now);
+            foreach (Missile missile in missiles) DrawMissile(missile, Distance(missile), theme, blinkOn);
 
+            for (int i = 0; i < _layers.Count; i++) _layers[i].Show(i < _usedLayers);
+        }
+
+        private void NextLayer() {
+            if (_usedLayers == _layers.Count) _layers.Add(new Layer(_root, _reference));
+            _layer = _layers[_usedLayers++];
+            _layer.Clear();
+        }
+
+        private void DrawScope() {
+            Vector2 center = new(_at.CircleX, _at.CircleY);
+            Circle(center, Logic.OuterRing * _scope, 1.8f, _main);
+            Circle(center, Logic.MiddleRing * _scope, 1.8f, _main);
+            Circle(center, Logic.InnerRing * _scope, 1.8f, _main);
+            int ticks = _scope < 0.65f ? 12 : 36; // small circles
+            for (int i = 0; i < ticks; i++) {
+                float angle = i * 2f * Mathf.PI / ticks;
+                Line(OnScope(angle, Logic.OuterRing), OnScope(angle, Logic.OuterRing * Logic.WithTicks), 1.6f, _main);
+            }
+            // own aircraft
+            Line(center + new Vector2(0, 10) * _scope, center + new Vector2(0, -10) * _scope, 2f, _main);
+            Line(center + new Vector2(-8, 2) * _scope, center + new Vector2(8, 2) * _scope, 2f, _main);
+            Line(center + new Vector2(-5, -8) * _scope, center + new Vector2(5, -8) * _scope, 2f, _main);
+            if (_at.Shape == CockpitRwrLayout.Kind.Large)
+                Label("RWR", new Vector2(_at.FuelX, _at.MissileY), _at.Text, _main, TextAlignmentOptions.MidlineLeft);
+        }
+
+        private void DrawEvasionLine(Missile missile) {
+            if (missile == null) return;
+            Vector3 e = missile.GetEvasionPoint() - _aircraft.GlobalPosition();
+            Vector3 v = _aircraft.rb.velocity; // linearVelocity in Unity 6, the build references 2022
+            (float x, float z) = Logic.Notch(e.x, e.y, e.z, v.x, v.y, v.z);
+            float angle = Bearing(new Vector3(x, 0, z));
+            for (float r = 16f; r < Logic.OuterRing; r += 13f) {
+                Line(OnScope(angle, r), OnScope(angle, r + 8f), 2f, _main);
+                Line(OnScope(angle, -r), OnScope(angle, -r - 8f), 2f, _main);
+            }
+        }
+
+        private void DrawMissile(Missile missile, float distance, ColorTheme theme, bool blinkOn) {
+            NextLayer();
+            Color color = MissileColor(theme, distance).WithAlpha(blinkOn ? 1f : 0.35f);
+            Vector2 at = OnScope(Bearing(missile.transform.position - _aircraft.transform.position),
+                Logic.MissileRadius(distance));
+            Backing(at, 18f, 18f);
+            Circle(at, 13f * _symbol, 2.4f, color);
+            Label("M", at, _at.Text, color, TextAlignmentOptions.Midline);
+        }
+
+        private void DrawMissileList(List<Missile> missiles, Func<Missile, float> distanceOf, ColorTheme theme) {
+            float y = _at.MissileY;
             foreach (Missile missile in missiles) {
-                float distance = Distance(missile);
-                Color color = MissileColor(theme, distance).WithAlpha(blinkOn ? 1f : 0.35f);
-                Vector2 at = Polar(Bearing(missile.transform.position - position), Logic.MissileRadius(distance));
-                _lines.Add(at + new Vector2(-9, 0), at + new Vector2(9, 0), 18f, Color.black);
-                Circle(at, 13f, 2.4f, color);
-                Label("M", at, TextSize, color, TextAlignmentOptions.Midline);
-            }
-
-            float y = 108f;
-            foreach (Missile missile in Logic.NearestThree(missiles, Distance)) {
-                float distance = Distance(missile);
+                float distance = distanceOf(missile);
                 Color color = MissileColor(theme, distance);
-                Label(missile.GetSeekerType(), new Vector2(Edge, y), 20f, color, TextAlignmentOptions.MidlineRight);
-                Label(UnitConverter.DistanceReading(distance), new Vector2(Edge, y - 19f), 20f, color,
-                    TextAlignmentOptions.MidlineRight);
-                y -= 42f;
+                string seeker = missile.GetSeekerType(), reading = UnitConverter.DistanceReading(distance);
+                Label(_at.MissileOnOneLine ? seeker + " " + reading : seeker, new Vector2(_at.MissileX, y),
+                    _at.MissileText, color, TextAlignmentOptions.MidlineRight);
+                if (!_at.MissileOnOneLine)
+                    Label(reading, new Vector2(_at.MissileX, y - _at.MissileLine), _at.MissileText, color,
+                        TextAlignmentOptions.MidlineRight);
+                y -= _at.MissileStep;
             }
         }
 
@@ -238,18 +251,21 @@ public static class CockpitRwr {
 
         private void DrawThreats(List<Missile> missiles, float now) {
             _threats.RemoveAll(t => t.Emitter == null || t.Emitter.disabled || now - t.Time >= Logic.SymbolLife);
-            foreach (Threat threat in _threats) {
+            foreach (Threat threat in _threats.OrderBy(t => t.Tracked)) {
                 if (threat.Emitter is Missile missile && missiles.Contains(missile)) continue; // drawn as M
                 UnitDefinition definition = threat.Emitter.definition;
                 bool known = _aircraft.NetworkHQ.trackingDatabase.ContainsKey(threat.Emitter.persistentID);
                 bool isAircraft = threat.Emitter is Aircraft;
-                Vector2 at = Polar(Bearing(threat.Direction), Logic.SymbolRadius(threat.Tracked));
-                Label(Logic.Symbol(known, isAircraft, definition.unitName, definition.code, threat.SamMissile),
-                    at, TextSize, _main, TextAlignmentOptions.Midline);
-                if (threat.Tracked) _lines.Add(at + new Vector2(-13, -11), at + new Vector2(13, -11), 2.4f, _main);
+                string symbol = Logic.Symbol(known, isAircraft, definition.unitName, definition.code, threat.SamMissile);
+                Vector2 at = OnScope(Bearing(threat.Direction), Logic.SymbolRadius(threat.Tracked));
+                NextLayer();
+                Backing(at, 11f * symbol.Length + 2f, 18f);
+                Label(symbol, at, _at.Text, _main, TextAlignmentOptions.Midline);
+                Vector2 Part(float x, float y) => at + new Vector2(x, y) * _symbol;
+                if (threat.Tracked) Line(Part(-13, -11), Part(13, -11), 2.4f, _main);
                 if (known && isAircraft) {
-                    _lines.Add(at + new Vector2(-11, 10), at + new Vector2(0, 17), 2f, _main);
-                    _lines.Add(at + new Vector2(0, 17), at + new Vector2(11, 10), 2f, _main);
+                    Line(Part(-11, 10), Part(0, 17), 2f, _main);
+                    Line(Part(0, 17), Part(11, 10), 2f, _main);
                 }
             }
         }
@@ -264,34 +280,47 @@ public static class CockpitRwr {
                 _ => _main
             };
             Color value = state == Logic.FuelState.Bingo && !blinkOn ? color.WithAlpha(0.35f) : color;
-            Label("FUEL", new Vector2(-Edge, -58), TextSize, _main, TextAlignmentOptions.MidlineLeft);
-            Label(percent + "%", new Vector2(-Edge, -81), 24f, value, TextAlignmentOptions.MidlineLeft);
-            Label(Logic.FuelCaption(state, bingo), new Vector2(-Edge, -105), TextSize, color,
-                TextAlignmentOptions.MidlineLeft);
+            TextAlignmentOptions side =
+                _at.FuelOnRight ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
+            Label("FUEL", new Vector2(_at.FuelX, _at.FuelY), _at.Text, _main, side);
+            Label(percent + "%", new Vector2(_at.FuelX, _at.ValueY), _at.ValueText, value, side);
+            if (_at.Shape == CockpitRwrLayout.Kind.Narrow) return; // the value alone shows the state
+            string caption = Logic.FuelCaption(state, bingo);
+            if (_at.Shape == CockpitRwrLayout.Kind.Wide) {
+                string[] words = caption.Split(' ');
+                Label(words[0], new Vector2(_at.FuelX, _at.CaptionY), _at.Text, color, side);
+                Label(words[1], new Vector2(_at.FuelX, _at.LimitY), _at.Text, color, side);
+            }
+            else Label(caption, new Vector2(_at.FuelX, _at.CaptionY), _at.Text, color, side);
         }
 
         private void DrawLights(bool blinkOn) {
             LandingGear.GearState gear = _aircraft.gearState;
-            DrawLight("GEAR", -41, Logic.Gear(gear == LandingGear.GearState.LockedExtended,
+            int index = 0;
+            DrawLight(index++, "GEAR", Logic.Gear(gear == LandingGear.GearState.LockedExtended,
                 gear is LandingGear.GearState.Extending or LandingGear.GearState.Retracting), blinkOn);
-            DrawLight("BRK", -73,
-                FuelHudComponent.AfterburnerDetector.IsAirbrakeOn() ? Logic.Light.On : Logic.Light.Off, blinkOn);
-            DrawLight("AFT", -105,
-                FuelHudComponent.AfterburnerDetector.IsAfterburnerOn() ? Logic.Light.On : Logic.Light.Off, blinkOn);
+            if (FuelHudComponent.AfterburnerDetector.HasAirbrake)
+                DrawLight(index++, "BRK",
+                    FuelHudComponent.AfterburnerDetector.IsAirbrakeOn() ? Logic.Light.On : Logic.Light.Off, blinkOn);
+            if (FuelHudComponent.AfterburnerDetector.HasAfterburner)
+                DrawLight(index, "AFT",
+                    FuelHudComponent.AfterburnerDetector.IsAfterburnerOn() ? Logic.Light.On : Logic.Light.Off, blinkOn);
         }
 
-        private void DrawLight(string text, float y, Logic.Light light, bool blinkOn) {
-            const float left = Edge - 52f, half = 13f;
+        private void DrawLight(int index, string text, Logic.Light light, bool blinkOn) {
+            float left = _at.LightX + index * _at.LightStepX, right = left + _at.LightWidth;
+            float y = _at.LightY + index * _at.LightStepY, half = _at.LightHeight / 2f;
             bool on = light == Logic.Light.On || light == Logic.Light.Blink && blinkOn;
             Color dark = Color.Lerp(Color.black, _main, 0.4f);
-            if (on) _lines.Add(new Vector2(left, y), new Vector2(Edge, y), half * 2f, _main);
+            if (on) Line(new Vector2(left, y), new Vector2(right, y), half * 2f, _main);
             else {
-                _lines.Add(new Vector2(left, y + half), new Vector2(Edge, y + half), 1.6f, dark);
-                _lines.Add(new Vector2(left, y - half), new Vector2(Edge, y - half), 1.6f, dark);
-                _lines.Add(new Vector2(left, y - half), new Vector2(left, y + half), 1.6f, dark);
-                _lines.Add(new Vector2(Edge, y - half), new Vector2(Edge, y + half), 1.6f, dark);
+                Line(new Vector2(left, y + half), new Vector2(right, y + half), 1.6f, dark);
+                Line(new Vector2(left, y - half), new Vector2(right, y - half), 1.6f, dark);
+                Line(new Vector2(left, y - half), new Vector2(left, y + half), 1.6f, dark);
+                Line(new Vector2(right, y - half), new Vector2(right, y + half), 1.6f, dark);
             }
-            Label(text, new Vector2(Edge - 26f, y), TextSize, on ? Color.black : dark, TextAlignmentOptions.Midline);
+            Label(text, new Vector2((left + right) / 2f, y), _at.Text, on ? Color.black : dark,
+                TextAlignmentOptions.Midline);
         }
 
         private static float Bearing(Vector3 direction) {
@@ -302,14 +331,57 @@ public static class CockpitRwr {
         private static Vector2 Polar(float angle, float radius) =>
             new(Mathf.Sin(angle) * radius, Mathf.Cos(angle) * radius);
 
+        // radius in the units of CockpitRwrLogic
+        private Vector2 OnScope(float angle, float radius) =>
+            new Vector2(_at.CircleX, _at.CircleY) + Polar(angle, radius * _scope);
+
         private void Circle(Vector2 center, float radius, float width, Color color) {
             int steps = radius > 20f ? 72 : 24;
             for (int i = 0; i < steps; i++)
-                _lines.Add(center + Polar(i * 2f * Mathf.PI / steps, radius),
+                Line(center + Polar(i * 2f * Mathf.PI / steps, radius),
                     center + Polar((i + 1) * 2f * Mathf.PI / steps, radius), width, color);
         }
 
-        private void Label(string text, Vector2 at, float size, Color color, TextAlignmentOptions alignment) {
+        private void Line(Vector2 a, Vector2 b, float width, Color color) => _layer.Lines.Add(a, b, width, color);
+
+        // Black area under a symbol, covers the rings and less dangerous symbols.
+        private void Backing(Vector2 at, float width, float height) {
+            Vector2 half = new(width / 2f * _symbol, 0f);
+            Line(at - half, at + half, height * _symbol, Color.black);
+        }
+
+        private void Label(string text, Vector2 at, float size, Color color, TextAlignmentOptions alignment) =>
+            _layer.Label(text, at, size, color, alignment);
+    }
+
+    // Lines with labels above them. A later layer covers the earlier ones.
+    private class Layer {
+        public readonly LineGraphic Lines;
+        private readonly TextMeshProUGUI _reference;
+        private readonly List<TextMeshProUGUI> _labels = [];
+        private int _usedLabels;
+
+        public Layer(GameObject page, TextMeshProUGUI reference) {
+            _reference = reference;
+            GameObject obj = new("Layer") { layer = page.layer };
+            obj.AddComponent<RectTransform>().SetParent(page.transform, false);
+            Lines = obj.AddComponent<LineGraphic>();
+            Lines.raycastTarget = false;
+        }
+
+        public void Clear() {
+            Lines.Clear();
+            _usedLabels = 0;
+        }
+
+        public void Show(bool used) {
+            if (Lines.gameObject.activeSelf != used) Lines.gameObject.SetActive(used);
+            if (!used) return;
+            for (int i = _usedLabels; i < _labels.Count; i++) _labels[i].enabled = false;
+            Lines.SetVerticesDirty();
+        }
+
+        public void Label(string text, Vector2 at, float size, Color color, TextAlignmentOptions alignment) {
             if (_usedLabels == _labels.Count) _labels.Add(CreateLabel());
             TextMeshProUGUI label = _labels[_usedLabels++];
             label.enabled = true;
@@ -326,8 +398,8 @@ public static class CockpitRwr {
         }
 
         private TextMeshProUGUI CreateLabel() {
-            GameObject obj = new("Label") { layer = _root.layer };
-            obj.AddComponent<RectTransform>().SetParent(_root.transform, false);
+            GameObject obj = new("Label") { layer = Lines.gameObject.layer };
+            obj.AddComponent<RectTransform>().SetParent(Lines.transform, false);
             TextMeshProUGUI label = obj.AddComponent<TextMeshProUGUI>();
             label.font = _reference.font;
             label.fontSharedMaterial = _reference.fontSharedMaterial;
@@ -339,7 +411,7 @@ public static class CockpitRwr {
         }
     }
 
-    // All lines of the page in one mesh, with soft edges.
+    // All lines of one layer in one mesh, with soft edges.
     private class LineGraphic : MaskableGraphic {
         private readonly List<(Vector2 a, Vector2 b, float width, Color color)> _segments = [];
 

@@ -75,12 +75,12 @@ Shows `FUEL: xx %` below the G readout, with `AFT` (full throttle with afterburn
 | `Fuel HUD - 3D HUD Vertical Offset` | `-5` | Vertical offset of the text in the 3D HUD (negative = lower). Applies immediately. |
 
 ### Cockpit RWR (NO_TOOLS)
-T/A-30 Compass only: a radar warning receiver and a fuel panel on the cockpit display, in place of the two engine panels. The fuel text of Fuel HUD is hidden in this aircraft while the page is on. Other aircraft keep their display and the fuel text. It works with `Fuel HUD - Enabled` off too.
+A radar warning receiver and a fuel panel on the cockpit display, in place of the engine panels (in the four-engined Alkyon AB-4, VL-49 and C-75 only two of the four). The fuel text of Fuel HUD is hidden while the page is on. An aircraft without a cockpit display (Q-4D Hammerhead) and an aircraft the mod does not know keep the fuel text. It works with `Fuel HUD - Enabled` off too.
 
 | Key | Default | Description |
 |---|---|---|
 | `Cockpit RWR - Enabled` | `true` | Feature toggle. Applies immediately, no restart: off brings back the engine panels and the fuel text on the HUD. |
-| `Cockpit RWR - Bingo Fuel` | `25` | Fuel limit in percent, 0–100. At or below it the fuel value blinks in the caution color with `BINGO`; below 10 % it is always red with `FUEL LO`. Applies immediately. |
+| `Cockpit RWR - Bingo Fuel` | `25` | Fuel limit in percent, 0–100. At or below it the fuel value blinks in the caution color with `BINGO`; below 10 % it is always red with `FUEL LO`. The small page of the KR-67 shows only the color and the blinking, without these texts. Applies immediately. |
 
 ### Gun Dot Sight (NO_TOOLS)
 Chooses the gun boresight cross in both the legacy and the 3D HUD. The cross shows whenever the gun is selected, with or without a target, and hides with the gear down (game behavior). The thin cross does not change color when the lead lines up; the lead pipper and SHOOT hint work as before.

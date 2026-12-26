@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../NO_Tools/src/UI/MFD/CockpitRwrLogic.cs" />
+    <Compile Include="../../NO_Tools/src/UI/MFD/CockpitRwrLayout.cs" />
   </ItemGroup>
 </Project>
