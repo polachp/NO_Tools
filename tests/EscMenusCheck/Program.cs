@@ -11,7 +11,7 @@ if (!Directory.Exists(data)) { Console.WriteLine("SKIPPED, the game was not foun
 // Windows without a button for Esc. Every other path of TopDown must be a button.
 string[] windows = ["/DisconnectNotification", "/SteamConnectionFail", "/RestartRequiredPopUp", "/Error Popup", "/Page (4)", "/modal-creating lobby"];
 
-Dictionary<string, bool> objects = []; // path -> is a button
+Dictionary<string, bool> objects = []; // path -> has a button that takes clicks: the script is on and interactable
 GameData.SerializedFile managers = new(Path.Combine(data, "globalgamemanagers.assets"));
 HashSet<long> buttonScripts = managers.Objects
     .Where(o => o.Value.type == 115 && managers.Text(o.Value.start, out _) is "Button" or "CustomButton").Select(o => o.Key).ToHashSet();
@@ -29,9 +29,17 @@ foreach (string name in new[] { "level1", "level2", "level3", "level4", "level5"
         }
         int own = file.Objects[file.Reference(transform)].start;
         bool button = Enumerable.Range(0, file.Int(own)).Select(i => file.Reference(own + 4 + 12 * i))
-            .Any(c => file.Objects.TryGetValue(c, out var o) && o.type == 114 && buttonScripts.Contains(file.Reference(o.start + 16)));
+            .Any(c => file.Objects.TryGetValue(c, out var o) && o.type == 114 && buttonScripts.Contains(file.Reference(o.start + 16))
+                && (file.Int(o.start + 12) & 0xff) == 1 && Interactable(file, o.start, o.size));
         objects[path] = objects.GetValueOrDefault(path) || button;
     }
+}
+
+// Selectable: the names of the five animation triggers, then m_Interactable.
+static bool Interactable(GameData.SerializedFile file, int start, int size) {
+    for (int at = start + 28; at < start + size - 16; at += 4)
+        if (file.Int(at) == 8 && file.Text(at, out int next) == "Disabled") return (file.Int(next) & 0xff) == 1;
+    return false;
 }
 
 int failed = 0;

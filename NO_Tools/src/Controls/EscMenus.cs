@@ -34,7 +34,10 @@ public static class EscMenus {
         if (_held) return _taken;
         _held = true;
         if (!Plugin.escMenusEnabled.Value) return false;
-        try { _taken = StepBack(); } catch (Exception e) { Plugin.Logger.LogError("[EscMenus] " + e); }
+        try {
+            _taken = StepBack(out string what);
+            Plugin.Log("[EscMenus] " + GameManager.gameState + ", " + (_taken ? "taken: " : "left to the game: ") + what);
+        } catch (Exception e) { Plugin.Logger.LogError("[EscMenus] " + e); }
         return _taken;
     }
 
@@ -47,29 +50,43 @@ public static class EscMenus {
         _cameraPanel = (CursorManager.GetFlags() & CursorFlags.CameraControlUI) != 0;
     }
 
-    static bool StepBack() {
-        if (GameManager.gameState == GameState.Editor || EscMenuPaths.HandsOff.Any(path => GameObject.Find(path) != null)) return false;
-        if (_cameraPanel || SceneSingleton<DynamicMap>.i != null && DynamicMap.mapMaximized || ConfigurationManagerOpen()) return false;
-        if (_textField != null && _textField.GetComponentInParent<ChatBox>(true) != null) return false;
+    // what = the reason or the clicked button, for the log.
+    static bool StepBack(out string what) {
+        what = GameManager.gameState == GameState.Editor ? "mission editor"
+            : EscMenuPaths.HandsOff.FirstOrDefault(path => Find(path) != null)
+            ?? (_cameraPanel ? "camera panel"
+            : SceneSingleton<DynamicMap>.i != null && DynamicMap.mapMaximized ? "map"
+            : ConfigurationManagerOpen() ? "Configuration Manager"
+            : _textField != null && _textField.GetComponentInParent<ChatBox>(true) != null ? "chat" : null);
+        if (what != null) return false;
 
         string top = Top(out Button back);
-        if (top == null && GameObject.Find(EscMenuPaths.AircraftSelection) == null) return false;
+        what = top ?? "no known menu";
+        if (top == null && Find(EscMenuPaths.AircraftSelection) == null) return false;
         // The text field ends its input itself.
-        if (_textField != null || CloseDropdown()) return true;
+        if (_textField != null) { what = "text field over " + what; return true; }
+        if (CloseDropdown()) { what = "dropdown over " + what; return true; }
         if (top == null) return false;
         // "is not null": also a window the game has destroyed since the last frame.
-        if (top == EscMenuPaths.ControlMapper && _keyWindow is not null) CancelKeyWindow();
+        if (top == EscMenuPaths.ControlMapper && _keyWindow is not null) { what = "window over " + what; CancelKeyWindow(); }
         // As a click, so that everything on the button reacts.
-        else if (back != null) ExecuteEvents.Execute(back.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
+        else if (back != null) { what = "click on " + what; ExecuteEvents.Execute(back.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler); }
+        else what = "stays open: " + what;
         return true;
+    }
+
+    // GameObject.Find checks only the first two levels of a path: deeper it also returns what is not active.
+    static GameObject Find(string path) {
+        GameObject found = GameObject.Find(path);
+        return found != null && found.activeInHierarchy ? found : null;
     }
 
     // Path of the open menu on top; back is null when it has no button for Esc.
     static string Top(out Button back) {
-        bool mainCanvas = GameObject.Find(EscMenuPaths.MainCanvas) != null;
+        bool mainCanvas = Find(EscMenuPaths.MainCanvas) != null;
         foreach (string path in EscMenuPaths.TopDown) {
             if (!mainCanvas && path.StartsWith(EscMenuPaths.MainCanvas)) continue;
-            GameObject found = GameObject.Find(path); // finds only what is active
+            GameObject found = Find(path);
             if (found == null) continue;
             back = found.GetComponent<Button>();
             // The button under an open window of the key bindings is disabled too.
