@@ -51,6 +51,9 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<GunCross> gunDotSightCross;
         public static ConfigEntry<int> gunDotSightSize;
         public static ConfigEntry<bool> mapZoomEnabled;
+        public static ConfigEntry<bool> mapPanelsEnabled;
+        public static ConfigEntry<string> mapPanelsLeft;
+        public static ConfigEntry<string> mapPanelsRight;
         public static ConfigEntry<bool> hudScalingRangeEnabled;
         public static ConfigEntry<bool> customCursorEnabled;
         public static ConfigEntry<bool> debugModeEnabled;
@@ -279,6 +282,18 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
+            // Map Panels settings
+            mapPanelsEnabled = Config.Bind("Map Panels",
+                "Map Panels - Enabled",
+                true,
+                new ConfigDescription(
+                    "Open the panels beside the full-screen map that were open last time, also after a restart of the game. Requires restart.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 0
+                    }));
+            mapPanelsLeft = Config.Bind("Map Panels", "Map Panels - Left", MapPanels.Faction, new ConfigDescription("Last open panel on the left, saved by the mod: Faction, the label of its button, or Closed", null, new ConfigurationManagerAttributes { Browsable = false }));
+            mapPanelsRight = Config.Bind("Map Panels", "Map Panels - Right", "TGT", new ConfigDescription("Last open panel on the right, saved by the mod: Faction, the label of its button, or Closed", null, new ConfigurationManagerAttributes { Browsable = false }));
             // HUD Scaling Range settings
             hudScalingRangeEnabled = Config.Bind("HUD Scaling Range",
                 "HUD Scaling Range - Enabled",
@@ -356,6 +371,14 @@ namespace NO_Tactitools.Core {
                 Log($"Map Zoom is enabled, patching...");
                 harmony.PatchAll(typeof(MapZoom.SavePatch));
                 harmony.PatchAll(typeof(MapZoom.RestorePatch));
+            }
+            // Patch Map Panels
+            if (mapPanelsEnabled.Value) {
+                Log($"Map Panels is enabled, patching...");
+                harmony.PatchAll(typeof(MapPanels.MissionStartPatch));
+                harmony.PatchAll(typeof(MapPanels.RestorePatch));
+                harmony.PatchAll(typeof(MapPanels.SaveLeftPatch));
+                harmony.PatchAll(typeof(MapPanels.SaveRightPatch));
             }
             // Patch Fuel HUD
             if (fuelHudEnabled.Value) {

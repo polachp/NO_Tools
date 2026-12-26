@@ -75,6 +75,11 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - The full-screen map opens with the zoom you last used, instead of the default zoom; it still centers on you
 - The zoom is remembered until you close the game
 
+### Map Panels
+
+- The panels beside the full-screen map that were open last time open with it again, also in the next mission and after a restart of the game; a closed side stays closed
+- The first time: your faction on the left, `TGT` on the right
+
 ### HUD Scaling Range
 
 - Widens the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* from 75–150 % to 25–200 %
