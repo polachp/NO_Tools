@@ -46,6 +46,8 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<int> loadoutPreviewPositionY;
         public static ConfigEntry<float> loadoutPreviewBackgroundTransparency;
         public static ConfigEntry<float> loadoutPreviewTextAndBorderTransparency;
+        public static ConfigEntry<bool> cockpitRwrEnabled;
+        public static ConfigEntry<int> cockpitRwrBingo;
         public static ConfigEntry<bool> fuelHudEnabled;
         public static ConfigEntry<float> fuelHudOffset3D;
         public static ConfigEntry<GunCross> gunDotSightCross;
@@ -242,6 +244,25 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = -5
                     }));
+            // Cockpit RWR settings
+            cockpitRwrEnabled = Config.Bind("Cockpit RWR",
+                "Cockpit RWR - Enabled",
+                true,
+                new ConfigDescription(
+                    "T/A-30 Compass: radar warning receiver and fuel panel on the cockpit display in place of the engine panels; the fuel text on the HUD is hidden there. Applies immediately.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 1
+                    }));
+            cockpitRwrBingo = Config.Bind("Cockpit RWR",
+                "Cockpit RWR - Bingo Fuel",
+                25,
+                new ConfigDescription(
+                    "Fuel in percent at which the fuel value on the page starts to blink with BINGO. Applies immediately.",
+                    new AcceptableValueRange<int>(0, 100),
+                    new ConfigurationManagerAttributes {
+                        Order = 0
+                    }));
             // Fuel HUD settings
             fuelHudEnabled = Config.Bind("Fuel HUD",
                 "Fuel HUD - Enabled",
@@ -360,6 +381,10 @@ namespace NO_Tactitools.Core {
                 Log("Ammo Conservation Indicator is enabled, patching...");
                 harmony.PatchAll(typeof(AmmoConIndicatorPlugin));
             }
+            // Cockpit RWR (always patched: the option can change in flight)
+            harmony.PatchAll(typeof(CockpitRwr.InitPatch));
+            harmony.PatchAll(typeof(CockpitRwr.UpdatePatch));
+            harmony.PatchAll(typeof(CockpitRwr.RadarWarningPatch));
             // HMD DISPLAY PATCHES
             // Chat Size (100 % = game default)
             harmony.PatchAll(typeof(ChatSize));

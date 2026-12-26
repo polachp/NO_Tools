@@ -7,9 +7,11 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 ### Fixed for the current game version
 - Countermeasure station index (`activeIndex` is now nullable)
 - Theme change event (`ThemeGroupChanged` is now a `SafeEvent`)
+- CM & Weapon Display in the T/A-30 Compass: the game renamed the panel it uses
 
 ### Added
 - Fuel HUD: fuel percentage below the G readout, plus afterburner/airbrake state; works in the legacy and 3D HUD
+- Cockpit RWR (T/A-30 Compass): a radar warning receiver with missiles, their distance and the notch direction, and a fuel panel with a bingo limit and lights for gear, airbrake and afterburner, on the cockpit display in place of the engine panels; the fuel text on the HUD is hidden there
 - Gun Dot Sight: one option for the gun boresight cross, `Gun Dot Sight - Cross`: the game's own, a thin solid cross (like the F/A-18 gun cross) in the primary HUD color with a size setting (50–400 %), or hidden. It applies immediately and replaces the switches `Gun Dot Sight - Enabled` and `Gun Dot Sight - Hidden`, whose values are taken over
 - Map Zoom: the full-screen map opens with the last used zoom instead of the default one (remembered until the game is closed)
 - Map Panels: the panels beside the full-screen map that were open last time open with it again, also in the next mission and after a restart of the game (the first time your faction on the left and `TGT` on the right)

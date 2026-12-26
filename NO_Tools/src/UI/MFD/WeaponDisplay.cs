@@ -230,6 +230,7 @@ public class WeaponDisplayComponent {
                 "VL-49 Tarantula" => Get("RightScreenBorder/WeaponPanel"),
                 "SFB-81" => Get("weaponPanel"),
                 "FastBomber1" or "AB-4 Alkyon" or "Alkyon AB-4" => Get("weaponPanel/frontProfile"),
+                "T/A-30 Compass" => Get("StatusPanel"),
                 "MiG-15" => Get("StatusGauges/FrontView"),
                 "F-16M King Viper" => Get("SystemsPanel"),
                 _ => Get("SystemStatus") // all the others

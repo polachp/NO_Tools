@@ -221,7 +221,7 @@ public class FuelHudComponent {
             if (_entries.Count == 0) return;
 
             string content = "";
-            if (HasFuelData) {
+            if (HasFuelData && !MFD.CockpitRwr.IsShown) { // the cockpit page shows the same
                 // AFT/ABK na vlastním řádku, aby neposouvaly řádek FUEL (vzájemně se vylučují: plný vs. nulový plyn).
                 string state = AfterburnerOn ? "\n<color=#ff3300><b>AFT</b></color>"
                              : AirbrakeOn ? "\n<color=white>ABK</color>" : "";
@@ -245,7 +245,7 @@ public class FuelHudComponent {
         }
     }
 
-    static class AfterburnerDetector {
+    internal static class AfterburnerDetector {
         private static MonoBehaviour _throttleGauge;
         private static System.Reflection.FieldInfo _fieldAftFlag;
         private static System.Reflection.FieldInfo _fieldAbkFlag;
