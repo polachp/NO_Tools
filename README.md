@@ -68,8 +68,9 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 ### Gun Dot Sight
 
-- One option for the gun boresight cross: the game's own, a thin solid cross (like the F/A-18 gun cross) in the primary HUD color with adjustable size, or no cross at all, e.g. to use only the funnel of the FunnelGunSight mod
-- Works in both the legacy HUD and the 3D HUD; visibility stays the game's (shown while the gun is selected)
+- One option for the gun boresight cross: a circle with a dot and four ticks (like the F/A-18 gun reticle), the game's own, a thin solid cross (like the F/A-18 gun cross) in the primary HUD color with adjustable size, or no cross at all, e.g. to use only the funnel of the FunnelGunSight mod
+- The nose mark in the middle of the HUD is a `W` (like the F/A-18 waterline symbol) or the game's small cross
+- Works in both the legacy HUD and the 3D HUD; visibility stays the game's (the gun cross replaces the nose mark while the gun is selected and the gear is up)
 
 ### Map Zoom
 
