@@ -37,8 +37,8 @@ Shared buttons for Target List Controller and CM & Weapon Display. This section 
 | `MFD Nav - Enter` | Target List: short = keep only the current target, long = deselect current target |
 | `MFD Nav - Up` | Target List: long = save target group, short = recall target group |
 | `MFD Nav - Down` | Target List: short = keep only data-linked targets, long = keep the closest targets based on available ammo |
-| `MFD Nav - Left` | Target List: short = previous target, long = sort targets by name |
-| `MFD Nav - Right` | Target List: short = next target, long = sort targets by distance |
+| `MFD Nav - Left` | Target List: short = make the previous target the current one, long = sort targets by name |
+| `MFD Nav - Right` | Target List: short = make the next target the current one, long = sort targets by distance |
 
 ### Countermeasures
 | Key | Default | Description |
@@ -53,6 +53,8 @@ Shared buttons for Target List Controller and CM & Weapon Display. This section 
 | Key | Default | Description |
 |---|---|---|
 | `Target List Controller - Enabled` | `true` | Target list control with the MFD Nav buttons (see above). |
+
+**Behavior (NO_TOOLS):** the current target is the first one in the game's target list, so the HUD, the gun sight, padlock and the weapons use the target outlined on the Target Screen. `Left` / `Right` rotate the list without deselecting anything; the counter (`[2/5]`) keeps counting through it. A newly selected target becomes the current one and restarts the count, and after sorting the first target (nearest, or first by name) is current. With several targets, a salvo of missiles or bombs starts at the current target and continues in list order. While a salvo is being launched, `Left` / `Right` do nothing.
 
 ### Advanced Slot Selection
 | Key | Default | Description |

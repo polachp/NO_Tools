@@ -19,6 +19,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 
 ### Changed
 - Target List Controller: `MFD Nav - Enter` short press now keeps only the current target, long press deselects it (previously the other way round)
+- Target List Controller: the target chosen with `MFD Nav - Left` / `Right` becomes the game's current target, so the HUD and the weapons follow it (previously only the Target Screen changed). A newly selected target becomes the current one, and a salvo after sorting starts with the nearest target or the first by name (previously the last)
 
 ### Fixed (game bugs)
 - 3D HUD loading screen (`[VeryLongAndVeryCoolAppName` with a bar) no longer stays on the HUD when the boot sequence was skipped; it is hidden once airborne

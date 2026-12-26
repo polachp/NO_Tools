@@ -67,8 +67,8 @@ namespace NO_Tactitools.Core {
             MFDNavEnter = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Enter", "Target List: short press = keep ONLY current target, long press = deselect current target", 0);
             MFDNavUp = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Up", "Target List: short press = recall saved target group, long press = save target group", -1);
             MFDNavDown = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Down", "Target List: short press = keep only data-linked targets, long press = keep closest targets based on available ammo count", -2);
-            MFDNavLeft = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Left", "Target List: short press = previous target, long press = sort targets by name", -3);
-            MFDNavRight = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Right", "Target List: short press = next target, long press = sort targets by distance", -4);
+            MFDNavLeft = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Left", "Target List: short press = make the previous target the current one, long press = sort targets by name", -3);
+            MFDNavRight = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Right", "Target List: short press = make the next target the current one, long press = sort targets by distance", -4);
             MFDNavToggle = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Toggle Screens", "CM & Weapon Display: long press = toggle between the mod display and the original MFD content", 1);
 
             // Target Recall settings
