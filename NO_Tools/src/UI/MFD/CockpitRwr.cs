@@ -124,7 +124,8 @@ public static class CockpitRwr {
             _root.AddComponent<LayoutElement>().ignoreLayout = true;
             rect.SetParent(_canvas, false);
             rect.sizeDelta = new Vector2(_at.Width, _at.Height);
-            rect.anchoredPosition = new Vector2(_at.Left + _at.Width / 2f, _at.Bottom + _at.Height / 2f);
+            rect.anchoredPosition = new Vector2(_at.CenterX, _at.CenterY);
+            rect.localScale = new Vector3(1f / _at.Stretch, 1f, 1f); // the glass stretches the picture
             // Into the part of the display with the panels, which the boot sequence turns on.
             rect.SetParent(_canvas.Find(_at.Panels[0].Split('/')[0]), true);
             foreach (CanvasRenderer renderer in _hidden) renderer.SetAlpha(0f);
