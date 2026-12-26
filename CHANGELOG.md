@@ -11,7 +11,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 
 ### Added
 - Fuel HUD: fuel percentage below the G readout, plus afterburner/airbrake state; works in the legacy and 3D HUD
-- Cockpit RWR, in every aircraft with a cockpit display: a radar warning receiver with missiles, their distance and the notch direction, and a fuel panel with a bingo limit and lights for gear, airbrake and afterburner (only those the aircraft has), on the cockpit display in place of the engine panels; the fuel text on the HUD is hidden there
+- Cockpit RWR, in every aircraft with a cockpit display: a radar warning receiver with missiles, their distance and the notch direction, and a fuel panel with a bingo limit and lights for gear, airbrake and afterburner (only those the aircraft has), on the cockpit display in place of the engine panels; the fuel text on the HUD is hidden there. The circle is round on the glass of every aircraft and never split between two displays
 - Gun Dot Sight: one option for the gun boresight cross, `Gun Dot Sight - Cross`: a circle with a dot and four ticks (default), the game's own, a thin solid cross (like the F/A-18 gun cross) in the primary HUD color with a size setting (50–400 %), or hidden. It applies immediately and replaces the switches `Gun Dot Sight - Enabled` and `Gun Dot Sight - Hidden`, whose values are taken over
 - Gun Dot Sight: the nose mark in the middle of the HUD is a `W` instead of the small cross, `Gun Dot Sight - Nose Mark` brings the game's one back
 - Map Zoom: the full-screen map opens with the last used zoom instead of the default one (remembered until the game is closed)

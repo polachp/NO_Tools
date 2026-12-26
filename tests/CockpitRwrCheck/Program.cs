@@ -2,12 +2,14 @@
 // The first argument can be the NuclearOption_Data folder of the installed game (only read).
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Numerics;
 using NO_Tactitools.UI.MFD;
 using L = NO_Tactitools.UI.MFD.CockpitRwrLogic;
 
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 int failed = 0;
 void Eq<T>(T actual, T expected, string what) {
     if (Equals(actual, expected)) return;
@@ -68,13 +70,15 @@ Eq(L.Gear(true, false), L.Light.On, "gear down");
 Eq(L.Gear(false, true), L.Light.Blink, "gear moving");
 Eq(L.Gear(false, false), L.Light.Off, "gear up");
 
+Dictionary<string, List<(string what, float x, float y, float width, float height)>> parts = []; // x = left edge, y = middle
 // places: every part inside the page, nothing over the circle; 0.6 = width of a character / text size
 foreach (CockpitRwrLayout p in CockpitRwrLayout.All) {
     float right = p.Width / 2, top = p.Height / 2, circle = p.Radius * L.WithTicks;
-    Eq(p.Left >= -512 && p.Left + p.Width <= 512 && p.Bottom >= -256 && p.Bottom + p.Height <= 256, true, p.Aircraft + " page inside the display");
+    parts[p.Aircraft] = [("circle", p.CircleX - circle, p.CircleY, 2 * circle, 2 * circle)];
     Eq(MathF.Abs(p.CircleX) + circle <= right && MathF.Abs(p.CircleY) + circle <= top, true, p.Aircraft + " circle inside the page");
     void Part(string what, float x, float y, float width, float height, bool rightEnd = false) {
         if (rightEnd) x -= width;
+        parts[p.Aircraft].Add((what, x, y, width, height));
         Eq(x >= -right && x + width <= right && MathF.Abs(y) + height / 2 <= top, true, $"{p.Aircraft} {what} inside the page");
         float dx = Math.Clamp(p.CircleX, x, x + width) - p.CircleX, dy = Math.Clamp(p.CircleY, y - height / 2, y + height / 2) - p.CircleY;
         Eq(MathF.Sqrt(dx * dx + dy * dy) >= circle, true, $"{p.Aircraft} {what} beside the circle");
@@ -107,6 +111,43 @@ if (Directory.Exists(data)) {
             Eq(panels.ContainsKey(panel), true, $"{p.Aircraft} has {panel}");
             Eq(MathF.Abs(panels.GetValueOrDefault(panel)) < 0.5f, true, $"{p.Aircraft} {panel} is not rotated");
         }
+
+        // Every part of the page on one glass, not stretched, right side up. Triangles with the same map are one glass.
+        List<(GameData.Triangle triangle, int glass)> triangles = [];
+        List<(Vector3 right, Vector3 up, Vector3 middle)> glasses = [];
+        foreach (GameData.Triangle t in game.Glasses[p.Aircraft]) {
+            var map = t.Map;
+            if (!float.IsFinite(map.right.Length() + map.up.Length())) continue; // edge that shows one point of the picture
+            int glass = glasses.FindIndex(g => Vector3.Distance(g.right, map.right) < 0.01f * g.right.Length()
+                && Vector3.Distance(g.up, map.up) < 0.01f * g.up.Length() && Vector3.Distance(g.middle, map.middle) < 0.003f);
+            if (glass < 0) { glass = glasses.Count; glasses.Add(map); }
+            triangles.Add((t, glass));
+        }
+        SortedSet<string> ratios = [];
+        foreach (var part in parts[p.Aircraft]) {
+            HashSet<int> on = null;
+            bool whole = true;
+            for (int i = 0; i <= 8; i++)
+                for (int j = 0; j <= 8; j++) {
+                    (float x, float y) = (part.x + part.width * i / 8, part.y + part.height * (j / 8f - 0.5f));
+                    if (part.what == "circle") {
+                        float radius = part.width / 2 * j / 8, angle = i * MathF.PI / 4;
+                        (x, y) = (p.CircleX + radius * MathF.Sin(angle), p.CircleY + radius * MathF.Cos(angle));
+                    }
+                    Vector2 point = new(p.CenterX + x / p.Stretch, p.CenterY + y);
+                    HashSet<int> here = triangles.Where(t => t.triangle.Contains(point)).Select(t => t.glass).ToHashSet();
+                    on ??= here;
+                    whole &= here.Count > 0 && here.SetEquals(on);
+                }
+            Eq(whole, true, $"{p.Aircraft} {part.what} whole on one glass");
+            foreach (int glass in on) {
+                float ratio = glasses[glass].right.Length() / glasses[glass].up.Length();
+                ratios.Add(ratio.ToString("0.000"));
+                Eq(MathF.Abs(ratio / p.Stretch - 1) < 0.02f, true, $"{p.Aircraft} {part.what} not stretched, the glass has {ratio:0.000}");
+                Eq(Vector3.Normalize(glasses[glass].right).X > 0.99f && glasses[glass].up.Y > 0, true, $"{p.Aircraft} {part.what} right side up");
+            }
+        }
+        Console.WriteLine($"{p.Aircraft}: width/height on the glass {string.Join(" and ", ratios)}, in the layout {p.Stretch}");
     }
     Console.WriteLine("Without the page: " + string.Join(", ", game.Displays.Keys.Except(CockpitRwrLayout.All.Select(p => p.Aircraft))));
 }
