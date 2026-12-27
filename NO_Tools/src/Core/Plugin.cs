@@ -66,6 +66,8 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> pilotBreathEnabled;
         public static ConfigEntry<int> pilotBreathVolume;
         public static ConfigEntry<int> pilotBreathMinG;
+        public static ConfigEntry<int> helmetEngineVolume;
+        public static ConfigEntry<bool> helmetMuffled;
         public static ConfigEntry<bool> debugModeEnabled;
         internal static new ManualLogSource Logger;
         public static Plugin Instance;
@@ -80,6 +82,7 @@ namespace NO_Tactitools.Core {
         private void LateUpdate() {
             F1Input.Apply(); // first, so that nothing can keep the input blocked
             EscMenus.Remember();
+            Helmet.Update();
         }
 
         private void Awake() {
@@ -341,6 +344,25 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
+            // Helmet settings
+            helmetEngineVolume = Config.Bind("Helmet",
+                "Helmet - Engine Volume",
+                50,
+                new ConfigDescription(
+                    "Volume of your own engines in the cockpit view in percent, 100 = game default. Applies immediately.",
+                    new AcceptableValueRange<int>(0, 100),
+                    new ConfigurationManagerAttributes {
+                        Order = 1
+                    }));
+            helmetMuffled = Config.Bind("Helmet",
+                "Helmet - Muffled",
+                false,
+                new ConfigDescription(
+                    "Also damps the high tones of your own engines in the cockpit view, as through a helmet. Applies immediately.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 0
+                    }));
             // Gun Dot Sight settings
             gunDotSightCross = BindGunCross(Config);
             gunDotSightSize = Config.Bind("Gun Dot Sight",
@@ -480,6 +502,9 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(CockpitRwr.PhysicalGearIconPatch));
             // Cockpit max FOV (120 = game default)
             harmony.PatchAll(typeof(CockpitMaxFov));
+            // Helmet (always patched: the options can change in flight)
+            harmony.PatchAll(typeof(Helmet.VolumePatch));
+            harmony.PatchAll(typeof(Helmet.StartupPatch));
             // HMD DISPLAY PATCHES
             // Chat Size (100 % = game default)
             harmony.PatchAll(typeof(ChatSize));
