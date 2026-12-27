@@ -41,6 +41,7 @@ In-game testing is the owner's. Every PR lists what to test in the game and what
 - **Non-public game members:** read them through `TraverseCache<TObject, TValue>`; there is no publicizer. The compiler does not check names given as strings (here and in `[HarmonyPatch]`), so verify each one in the decompiled code.
 - **Obfuscated Rewired names:** `ControllerInputInterceptionPatch` (`InputCatcher.cs`) patches `Rewired.Controller.IABYVXCCfipGKoUulcRWScgoDgfh`, and `ConfigManagerAdditions.cs` reads the field `jwuHEgCkuUYsZcYplTdKcGXHmGtg`. A game update can rename them; then the mod's buttons, or binding them in the UI, stop working.
 - **`GameObject.Find` with a path** also returns inactive objects from the third level of the path down (seen in `UnityPlayer.dll` of the installed game). Check `activeInHierarchy` on the result.
+- **Input past Rewired:** `F1Input.cs` redirects `UnityEngine.Input` only in the classes of its `_readers` list. After a game update, search the decompiled code for new classes that read it.
 - **Patch registration:** patches are applied per class with `harmony.PatchAll(typeof(X))`, not by scanning the assembly. Register every new patch class, including nested ones, in `Plugin.cs` or in the feature's `MainMenu.Start` postfix.
 - **Logging:** `Plugin.Log` prints only in Debug Mode. Use `Plugin.Logger` for errors and warnings.
 - **Two HUDs:** the game has a legacy canvas HUD and a 3D one (`NuclearOption.PhysicalHUD`). A HUD change usually needs both.

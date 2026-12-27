@@ -4,7 +4,7 @@ NO_TOOLS ([github.com/polachp/NO_Tools](https://github.com/polachp/NO_Tools)) is
 
 ## Where to configure
 
-- **In game:** press **F1** (Configuration Manager) and open the **NO_TOOLS** tab. Hover over a setting to see its description.
+- **In game:** press **F1** (Configuration Manager) and open the **NO_TOOLS** tab. Hover over a setting to see its description. While the window is open, the mouse does not control the game, and neither does the keyboard while you type in a text field of the window (the search box right after opening).
 - **File:** `Nuclear Option\BepInEx\config\NO_TOOLS.cfg`. Edit it only while the game is closed, or the game will overwrite it on exit.
 - **Mod:** `Nuclear Option\BepInEx\plugins\NO_TOOLS\`
 

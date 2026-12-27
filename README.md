@@ -110,6 +110,12 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Control bindings and Tobii settings: Esc cancels waiting for a key or closes the open window, then closes the screen like `Done`
 - The game still handles Esc itself in the pause menu, aircraft selection, chat, camera panel and on the full-screen map. Esc does nothing in the first screen of the main menu, on loading screens and in windows with only an `OK` button. The mission editor, including its menu for a new or saved mission, stays as it is
 
+### No game input from the F1 window
+
+- While the Configuration Manager window (F1) is open, the mouse controls only that window: no zoom, clicks or view movement in the game. The keyboard is kept from the game only while you type in a text field of the window; the search box has the keyboard right after opening
+- The stick, other controllers and head tracking keep working. When the window closes, the game gets the mouse back as soon as its buttons are released
+- Always on
+
 ### Custom Cursor
 
 - Replaces the mouse cursor with `assets/cursor/cursor.png` in the mod folder (a thin green cross with a faint black outline by default)

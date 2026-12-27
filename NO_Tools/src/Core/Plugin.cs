@@ -13,6 +13,7 @@ using BepInEx.Bootstrap;
 
 namespace NO_Tactitools.Core {
     [BepInPlugin("NO_TOOLS", "NO_TOOLS", MyPluginInfo.PLUGIN_VERSION)]
+    [BepInDependency(EscMenus.ConfigurationManagerGuid, BepInDependency.DependencyFlags.SoftDependency)] // F1Input patches it
     public class Plugin : BaseUnityPlugin {
         public static Harmony harmony;
         public static RewiredInputConfig MFDNavEnter;
@@ -73,6 +74,7 @@ namespace NO_Tactitools.Core {
         }
 
         private void LateUpdate() {
+            F1Input.Apply(); // first, so that nothing can keep the input blocked
             EscMenus.Remember();
         }
 
@@ -413,6 +415,11 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(EscMenus.PausePatch));
             harmony.PatchAll(typeof(EscMenus.AircraftSelectionPatch));
             harmony.PatchAll(typeof(EscMenus.KeyBindingPatch));
+            // No game input from the F1 window (always on)
+            harmony.PatchAll(typeof(F1Input.FocusPatch));
+            harmony.PatchAll(typeof(F1Input.TextFieldPatch));
+            harmony.PatchAll(typeof(F1Input.GameTextFieldPatch));
+            harmony.PatchAll(typeof(F1Input.DirectReadsPatch));
             // COCKPIT DISPLAY PATCHES
             // Target Camera / SA hold (does nothing until its button is pressed)
             harmony.PatchAll(typeof(TargetCamRadar.InputPatch));

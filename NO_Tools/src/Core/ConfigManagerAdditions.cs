@@ -103,9 +103,11 @@ internal sealed class RewiredConfigManager {
             if (ReInput.controllers == null) return;
 
             foreach (var controller in InputCatcher.controllerInputs.Keys) {
-                if (controller.GetAnyButtonDown()) {
+                // F1Input switches the Rewired mouse off while this window is open; Unity numbers its buttons the same way.
+                bool mouse = controller.type == ControllerType.Mouse;
+                if (mouse || controller.GetAnyButtonDown()) {
                     for (int i = 0; i < controller.buttonCount; i++) {
-                        if (controller.GetButtonDown(i)) {
+                        if (mouse ? i < 7 && UnityEngine.Input.GetMouseButtonDown(i) : controller.GetButtonDown(i)) {
                             IList elements = Traverse.Create(controller).Field("jwuHEgCkuUYsZcYplTdKcGXHmGtg").GetValue<IList>();
                             string controllerName = controller.name.Trim();
                             string buttonName = Traverse.Create(elements[i]).Property("elementIdentifier").GetValue<ControllerElementIdentifier>().name;
