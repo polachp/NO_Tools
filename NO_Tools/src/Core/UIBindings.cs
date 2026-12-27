@@ -723,7 +723,7 @@ public class UIBindings {
                 return;
             }
 
-            foreach (string filePath in Directory.GetFiles(soundsDirectory)) {
+            foreach (string filePath in Directory.GetFiles(soundsDirectory, "*.mp3", SearchOption.AllDirectories)) {
                 string fileName = Path.GetFileName(filePath).Split('.')[0];
                 if (!loadedClips.ContainsKey(fileName)) {
                     using UnityWebRequest www =

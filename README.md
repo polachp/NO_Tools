@@ -98,6 +98,11 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 - Limits how far the cockpit view zooms out, from 120° (game default) down to 20°. Set it to your default FOV and zooming all the way out always returns to it
 
+### Pilot breathing
+
+- Under high G (from 5 G, adjustable) you hear the pilot breathe in quickly, hold and breathe out, then catch their breath after the pull; more hurried at higher G and in longer pulls, never the same twice
+- Only in the cockpit view, with a volume setting. It follows only the G shown on the HUD, so it tells nothing about how close you are to a blackout, and it does not change the flight
+
 ### Chat size
 
 - Makes the message window (chat, kill feed, background and chat input) smaller, from 100 % (game default) down to 30 %
@@ -230,3 +235,5 @@ Restart the whole game. Features are patched in at startup.
 NO_TOOLS is based on [NO Tactical Tools](https://github.com/clumzy/NO_Tactitools) by George (*cleunaygeorges*). See [LICENSE](LICENSE).
 
 The Custom Cursor feature is inspired by [NOCursorOverride](https://github.com/KopterBuzz/NOCursorOverride) by KopterBuzz (reimplemented, no code or assets copied).
+
+The breathing sounds are cut from [Heavy breath male](https://freesound.org/s/538870/) by AdrianoAnjos, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).

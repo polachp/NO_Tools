@@ -23,6 +23,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - Esc Closes Menus: Esc goes one step back in the menus of the game where it did nothing (settings, mission selection, multiplayer, encyclopedia, workshop, control bindings and others), like their own Back, Close or Cancel button. In the control bindings it cancels waiting for a key instead of being bound to the action
 - F1 window: while Configuration Manager is open, the mouse does not control the game (zoom, clicks, view), and the keyboard does not while you type in a text field of the window; the stick, other controllers and head tracking keep working
 - Bingo voice: "Bingo, Bingo" once when the fuel falls to the limit `Fuel HUD - Bingo Fuel` (25 % by default, 0 = off), in every aircraft
+- Pilot breathing: under high G (`Pilot Breathing - Min G`, 5 by default) the pilot is heard breathing in the cockpit view, and catching their breath after the pull; with a switch and a volume setting (40 % by default)
 - SA hold button (`Target Camera - Hold SA`, unbound by default): holds the game's picture with contacts, radar pings and missiles on the cockpit display instead of the target camera, with the label `SA HOLD`, until the next press
 - Flares/Jammer buttons deploy while held, like the game's own *Countermeasures* button
 
