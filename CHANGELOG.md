@@ -11,7 +11,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 
 ### Added
 - Fuel HUD: fuel percentage below the G readout, plus afterburner/airbrake state; works in the legacy and 3D HUD
-- Cockpit RWR, in every aircraft with a cockpit display: a radar warning receiver (yellow = detected, red = locked, with the name and distance of the unit that has you locked where the display has room) with missiles, their type, distance and the notch direction, and a fuel panel with a bingo limit and lights for gear, airbrake and afterburner (only those the aircraft has), on the cockpit display in place of the engine panels; the fuel text on the HUD is hidden there. The circle is round on the glass of every aircraft and never split between two displays
+- Cockpit RWR, in every aircraft with a cockpit display: a radar warning receiver (yellow = detected, red = locked, with the name and distance of the unit that has you locked) with missiles, their type, distance and the notch direction, and lights for gear (in the warning color when too fast for it), airbrake and afterburner (only those the aircraft has), on the cockpit display in place of the engine panels; the fuel text and the game's gear icon on the HUD are hidden there. The circle is round on the glass of every aircraft and never split between two displays
 - Gun Dot Sight: one option for the gun boresight cross, `Gun Dot Sight - Cross`: a circle with a dot and four ticks (default), the game's own, a thin solid cross (like the F/A-18 gun cross) in the primary HUD color with a size setting (50–400 %), or hidden. It applies immediately and replaces the switches `Gun Dot Sight - Enabled` and `Gun Dot Sight - Hidden`, whose values are taken over
 - Gun Dot Sight: the nose mark in the middle of the HUD is a `W` instead of the small cross, `Gun Dot Sight - Nose Mark` brings the game's one back
 - Map Zoom: the full-screen map opens with the last used zoom instead of the default one (remembered until the game is closed)
@@ -20,7 +20,8 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - Custom Cursor: replaces the mouse cursor with a PNG from the mod folder (by default a thin green 19x19 cross with a faint black outline); sets only the hardware cursor, so there is no doubled cursor as in NOCursorOverride 0.0.2; the image is centered on a canvas of the system cursor size so Windows does not stretch it
 - HUD Scaling Range: the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* go from 25 % to 200 % (game: 75–150 %)
 - Esc Closes Menus: Esc goes one step back in the menus of the game where it did nothing (settings, mission selection, multiplayer, encyclopedia, workshop, control bindings and others), like their own Back, Close or Cancel button. In the control bindings it cancels waiting for a key instead of being bound to the action
-- Target camera / radar button (`Target Camera - Toggle Radar`, unbound by default): switches the cockpit display between the target camera and the radar it covers
+- Bingo voice: "Bingo, Bingo" once when the fuel falls to the limit `Fuel HUD - Bingo Fuel` (25 % by default, 0 = off), in every aircraft
+- SA hold button (`Target Camera - Hold SA`, unbound by default): holds the game's picture with contacts, radar pings and missiles on the cockpit display instead of the target camera, with the label `SA HOLD`, until the next press
 - Flares/Jammer buttons deploy while held, like the game's own *Countermeasures* button
 
 ### Changed

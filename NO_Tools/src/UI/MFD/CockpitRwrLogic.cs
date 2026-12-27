@@ -5,16 +5,14 @@ using System.Text.RegularExpressions;
 
 namespace NO_Tactitools.UI.MFD;
 
-// What the Cockpit RWR shows. No Unity or game types here: tests/CockpitRwrCheck compiles this file on its own.
+// What the Cockpit RWR shows, when the SA hold changes and when the bingo voice speaks. No Unity or game types here: tests/CockpitRwrCheck compiles this file on its own.
 public static class CockpitRwrLogic {
     public const float OuterRing = 105f, MiddleRing = 72f, InnerRing = 40f; // canvas units on the page of the Compass
     public const float WithTicks = 1.067f; // radius with the ticks / OuterRing
     public const float SymbolLife = 4f; // seconds, as RadarWarning.RadarWarningIcon of the game
     public const float CloseMissile = 5000f; // m
 
-    public enum FuelState { Normal, Bingo, Low }
-
-    public enum Light { Off, On, Blink }
+    public enum Light { Off, On, Blink, Warning }
 
     // Middle of the band between two rings: the distance from the center is the danger, not a range.
     public static float SymbolRadius(bool tracked) =>
@@ -72,13 +70,15 @@ public static class CockpitRwrLogic {
         return (ex * ev - vx * ee, ez * ev - vz * ee);
     }
 
-    public static FuelState Fuel(int percent, int bingo) =>
-        percent < 10 ? FuelState.Low : percent <= bingo ? FuelState.Bingo : FuelState.Normal;
+    public static Light Gear(bool down, bool moving, bool tooFast) =>
+        moving ? Light.Blink : !down ? Light.Off : tooFast ? Light.Warning : Light.On;
 
-    public static string FuelCaption(FuelState state, int bingo) =>
-        state == FuelState.Low ? "FUEL LO" : "BINGO " + bingo + "%";
+    // After a press of the button: only a target camera on the display can start a hold.
+    public static bool NextHold(bool held, bool cameraOn) => !held && cameraOn;
 
-    public static Light Gear(bool down, bool moving) => moving ? Light.Blink : down ? Light.On : Light.Off;
+    // Fuel in percent. previous: null = first reading of the aircraft. A limit moved above the fuel is not a fall.
+    public static bool BingoNow(int? previous, int percent, int limit) =>
+        limit > 0 && previous > limit && percent <= limit;
 
     public static bool BlinkOn(float time) => time % 0.6f < 0.3f;
 }
