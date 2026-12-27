@@ -62,6 +62,9 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> hudScalingRangeEnabled;
         public static ConfigEntry<bool> customCursorEnabled;
         public static ConfigEntry<bool> escMenusEnabled;
+        public static ConfigEntry<bool> pilotBreathEnabled;
+        public static ConfigEntry<int> pilotBreathVolume;
+        public static ConfigEntry<int> pilotBreathMinG;
         public static ConfigEntry<bool> debugModeEnabled;
         internal static new ManualLogSource Logger;
         public static Plugin Instance;
@@ -70,6 +73,7 @@ namespace NO_Tactitools.Core {
             RewiredConfigManager.Update();
             EscMenus.Handle();
             BingoVoice.Update();
+            PilotBreath.Update();
         }
 
         private void LateUpdate() {
@@ -306,6 +310,34 @@ namespace NO_Tactitools.Core {
                     new AcceptableValueRange<int>(0, 100),
                     new ConfigurationManagerAttributes {
                         Order = -1
+                    }));
+            // Pilot Breathing settings
+            pilotBreathEnabled = Config.Bind("Pilot Breathing",
+                "Pilot Breathing - Enabled",
+                true,
+                new ConfigDescription(
+                    "The pilot is heard breathing under high G in the cockpit view, and catching their breath after it. Applies immediately.",
+                    null,
+                    new ConfigurationManagerAttributes {
+                        Order = 2
+                    }));
+            pilotBreathVolume = Config.Bind("Pilot Breathing",
+                "Pilot Breathing - Volume",
+                40,
+                new ConfigDescription(
+                    "Volume of the breathing in percent. Applies immediately, also to a breath that is playing.",
+                    new AcceptableValueRange<int>(0, 100),
+                    new ConfigurationManagerAttributes {
+                        Order = 1
+                    }));
+            pilotBreathMinG = Config.Bind("Pilot Breathing",
+                "Pilot Breathing - Min G",
+                5,
+                new ConfigDescription(
+                    "The G, as shown on the HUD, at which the breathing starts. Applies immediately.",
+                    new AcceptableValueRange<int>(2, 10),
+                    new ConfigurationManagerAttributes {
+                        Order = 0
                     }));
             // Gun Dot Sight settings
             gunDotSightCross = BindGunCross(Config);
