@@ -66,7 +66,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> pilotBreathEnabled;
         public static ConfigEntry<int> pilotBreathVolume;
         public static ConfigEntry<int> pilotBreathMinG;
-        public static ConfigEntry<int> helmetEngineVolume;
+        public static ConfigEntry<int> helmetVolume;
         public static ConfigEntry<bool> helmetMuffled;
         public static ConfigEntry<bool> debugModeEnabled;
         internal static new ManualLogSource Logger;
@@ -345,11 +345,12 @@ namespace NO_Tactitools.Core {
                         Order = 0
                     }));
             // Helmet settings
-            helmetEngineVolume = Config.Bind("Helmet",
-                "Helmet - Engine Volume",
+            RenameSetting(Config, "Helmet", "Helmet - Engine Volume", "Helmet", "Helmet - Volume");
+            helmetVolume = Config.Bind("Helmet",
+                "Helmet - Volume",
                 50,
                 new ConfigDescription(
-                    "Volume of your own engines in the cockpit view in percent, 100 = game default. Applies immediately.",
+                    "Volume of the engines and the airflow of your own aircraft in the cockpit view in percent, 100 = game default. Applies immediately.",
                     new AcceptableValueRange<int>(0, 100),
                     new ConfigurationManagerAttributes {
                         Order = 1
@@ -358,7 +359,7 @@ namespace NO_Tactitools.Core {
                 "Helmet - Muffled",
                 false,
                 new ConfigDescription(
-                    "Also damps the high tones of your own engines in the cockpit view, as through a helmet. Applies immediately.",
+                    "Also damps the high tones of the engines and the airflow in the cockpit view, as through a helmet. Applies immediately.",
                     null,
                     new ConfigurationManagerAttributes {
                         Order = 0
