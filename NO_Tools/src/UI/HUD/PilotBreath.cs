@@ -39,11 +39,14 @@ public static class PilotBreath {
     // The cockpit view of the player's own aircraft with a living, conscious pilot in it.
     static bool InCockpit(out Aircraft aircraft) {
         if (!GameManager.GetLocalAircraft(out aircraft) || aircraft.disabled || aircraft.HasEjected()) return false;
-        if (CameraStateManager.cameraMode != CameraMode.cockpit || SceneSingleton<CameraStateManager>.i.followingUnit != aircraft) return false;
+        if (!InCockpitView(aircraft)) return false;
         Pilot pilot = aircraft.pilots[0];
         return pilot.category == Pilot.Category.Living && !pilot.dead && !pilot.ejected
             && pilot.TryGetComponent(out GLOC gloc) && _conscious.GetValue(gloc);
     }
+
+    internal static bool InCockpitView(Aircraft aircraft) =>
+        CameraStateManager.cameraMode == CameraMode.cockpit && SceneSingleton<CameraStateManager>.i.followingUnit == aircraft;
 
     static bool Setup() {
         if (_clips == null) {

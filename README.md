@@ -103,6 +103,11 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Under high G (from 5 G, adjustable) you hear the pilot breathe in quickly, hold and breathe out, then catch their breath after the pull; more hurried at higher G and in longer pulls, never the same twice
 - Only in the cockpit view, with a volume setting. It follows only the G shown on the HUD, so it tells nothing about how close you are to a blackout, and it does not change the flight
 
+### Helmet
+
+- The engines of your own aircraft are quieter in the cockpit view, as if you wore a helmet: half the volume by default, adjustable from 0 to 100 % (game default). An optional switch also damps their high tones
+- Warnings, beeps, voices, weapons, the stall sound, other aircraft and external views stay as in the game
+
 ### Chat size
 
 - Makes the message window (chat, kill feed, background and chat input) smaller, from 100 % (game default) down to 30 %
