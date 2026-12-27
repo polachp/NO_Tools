@@ -180,7 +180,7 @@ public static class CockpitRwr {
             DrawFuel(theme, blinkOn);
             DrawLights(blinkOn);
             // Symbols from the least dangerous, each in its own layer above the previous one.
-            DrawThreats(known, now);
+            DrawThreats(known, now, theme);
             foreach (Missile missile in missiles) DrawMissile(missile, Distance(missile), theme, blinkOn);
 
             for (int i = 0; i < _layers.Count; i++) _layers[i].Show(i < _usedLayers);
@@ -229,7 +229,8 @@ public static class CockpitRwr {
                 Logic.MissileRadius(distance));
             Backing(at, 18f, 18f);
             Circle(at, 13f * _symbol, 2.4f, color);
-            Label("M", at, _at.Text, color, TextAlignmentOptions.Midline);
+            string symbol = Logic.MissileSymbol(missile.GetSeekerType());
+            Label(symbol, at, symbol.Length > 1 ? 0.85f * _at.Text : _at.Text, color, TextAlignmentOptions.Midline);
         }
 
         private void DrawMissileList(List<Missile> missiles, Func<Missile, float> distanceOf, ColorTheme theme) {
@@ -250,25 +251,45 @@ public static class CockpitRwr {
         private static Color MissileColor(ColorTheme theme, float distance) =>
             distance <= Logic.CloseMissile ? theme.Alert : theme.Warning;
 
-        private void DrawThreats(List<Missile> missiles, float now) {
+        private void DrawThreats(List<Missile> missiles, float now, ColorTheme theme) {
             _threats.RemoveAll(t => t.Emitter == null || t.Emitter.disabled || now - t.Time >= Logic.SymbolLife);
-            foreach (Threat threat in _threats.OrderBy(t => t.Tracked)) {
-                if (threat.Emitter is Missile missile && missiles.Contains(missile)) continue; // drawn as M
+            // Known missiles have their own symbol.
+            List<Threat> shown = _threats.Where(t => !(t.Emitter is Missile m && missiles.Contains(m))).ToList();
+            foreach (Threat threat in shown.OrderBy(t => t.Tracked)) {
                 UnitDefinition definition = threat.Emitter.definition;
-                bool known = _aircraft.NetworkHQ.trackingDatabase.ContainsKey(threat.Emitter.persistentID);
+                bool known = IsKnown(threat.Emitter);
+                Color color = threat.Tracked ? theme.Alert : theme.Warning;
                 bool isAircraft = threat.Emitter is Aircraft;
                 string symbol = Logic.Symbol(known, isAircraft, definition.unitName, definition.code, threat.SamMissile);
                 Vector2 at = OnScope(Bearing(threat.Direction), Logic.SymbolRadius(threat.Tracked));
                 NextLayer();
                 Backing(at, 11f * symbol.Length + 2f, 18f);
-                Label(symbol, at, _at.Text, _main, TextAlignmentOptions.Midline);
+                Label(symbol, at, _at.Text, color, TextAlignmentOptions.Midline);
                 Vector2 Part(float x, float y) => at + new Vector2(x, y) * _symbol;
-                if (threat.Tracked) Line(Part(-13, -11), Part(13, -11), 2.4f, _main);
+                if (threat.Tracked) Line(Part(-13, -11), Part(13, -11), 2.4f, color);
                 if (known && isAircraft) {
-                    Line(Part(-11, 10), Part(0, 17), 2f, _main);
-                    Line(Part(0, 17), Part(11, 10), 2f, _main);
+                    Line(Part(-11, 10), Part(0, 17), 2f, color);
+                    Line(Part(0, 17), Part(11, 10), 2f, color);
                 }
             }
+            DrawLock(Logic.NearestLock(shown.Where(t => t.Tracked), t => KnownDistance(t.Emitter))?.Emitter, theme);
+        }
+
+        private static bool IsKnown(Unit unit) =>
+            _aircraft.NetworkHQ.trackingDatabase.ContainsKey(unit.persistentID);
+
+        // To the position your side knows, null when it knows none.
+        private static float? KnownDistance(Unit unit) =>
+            IsKnown(unit) && _aircraft.NetworkHQ.TryGetKnownPosition(unit, out GlobalPosition position)
+                ? (position - _aircraft.GlobalPosition()).magnitude : null;
+
+        private void DrawLock(Unit unit, ColorTheme theme) {
+            if (unit == null || _at.LockText == 0f) return;
+            void Row(int row, string text) => Label(text, new Vector2(_at.LockX, _at.LockY - row * _at.LockLine),
+                _at.LockText, theme.Alert, TextAlignmentOptions.MidlineLeft);
+            Row(0, "LOCK");
+            Row(1, Logic.ShortName(IsKnown(unit), unit.definition.unitName, unit.definition.code));
+            if (KnownDistance(unit) is { } distance) Row(2, UnitConverter.DistanceReading(distance));
         }
 
         private void DrawFuel(ColorTheme theme, bool blinkOn) {
