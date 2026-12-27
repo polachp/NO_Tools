@@ -25,6 +25,13 @@ public class InputCatcher {
     public static bool IsPressed(RewiredInputConfig config) =>
         controllerInputs.Values.Any(list => list.Any(b => b.registration.config == config && b.currentButtonState));
 
+    // A controller that is switched off is no longer read, so its held buttons would stay pressed.
+    public static void Release(Controller controller) {
+        if (!controllerInputs.TryGetValue(controller, out List<ControllerInput> buttons)) return;
+        foreach (ControllerInput button in buttons)
+            button.currentButtonState = button.previousButtonState = false;
+    }
+
     public static void RegisterNewInput(
         RewiredInputConfig config,
         float longPressThreshold = 0.2f,

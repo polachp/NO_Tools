@@ -2,6 +2,7 @@
 // Where the game handles Esc itself (pause, aircraft selection, chat, camera panel, map), it still does.
 using System;
 using System.Linq;
+using BepInEx;
 using BepInEx.Bootstrap;
 using HarmonyLib;
 using NO_Tactitools.Core;
@@ -22,6 +23,9 @@ public static class EscMenus {
     static GameObject _textField;
     static Window _keyWindow;
     static bool _cameraPanel;
+
+    public const string ConfigurationManagerGuid = "com.bepis.bepinex.configurationmanager";
+    static Func<bool> _displayingWindow;
 
     static readonly TraverseCache<ControlMapper, object> _windowManager = new("windowManager");
 
@@ -124,9 +128,17 @@ public static class EscMenus {
         if (TopKeyWindow() == window) mapper.Method("CloseWindow", new[] { typeof(int) }, new object[] { window.id }).GetValue();
     }
 
-    static bool ConfigurationManagerOpen() =>
-        Chainloader.PluginInfos.TryGetValue("com.bepis.bepinex.configurationmanager", out var info) && info.Instance != null
-        && Traverse.Create(info.Instance).Property("DisplayingWindow").GetValue<bool>();
+    public static BaseUnityPlugin ConfigurationManager =>
+        Chainloader.PluginInfos.TryGetValue(ConfigurationManagerGuid, out var info) && info.Instance != null ? info.Instance : null;
+
+    // Asked several times per frame, so the reflection is done only once.
+    public static bool ConfigurationManagerOpen() {
+        BaseUnityPlugin manager = ConfigurationManager;
+        if (manager == null || !manager.isActiveAndEnabled) return false;
+        _displayingWindow ??= AccessTools.PropertyGetter(manager.GetType(), "DisplayingWindow") is { } getter
+            ? (Func<bool>)getter.CreateDelegate(typeof(Func<bool>), manager) : () => false;
+        return _displayingWindow();
+    }
 
     [HarmonyPatch(typeof(GameplayUI), nameof(GameplayUI.Update))]
     public static class PausePatch {

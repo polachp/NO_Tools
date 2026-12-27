@@ -21,6 +21,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - Custom Cursor: replaces the mouse cursor with a PNG from the mod folder (by default a thin green 19x19 cross with a faint black outline); sets only the hardware cursor, so there is no doubled cursor as in NOCursorOverride 0.0.2; the image is centered on a canvas of the system cursor size so Windows does not stretch it
 - HUD Scaling Range: the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* go from 25 % to 200 % (game: 75–150 %)
 - Esc Closes Menus: Esc goes one step back in the menus of the game where it did nothing (settings, mission selection, multiplayer, encyclopedia, workshop, control bindings and others), like their own Back, Close or Cancel button. In the control bindings it cancels waiting for a key instead of being bound to the action
+- F1 window: while Configuration Manager is open, the mouse does not control the game (zoom, clicks, view), and the keyboard does not while you type in a text field of the window; the stick, other controllers and head tracking keep working
 - Bingo voice: "Bingo, Bingo" once when the fuel falls to the limit `Fuel HUD - Bingo Fuel` (25 % by default, 0 = off), in every aircraft
 - SA hold button (`Target Camera - Hold SA`, unbound by default): holds the game's picture with contacts, radar pings and missiles on the cockpit display instead of the target camera, with the label `SA HOLD`, until the next press
 - Flares/Jammer buttons deploy while held, like the game's own *Countermeasures* button
