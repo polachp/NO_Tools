@@ -45,6 +45,12 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 <IMG src="readme_content/ammocon.png"  alt="1.png"/>
 </details>
 
+### Target camera / radar button (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
+
+- With a target selected, its camera covers the radar on the cockpit display. The button switches between the two
+- The choice stays for the next targets until you press the button again. Every new aircraft starts with the camera, as in the game
+- The landing camera and the target screen of the 3D HUD do not change
+
 ### 🔘 Separate, dedicated buttons for slot selection (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - Can be assigned to any peripheral button
