@@ -36,6 +36,7 @@ namespace NO_Tactitools.Core {
         public static RewiredInputConfig weaponSwitcher5;
         public static ConfigEntry<bool> weaponDisplayEnabled;
         public static ConfigEntry<bool> weaponDisplayVanillaUIEnabled;
+        public static ConfigEntry<int> cameraMaxCockpitFov;
         public static ConfigEntry<int> chatSize;
         public static ConfigEntry<bool> loadoutPreviewEnabled;
         public static ConfigEntry<bool> loadoutPreviewOnlyShowOnBoot;
@@ -155,6 +156,16 @@ namespace NO_Tactitools.Core {
                     null,
                     new ConfigurationManagerAttributes {
                         Order = 2
+                    }));
+            // Camera settings
+            cameraMaxCockpitFov = Config.Bind("Camera",
+                "Camera - Max Cockpit FOV",
+                120,
+                new ConfigDescription(
+                    "How far the cockpit view zooms out: the largest field of view in degrees (120 = game default). Applies immediately.",
+                    new AcceptableValueRange<int>(20, 120),
+                    new ConfigurationManagerAttributes {
+                        Order = 0
                     }));
             // Chat settings
             chatSize = Config.Bind("Chat",
@@ -428,6 +439,8 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(CockpitRwr.RadarWarningPatch));
             harmony.PatchAll(typeof(CockpitRwr.GearIconPatch));
             harmony.PatchAll(typeof(CockpitRwr.PhysicalGearIconPatch));
+            // Cockpit max FOV (120 = game default)
+            harmony.PatchAll(typeof(CockpitMaxFov));
             // HMD DISPLAY PATCHES
             // Chat Size (100 % = game default)
             harmony.PatchAll(typeof(ChatSize));

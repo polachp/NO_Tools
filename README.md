@@ -94,6 +94,10 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Widens the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* from 75–150 % to 25–200 %
 - The game applies both settings only to the 3D HUD
 
+### Cockpit zoom limit
+
+- Limits how far the cockpit view zooms out, from 120° (game default) down to 20°. Set it to your default FOV and zooming all the way out always returns to it
+
 ### Chat size
 
 - Makes the message window (chat, kill feed, background and chat input) smaller, from 100 % (game default) down to 30 %
