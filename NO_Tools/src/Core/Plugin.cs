@@ -27,6 +27,7 @@ namespace NO_Tactitools.Core {
         public static RewiredInputConfig countermeasureControlsJammer;
         public static ConfigEntry<bool> weaponSwitcherEnabled;
         public static ConfigEntry<bool> ammoConIndicatorEnabled;
+        public static RewiredInputConfig targetCamToggleRadar;
         public static RewiredInputConfig weaponSwitcher0;
         public static RewiredInputConfig weaponSwitcher1;
         public static RewiredInputConfig weaponSwitcher2;
@@ -131,6 +132,8 @@ namespace NO_Tactitools.Core {
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
+            // Target Camera settings
+            targetCamToggleRadar = new RewiredInputConfig(Config, "Target Camera", "Target Camera - Toggle Radar", "Switch the cockpit display between the target camera and the radar it covers", 0);
             // Weapon Display settings
             weaponDisplayEnabled = Config.Bind("CM & Weapon Display",
                 "CM & Weapon Display - Enabled",
@@ -396,6 +399,10 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(EscMenus.AircraftSelectionPatch));
             harmony.PatchAll(typeof(EscMenus.KeyBindingPatch));
             // COCKPIT DISPLAY PATCHES
+            // Target Camera / Radar (does nothing until its button is pressed)
+            harmony.PatchAll(typeof(TargetCamRadar.InputPatch));
+            harmony.PatchAll(typeof(TargetCamRadar.ResetPatch));
+            harmony.PatchAll(typeof(TargetCamRadar.CamTogglePatch));
             // Patch Weapon Display
             if (weaponDisplayEnabled.Value) {
                 Log($"Weapon Display is enabled, patching...");

@@ -141,6 +141,11 @@ Shows your loadout on the main MFD after a slot switch.
 | `… - Send To HMD - Background Transparency` | `0.6` | 0–0.8 | Background transparency |
 | `… - Send To HMD - Text and Border Transparency` | `0.8` | 0–0.8 | Text and border transparency |
 
+### Target Camera (NO_TOOLS)
+| Key | Default | Description |
+|---|---|---|
+| `Target Camera - Toggle Radar - …` | – | Button that switches the cockpit display between the target camera and the radar it covers. The choice stays until the next press; every new aircraft starts with the camera. Without a target or with the landing camera on, a press changes it for the next target camera. |
+
 ### Ammo Conservation Indicator
 | Key | Default | Description |
 |---|---|---|
