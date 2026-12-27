@@ -105,8 +105,8 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 ### Helmet
 
-- The engines of your own aircraft are quieter in the cockpit view, as if you wore a helmet: half the volume by default, adjustable from 0 to 100 % (game default). An optional switch also damps their high tones
-- Warnings, beeps, voices, weapons, the stall sound, other aircraft and external views stay as in the game
+- The engines and the airflow (wind, airbrake, high angle of attack) of your own aircraft are quieter in the cockpit view, as if you wore a helmet: half the volume by default, adjustable from 0 to 100 % (game default). An optional switch also damps their high tones
+- Warnings, beeps, voices, weapons, gear, cockpit rattle, other aircraft and external views stay as in the game
 
 ### Chat size
 
