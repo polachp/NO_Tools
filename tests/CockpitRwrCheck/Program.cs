@@ -70,20 +70,36 @@ for (int i = 0; i < 1000; i++) {
     if (MathF.Abs(x - game.X) > 1e-4f || MathF.Abs(z - game.Z) > 1e-4f) { Eq(x, game.X, "notch line"); break; }
 }
 
-// fuel
-Eq(L.Fuel(26, 25), L.FuelState.Normal, "26 %");
-Eq(L.Fuel(25, 25), L.FuelState.Bingo, "25 %");
-Eq(L.Fuel(10, 25), L.FuelState.Bingo, "10 %");
-Eq(L.Fuel(9, 25), L.FuelState.Low, "9 %");
-Eq(L.Fuel(9, 5), L.FuelState.Low, "9 % with bingo 5");
-Eq(L.Fuel(10, 5), L.FuelState.Normal, "10 % with bingo 5");
-Eq(L.FuelCaption(L.FuelState.Bingo, 30), "BINGO 30%", "bingo caption");
-Eq(L.FuelCaption(L.FuelState.Low, 30), "FUEL LO", "low caption");
+// bingo voice: how often it speaks for these readings of one aircraft
+int Bingo(int limit, params int[] percents) {
+    int? previous = null;
+    int count = 0;
+    foreach (int percent in percents) {
+        if (L.BingoNow(previous, percent, limit)) count++;
+        previous = percent;
+    }
+    return count;
+}
+Eq(Bingo(25, 27, 26, 25, 24, 10, 0), 1, "bingo once");
+Eq(Bingo(25, 30, 20), 1, "bingo when the limit is skipped");
+Eq(Bingo(25, 26, 25, 24, 100, 26, 25, 24), 2, "bingo again after a refuel");
+Eq(Bingo(25, 26, 25, 20, 25, 24), 1, "no bingo after a refuel to the limit only");
+Eq(Bingo(25, 25, 24, 10), 0, "silent start at the limit");
+Eq(Bingo(25, 20, 19), 0, "silent start below the limit");
+Eq(Bingo(0, 2, 1, 0), 0, "limit 0 is off");
+Eq(L.BingoNow(50, 50, 60), false, "silent when the limit moves above the fuel");
+
+// SA button
+Eq(L.NextHold(false, false), false, "press without a camera and a hold does nothing");
+Eq(L.NextHold(false, true), true, "press with the camera holds SA");
+Eq(L.NextHold(true, true), false, "press ends the hold with a target");
+Eq(L.NextHold(true, false), false, "press ends the hold without a target");
 
 // gear
-Eq(L.Gear(true, false), L.Light.On, "gear down");
-Eq(L.Gear(false, true), L.Light.Blink, "gear moving");
-Eq(L.Gear(false, false), L.Light.Off, "gear up");
+Eq(L.Gear(true, false, false), L.Light.On, "gear down");
+Eq(L.Gear(true, false, true), L.Light.Warning, "gear down, too fast");
+Eq(L.Gear(false, true, true), L.Light.Blink, "gear moving");
+Eq(L.Gear(false, false, true), L.Light.Off, "gear up");
 
 Dictionary<string, List<(string what, float x, float y, float width, float height)>> parts = []; // x = left edge, y = middle
 // places: every part inside the page, nothing over the circle; 0.6 = width of a character / text size
@@ -99,32 +115,22 @@ foreach (CockpitRwrLayout p in CockpitRwrLayout.All) {
         Eq(MathF.Sqrt(dx * dx + dy * dy) >= circle, true, $"{p.Aircraft} {what} beside the circle");
     }
     void Text(string text, float x, float y, float size, bool rightEnd = false) => Part(text, x, y, text.Length * 0.6f * size, 0.75f * size, rightEnd);
-    Text("FUEL", p.FuelX, p.FuelY, p.Text, p.FuelOnRight);
-    Text("100%", p.FuelX, p.ValueY, p.ValueText, p.FuelOnRight);
-    bool narrow = p.Shape == CockpitRwrLayout.Kind.Narrow, wide = p.Shape == CockpitRwrLayout.Kind.Wide;
-    if (!narrow) Text(wide ? "BINGO" : "BINGO 25%", p.FuelX, p.CaptionY, p.Text);
-    if (wide) Text("100%", p.FuelX, p.LimitY, p.Text);
     for (int i = 0; i < p.Missiles; i++) {
         float y = p.MissileY - i * p.MissileStep;
-        Text(p.MissileOnOneLine ? "SARH 9.2km" : "SARH", p.MissileX, y, p.MissileText, true);
-        if (!p.MissileOnOneLine) Text("9.2km", p.MissileX, y - p.MissileLine, p.MissileText, true);
+        Text(p.MissileOnOneLine ? "SARH 12.3nm" : "SARH", p.MissileX, y, p.MissileText);
+        if (!p.MissileOnOneLine) Text("12.3nm", p.MissileX, y - p.MissileLine, p.MissileText);
     }
-    if (p.Shape == CockpitRwrLayout.Kind.Large) Text("RWR", p.FuelX, p.MissileY, p.Text);
     Eq(p.LightWidth >= 4 * 0.6f * p.Text, true, p.Aircraft + " GEAR inside its frame");
     for (int i = 0; i < 3; i++) Part("light " + i, p.LightX + i * p.LightStepX, p.LightY + i * p.LightStepY, p.LightWidth, p.LightHeight);
-    if (p.LockText > 0) {
-        var others = parts[p.Aircraft].Skip(1).ToList(); // without the circle, Part checks it
-        string[] rows = ["LOCK", new string('W', L.LongestName), "99.9km"];
-        for (int i = 0; i < 3; i++) {
-            Text(rows[i], p.LockX, p.LockY - i * p.LockLine, p.LockText);
-            var row = parts[p.Aircraft][^1];
-            foreach (var o in others)
-                Eq(row.x >= o.x + o.width || o.x >= row.x + row.width || MathF.Abs(row.y - o.y) >= (row.height + o.height) / 2, true, $"{p.Aircraft} {row.what} beside {o.what}");
+    string[] rows = ["LOCK", new string('W', L.LongestName), "99.9nm"];
+    for (int i = 0; i < 3; i++) Text(rows[i], p.LockX, p.LockY - i * p.LockLine, p.LockText, true);
+    Eq(MathF.Abs(p.LockText / p.MissileText - 0.8f) < 0.001f, true, p.Aircraft + " size of the lock text");
+    var all = parts[p.Aircraft].Skip(1).ToList(); // without the circle, Part checks it
+    for (int i = 0; i < all.Count; i++)
+        for (int j = 0; j < i; j++) {
+            var (a, b) = (all[i], all[j]);
+            Eq(a.x >= b.x + b.width || b.x >= a.x + a.width || MathF.Abs(a.y - b.y) >= (a.height + b.height) / 2, true, $"{p.Aircraft} {a.what} beside {b.what}");
         }
-    }
-    else Console.WriteLine(p.Aircraft + ": no place for LOCK");
-    if (p.MissileOnOneLine) Eq((9 + 10) * 0.6f * p.Text <= p.Width - 12, true, p.Aircraft + " fuel and missiles side by side");
-    else Eq(p.MissileX <= p.LightX || p.MissileY - (p.Missiles - 1) * p.MissileStep - p.MissileLine - p.MissileText / 2 > p.LightY + p.LightHeight / 2, true, p.Aircraft + " missiles beside the lights");
 }
 Eq(CockpitRwrLayout.All.Select(p => p.Aircraft).Distinct().Count(), CockpitRwrLayout.All.Length, "one entry per aircraft");
 
@@ -150,6 +156,18 @@ if (Directory.Exists(data)) {
             if (glass < 0) { glass = glasses.Count; glasses.Add(map); }
             triangles.Add((t, glass));
         }
+        // The label of the SA hold: whole on one glass, beside the page.
+        (float labelX, float labelY, float labelText) = CockpitRwrLayout.SaHold(p.Aircraft);
+        (float halfX, float halfY) = (2.5f * labelText, 0.7f * labelText); // as TargetCamRadar
+        List<HashSet<int>> under = [];
+        for (int i = -4; i <= 4; i++)
+            for (int j = -4; j <= 4; j++) {
+                Vector2 point = new(labelX + halfX * i / 4, labelY + halfY * j / 4);
+                under.Add(triangles.Where(t => t.triangle.Contains(point)).Select(t => t.glass).ToHashSet());
+            }
+        Eq(under.All(u => u.Count > 0 && u.SetEquals(under[0])), true, p.Aircraft + " SA HOLD whole on one glass");
+        Eq(MathF.Abs(labelX - p.CenterX) >= halfX + p.Width / p.Stretch / 2 || MathF.Abs(labelY - p.CenterY) >= halfY + p.Height / 2, true, p.Aircraft + " SA HOLD beside the page");
+
         SortedSet<string> ratios = [];
         foreach (var part in parts[p.Aircraft]) {
             HashSet<int> on = null;

@@ -27,7 +27,7 @@ namespace NO_Tactitools.Core {
         public static RewiredInputConfig countermeasureControlsJammer;
         public static ConfigEntry<bool> weaponSwitcherEnabled;
         public static ConfigEntry<bool> ammoConIndicatorEnabled;
-        public static RewiredInputConfig targetCamToggleRadar;
+        public static RewiredInputConfig targetCamHoldSa;
         public static RewiredInputConfig weaponSwitcher0;
         public static RewiredInputConfig weaponSwitcher1;
         public static RewiredInputConfig weaponSwitcher2;
@@ -48,7 +48,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<float> loadoutPreviewBackgroundTransparency;
         public static ConfigEntry<float> loadoutPreviewTextAndBorderTransparency;
         public static ConfigEntry<bool> cockpitRwrEnabled;
-        public static ConfigEntry<int> cockpitRwrBingo;
+        public static ConfigEntry<int> bingoFuel;
         public static ConfigEntry<bool> fuelHudEnabled;
         public static ConfigEntry<float> fuelHudOffset3D;
         public static ConfigEntry<GunCross> gunDotSightCross;
@@ -68,6 +68,7 @@ namespace NO_Tactitools.Core {
         private void Update() {
             RewiredConfigManager.Update();
             EscMenus.Handle();
+            BingoVoice.Update();
         }
 
         private void LateUpdate() {
@@ -133,7 +134,9 @@ namespace NO_Tactitools.Core {
                         Order = 0
                     }));
             // Target Camera settings
-            targetCamToggleRadar = new RewiredInputConfig(Config, "Target Camera", "Target Camera - Toggle Radar", "Switch the cockpit display between the target camera and the radar it covers", 0);
+            foreach (string part in new[] { "Controller Name", "Button Index", "Input" })
+                RenameSetting(Config, "Target Camera", "Target Camera - Toggle Radar - " + part, "Target Camera", "Target Camera - Hold SA - " + part);
+            targetCamHoldSa = new RewiredInputConfig(Config, "Target Camera", "Target Camera - Hold SA", "Hold the SA picture (contacts, radar pings, missiles) on the cockpit display instead of the target camera; press again to end the hold", 0);
             // Weapon Display settings
             weaponDisplayEnabled = Config.Bind("CM & Weapon Display",
                 "CM & Weapon Display - Enabled",
@@ -259,17 +262,8 @@ namespace NO_Tactitools.Core {
                 "Cockpit RWR - Enabled",
                 true,
                 new ConfigDescription(
-                    "Radar warning receiver and fuel panel on the cockpit display in place of the engine panels; the fuel text on the HUD is hidden in aircraft with this page. Applies immediately.",
+                    "Radar warning receiver on the cockpit display in place of the engine panels; the fuel text and the gear icon on the HUD are hidden in aircraft with this page. Applies immediately.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
-            cockpitRwrBingo = Config.Bind("Cockpit RWR",
-                "Cockpit RWR - Bingo Fuel",
-                25,
-                new ConfigDescription(
-                    "Fuel in percent at which the fuel value on the page starts to blink with BINGO. Applies immediately.",
-                    new AcceptableValueRange<int>(0, 100),
                     new ConfigurationManagerAttributes {
                         Order = 0
                     }));
@@ -291,6 +285,16 @@ namespace NO_Tactitools.Core {
                     null,
                     new ConfigurationManagerAttributes {
                         Order = 0
+                    }));
+            RenameSetting(Config, "Cockpit RWR", "Cockpit RWR - Bingo Fuel", "Fuel HUD", "Fuel HUD - Bingo Fuel");
+            bingoFuel = Config.Bind("Fuel HUD",
+                "Fuel HUD - Bingo Fuel",
+                25,
+                new ConfigDescription(
+                    "Fuel in percent at which a voice says \"Bingo, Bingo\" once, in every aircraft (0 = off). Works with Fuel HUD - Enabled off too. Applies immediately.",
+                    new AcceptableValueRange<int>(0, 100),
+                    new ConfigurationManagerAttributes {
+                        Order = -1
                     }));
             // Gun Dot Sight settings
             gunDotSightCross = BindGunCross(Config);
@@ -399,7 +403,7 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(EscMenus.AircraftSelectionPatch));
             harmony.PatchAll(typeof(EscMenus.KeyBindingPatch));
             // COCKPIT DISPLAY PATCHES
-            // Target Camera / Radar (does nothing until its button is pressed)
+            // Target Camera / SA hold (does nothing until its button is pressed)
             harmony.PatchAll(typeof(TargetCamRadar.InputPatch));
             harmony.PatchAll(typeof(TargetCamRadar.ResetPatch));
             harmony.PatchAll(typeof(TargetCamRadar.CamTogglePatch));
@@ -422,6 +426,8 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(CockpitRwr.InitPatch));
             harmony.PatchAll(typeof(CockpitRwr.UpdatePatch));
             harmony.PatchAll(typeof(CockpitRwr.RadarWarningPatch));
+            harmony.PatchAll(typeof(CockpitRwr.GearIconPatch));
+            harmony.PatchAll(typeof(CockpitRwr.PhysicalGearIconPatch));
             // HMD DISPLAY PATCHES
             // Chat Size (100 % = game default)
             harmony.PatchAll(typeof(ChatSize));
@@ -476,6 +482,14 @@ namespace NO_Tactitools.Core {
             Log("NO Tactitools loaded successfully !");
         }
 
+
+        // Moves the saved value of a renamed setting to its new name. Call it before the new name is bound.
+        static void RenameSetting(ConfigFile config, string oldSection, string oldKey, string section, string key) {
+            // Saved values that no setting has asked for yet.
+            var saved = (Dictionary<ConfigDefinition, string>)AccessTools.Property(typeof(ConfigFile), "OrphanedEntries").GetValue(config);
+            if (saved.Remove(new ConfigDefinition(oldSection, oldKey), out string value))
+                saved.TryAdd(new ConfigDefinition(section, key), value);
+        }
 
         // Binds the gun cross option and takes over the two switches it replaced (Hidden wins, otherwise Enabled decides).
         static ConfigEntry<GunCross> BindGunCross(ConfigFile config) {

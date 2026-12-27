@@ -73,14 +73,14 @@ Shows `FUEL: xx %` below the G readout, with `AFT` (full throttle with afterburn
 |---|---|---|
 | `Fuel HUD - Enabled` | `true` | Feature toggle |
 | `Fuel HUD - 3D HUD Vertical Offset` | `-5` | Vertical offset of the text in the 3D HUD (negative = lower). Applies immediately. |
+| `Fuel HUD - Bingo Fuel` | `25` | Fuel limit in percent, 0–100. When the fuel falls to it, a voice says "Bingo, Bingo" once, in every aircraft; again only after the fuel was above the limit. An aircraft that starts at or below the limit stays silent. `0` = off. It works with `Fuel HUD - Enabled` off too. Applies immediately. It was `Cockpit RWR - Bingo Fuel`; the saved value is taken over. |
 
 ### Cockpit RWR (NO_TOOLS)
-A radar warning receiver and a fuel panel on the cockpit display, in place of the engine panels (in the four-engined Alkyon AB-4, VL-49 and C-75 only two of the four). The fuel text of Fuel HUD is hidden while the page is on. An aircraft without a cockpit display (Q-4D Hammerhead) and an aircraft the mod does not know keep the fuel text. It works with `Fuel HUD - Enabled` off too.
+A radar warning receiver with lights for landing gear, airbrake and afterburner on the cockpit display, in place of the engine panels (in the four-engined Alkyon AB-4, VL-49 and C-75 only two of the four). The fuel text of Fuel HUD and the game's gear icon are hidden while the page is on. An aircraft without a cockpit display (Q-4D Hammerhead) and an aircraft the mod does not know keep both. It works with `Fuel HUD - Enabled` off too.
 
 | Key | Default | Description |
 |---|---|---|
-| `Cockpit RWR - Enabled` | `true` | Feature toggle. Applies immediately, no restart: off brings back the engine panels and the fuel text on the HUD. |
-| `Cockpit RWR - Bingo Fuel` | `25` | Fuel limit in percent, 0–100. At or below it the fuel value blinks in the caution color with `BINGO`; below 10 % it is always red with `FUEL LO`. The small page of the KR-67 shows only the color and the blinking, without these texts. Applies immediately. |
+| `Cockpit RWR - Enabled` | `true` | Feature toggle. Applies immediately, no restart: off brings back the engine panels, and the fuel text and the gear icon on the HUD. |
 
 ### Gun Dot Sight (NO_TOOLS)
 Chooses the gun boresight cross and the nose mark in both the legacy and the 3D HUD. The cross shows whenever the gun is selected, with or without a target, and hides with the gear down (game behavior). The nose mark is off while the gun is selected and the gear is up (game behavior), also with `Hidden`. The circle and the thin cross do not change color when the lead lines up; the lead pipper and SHOOT hint work as before.
@@ -144,7 +144,7 @@ Shows your loadout on the main MFD after a slot switch.
 ### Target Camera (NO_TOOLS)
 | Key | Default | Description |
 |---|---|---|
-| `Target Camera - Toggle Radar - …` | – | Button that switches the cockpit display between the target camera and the radar it covers. The choice stays until the next press; every new aircraft starts with the camera. Without a target or with the landing camera on, a press changes it for the next target camera. |
+| `Target Camera - Hold SA - …` | – | Button that holds SA (the game's picture with contacts, radar pings and missiles) on the cockpit display instead of the target camera. A press with the camera on starts the hold, the next press ends it, with or without a target. While held, the display has the label `SA HOLD`. A press without a target and without a hold, or with the landing camera on and without a hold, does nothing. Every new aircraft starts without a hold. It was `Target Camera - Toggle Radar`; the binding is taken over. |
 
 ### Ammo Conservation Indicator
 | Key | Default | Description |
