@@ -16,6 +16,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - Gun Dot Sight: the nose mark in the middle of the HUD is a `W` instead of the small cross, `Gun Dot Sight - Nose Mark` brings the game's one back
 - Map Zoom: the full-screen map opens with the last used zoom instead of the default one (remembered until the game is closed)
 - Map Panels: the panels beside the full-screen map that were open last time open with it again, also in the next mission and after a restart of the game (the first time your faction on the left and `TGT` on the right)
+- Cockpit zoom limit: `Camera - Max Cockpit FOV` sets how far the cockpit view zooms out (20–120 degrees, 120 as in the game by default)
 - Chat size: a setting that scales the message window (chat, kill feed, background and chat input) down to 30 %
 - Custom Cursor: replaces the mouse cursor with a PNG from the mod folder (by default a thin green 19x19 cross with a faint black outline); sets only the hardware cursor, so there is no doubled cursor as in NOCursorOverride 0.0.2; the image is centered on a canvas of the system cursor size so Windows does not stretch it
 - HUD Scaling Range: the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* go from 25 % to 200 % (game: 75–150 %)

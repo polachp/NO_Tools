@@ -157,6 +157,7 @@ Shows your loadout on the main MFD after a slot switch.
 
 | Key | Default | Description |
 |---|---|---|
+| `Camera - Max Cockpit FOV` | `120` | How far the cockpit view zooms out: the largest field of view in whole degrees, 20–120. `120` = game default. If it is below the default FOV set in the game, the cockpit view is at this limit. Zooming in, the other cameras and the map do not change. Applies immediately. |
 | `Chat - Size` | `100` | Size of the message window (chat, kill feed, background and chat input) in percent, 30–100. `100` = game default. The window stays in the top left corner. Applies immediately. |
 | `Esc Closes Menus - Enabled` | `true` | Esc does the same as the Back, Close or Cancel button of the menu on top, one step per press; the menus are listed in the [README](README.md#esc-closes-menus). While the game waits for a key in its control bindings, Esc cancels the waiting; to bind Esc itself to an action, turn this off for that moment. Applies immediately. |
 | `Custom Cursor - Enabled` | `true` | Replaces the mouse cursor with `plugins\NO_TOOLS\assets\cursor\cursor.png` (hotspot = image center; by default a thin green cross with a faint black outline, 19x19, odd sizes give an exact center pixel). Replace that PNG (transparent background) to use your own cursor. Applies immediately. |
