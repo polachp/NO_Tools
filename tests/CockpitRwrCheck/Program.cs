@@ -37,6 +37,21 @@ Eq(L.Symbol(true, false, "T9K41 Boltstrike", "SAM R", null), "SAM R", "SAM witho
 Eq(L.Symbol(true, false, "HLT Radar Truck", "RDR", null), "RDR", "radar");
 Eq(L.Symbol(true, false, "Shard Class Corvette", "SHP", null), "SHP", "ship");
 
+foreach ((string seeker, string symbol) in new[] { ("IR", "IR"), ("ARH", "RH"), ("SARH", "RH"), ("Optical", "OP"), ("ARAD", "M"), ("INS / Opt.", "M"), ("Laser", "M"), ("", "M") })
+    Eq(L.MissileSymbol(seeker), symbol, "missile " + seeker);
+
+// who has you locked, names from the game data
+Eq(L.ShortName(true, "T9K41 Boltstrike", "SAM R"), "BOLTSTRIKE", "name of a SAM");
+Eq(L.ShortName(true, "Shard Class Corvette", "SHP"), "SHARD", "name of a ship");
+Eq(L.ShortName(true, "HLT Radar Truck", "RDR"), "RADAR", "name of a radar");
+Eq(L.ShortName(true, "MMR-S3", "MSL"), "MMR-S3", "name without a word");
+Eq(L.ShortName(true, "StratoLance R9 Launcher", "SAM R"), "SAM R", "code for a long name");
+Eq(L.ShortName(false, "T9K41 Boltstrike", "SAM R"), "UNKNOWN", "name of an unknown unit");
+Eq(L.NearestLock(new[] { "far", "unknown", "near" }, l => l == "far" ? 18000f : l == "near" ? 9000f : null), "near", "nearest lock");
+Eq(L.NearestLock(new[] { "unknown", "far" }, l => l == "far" ? 18000f : null), "far", "known lock before an unknown one");
+Eq(L.NearestLock(new[] { "unknown" }, l => null), "unknown", "only an unknown lock");
+Eq(L.NearestLock(Array.Empty<string>(), l => 0f), null, "no lock");
+
 // missile list
 Eq(string.Join(",", L.Nearest(new[] { 9f, 3f, 7f, 1f }, 3, d => d)), "1,3,7", "nearest three");
 Eq(L.Nearest(Array.Empty<float>(), 3, d => d).Count, 0, "no missile");
@@ -94,8 +109,20 @@ foreach (CockpitRwrLayout p in CockpitRwrLayout.All) {
         Text(p.MissileOnOneLine ? "SARH 9.2km" : "SARH", p.MissileX, y, p.MissileText, true);
         if (!p.MissileOnOneLine) Text("9.2km", p.MissileX, y - p.MissileLine, p.MissileText, true);
     }
+    if (p.Shape == CockpitRwrLayout.Kind.Large) Text("RWR", p.FuelX, p.MissileY, p.Text);
     Eq(p.LightWidth >= 4 * 0.6f * p.Text, true, p.Aircraft + " GEAR inside its frame");
     for (int i = 0; i < 3; i++) Part("light " + i, p.LightX + i * p.LightStepX, p.LightY + i * p.LightStepY, p.LightWidth, p.LightHeight);
+    if (p.LockText > 0) {
+        var others = parts[p.Aircraft].Skip(1).ToList(); // without the circle, Part checks it
+        string[] rows = ["LOCK", new string('W', L.LongestName), "99.9km"];
+        for (int i = 0; i < 3; i++) {
+            Text(rows[i], p.LockX, p.LockY - i * p.LockLine, p.LockText);
+            var row = parts[p.Aircraft][^1];
+            foreach (var o in others)
+                Eq(row.x >= o.x + o.width || o.x >= row.x + row.width || MathF.Abs(row.y - o.y) >= (row.height + o.height) / 2, true, $"{p.Aircraft} {row.what} beside {o.what}");
+        }
+    }
+    else Console.WriteLine(p.Aircraft + ": no place for LOCK");
     if (p.MissileOnOneLine) Eq((9 + 10) * 0.6f * p.Text <= p.Width - 12, true, p.Aircraft + " fuel and missiles side by side");
     else Eq(p.MissileX <= p.LightX || p.MissileY - (p.Missiles - 1) * p.MissileStep - p.MissileLine - p.MissileText / 2 > p.LightY + p.LightHeight / 2, true, p.Aircraft + " missiles beside the lights");
 }

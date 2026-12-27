@@ -130,9 +130,10 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 ### Cockpit RWR and fuel panel
 
 - A radar warning receiver in the style of the F/A-18 on the cockpit display, in place of the engine panels (in the four-engined Alkyon AB-4, VL-49 and C-75 only two of the four). It shows only what the game already tells you elsewhere
-- Up is your nose. The distance from the middle is the danger, not a range: outer band = a radar detects you, middle band = it tracks you (underlined), inside the inner ring = missiles on their way to you
+- Up is your nose. The distance from the middle is the danger, not a range: outer band = a radar detects you (yellow), middle band = it has you locked (red and underlined), inside the inner ring = missiles on their way to you
 - Units your side knows show their type (`67` with a roof = KR-67, `45` = SAM with RAM-45, `RDR` = radar), all others `U`
-- Missiles: a blinking `M` in their direction, closer to the middle the closer they are; beside or below the circle the seeker and distance of the nearest ones (three, on small displays two or one), red up to 5 km. For radar guided missiles (`ARH`, `SARH`) a dashed line shows the direction of the game's notch line
+- Who has you locked, in red: `LOCK`, the short name of the unit and its distance from the position your side knows (`LOCK` / `BOLTSTRIKE` / `18km`), the nearest one if there are more. Units your side does not know: `LOCK` / `UNKNOWN` without a distance. Aircraft never show it, because the game does not say it for them. No room for this text in the CI-22, FS-12, FS-20, VT-7 and KR-67, there only the red symbol
+- Missiles: a blinking symbol in their direction with their type (`IR`, `RH` = radar guided `ARH` and `SARH`, `OP` = optical, `M` = any other), closer to the middle the closer they are; beside or below the circle the seeker and distance of the nearest ones (three, on small displays two or one), red up to 5 km. For radar guided missiles (`ARH`, `SARH`) a dashed line shows the direction of the game's notch line
 - Fuel with an adjustable `BINGO` limit, and lights for landing gear, airbrake and afterburner (only those the aircraft has)
 - In every aircraft with a cockpit display, arranged to the space of its engine panels. On the small display of the KR-67 the fuel value has no `BINGO` text, only its color and blinking
 

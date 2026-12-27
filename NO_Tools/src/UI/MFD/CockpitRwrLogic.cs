@@ -29,6 +29,29 @@ public static class CockpitRwrLogic {
         return string.IsNullOrEmpty(code) ? "U" : code;
     }
 
+    // Letters in the symbol of a missile, by MissileSeeker.GetSeekerType of the game.
+    public static string MissileSymbol(string seeker) => seeker switch {
+        "IR" => "IR",
+        "ARH" or "SARH" => "RH",
+        "Optical" => "OP",
+        _ => "M"
+    };
+
+    public const int LongestName = 10; // characters, the room CockpitRwrLayout keeps: BOLTSTRIKE
+
+    // First word written as a name: T9K41 Boltstrike -> BOLTSTRIKE, Shard Class Corvette -> SHARD.
+    public static string ShortName(bool known, string unitName, string code) {
+        if (!known) return "UNKNOWN";
+        Match m = Regex.Match(unitName ?? "", @"\b[A-Z][a-z]\w*");
+        string name = m.Success ? m.Value : unitName;
+        if (string.IsNullOrEmpty(name) || name.Length > LongestName) name = code;
+        return string.IsNullOrEmpty(name) ? "UNKNOWN" : name.ToUpperInvariant();
+    }
+
+    // The distance is null for units your side does not know, they come after all others.
+    public static T NearestLock<T>(IEnumerable<T> locks, Func<T, float?> distance) =>
+        locks.OrderBy(l => distance(l) ?? float.MaxValue).FirstOrDefault();
+
     // Closer to the center the closer it is, never outside the inner ring.
     public static float MissileRadius(float distance) =>
         16f + (InnerRing - 16f) * Math.Min(distance / 10000f, 1f);
