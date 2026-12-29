@@ -44,6 +44,7 @@ In-game testing is the owner's. Every PR lists what to test in the game and what
 - **`GameObject.Find` with a path** also returns inactive objects from the third level of the path down (seen in `UnityPlayer.dll` of the installed game). Check `activeInHierarchy` on the result.
 - **Input past Rewired:** `F1Input.cs` redirects `UnityEngine.Input` only in the classes of its `_readers` list. After a game update, search the decompiled code for new classes that read it.
 - **Patch registration:** patches are applied per class with `harmony.PatchAll(typeof(X))`, not by scanning the assembly. Register every new patch class, including nested ones, in `Plugin.cs` or in the feature's `MainMenu.Start` postfix.
+- **Names in the F1 window:** give every new option its section, name and tooltip with `InF1` (`Plugin.cs`); the window lists options in the order they are bound. Plain words that make sense without the tooltip, no class or feature names; `Restart the game to apply.` only where it is true. Never change the section or key of an existing option, that would lose the player's value.
 - **Logging:** `Plugin.Log` prints only in Debug Mode. Use `Plugin.Logger` for errors and warnings.
 - **Two HUDs:** the game has a legacy canvas HUD and a 3D one (`NuclearOption.PhysicalHUD`). A HUD change usually needs both.
 - **Colors** come from the game's theme (`ThemeManager.Active.ColorTheme`), which the player can change. The selected target marker uses `HudUnitSelected`.

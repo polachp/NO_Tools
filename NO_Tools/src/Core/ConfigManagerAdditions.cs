@@ -29,21 +29,22 @@ internal sealed class ConfigurationManagerAttributes
 
 public class RewiredInputConfig {
     public static List<RewiredInputConfig> AllConfigs = [];
+    public string Name { get; } // in the F1 window
     public ConfigEntry<string> Input { get; private set; }
     public ConfigEntry<string> ControllerName { get; private set; }
     public ConfigEntry<int> ButtonIndex { get; private set; }
 
     private bool _wasBound = false;
 
-    public RewiredInputConfig(ConfigFile config, string category, string featureName, string description, int order) {
-        ControllerName = config.Bind(category, $"{featureName} - Controller Name", "", new ConfigDescription("Name of the peripheral", null, new ConfigurationManagerAttributes { Browsable = false }));
-        ButtonIndex = config.Bind(category, $"{featureName} - Button Index", -1, new ConfigDescription("Index of the button", null, new ConfigurationManagerAttributes { Browsable = false }));
-        Input = config.Bind(category, $"{featureName} - Input", "", new ConfigDescription(description, null, new ConfigurationManagerAttributes {
-            Order = order,
-            CustomDrawer = RewiredConfigManager.RewiredButtonDrawer,
-            ControllerName = ControllerName,
-            ButtonIndex = ButtonIndex
-        }));
+    public RewiredInputConfig(ConfigFile config, string section, string featureName, string category, string name, string description) {
+        ControllerName = config.Bind(section, $"{featureName} - Controller Name", "", new ConfigDescription("Name of the peripheral", null, new ConfigurationManagerAttributes { Browsable = false }));
+        ButtonIndex = config.Bind(section, $"{featureName} - Button Index", -1, new ConfigDescription("Index of the button", null, new ConfigurationManagerAttributes { Browsable = false }));
+        Name = name;
+        ConfigurationManagerAttributes attributes = Plugin.InF1(category, name);
+        attributes.CustomDrawer = RewiredConfigManager.RewiredButtonDrawer;
+        attributes.ControllerName = ControllerName;
+        attributes.ButtonIndex = ButtonIndex;
+        Input = config.Bind(section, $"{featureName} - Input", "", new ConfigDescription(description, null, attributes));
 
         if (!AllConfigs.Contains(this))
             AllConfigs.Add(this);
@@ -132,9 +133,7 @@ internal sealed class RewiredConfigManager {
                             foreach (var config in RewiredInputConfig.AllConfigs) {
                                 if (config.Input == _targetEntry) continue;
                                 if (config.ControllerName.Value == controllerName && config.ButtonIndex.Value == i) {
-                                    string conflictName = config.Input.Definition.Key;
-                                    if (conflictName.EndsWith(" - Input")) conflictName = conflictName.Substring(0, conflictName.Length - 8);
-                                    _errorMessage = $"Conflict: {conflictName}";
+                                    _errorMessage = $"Conflict: {config.Name}";
                                     _errorTimer = 3f;
                                     return;
                                 }
@@ -156,7 +155,7 @@ internal sealed class RewiredConfigManager {
     public static void RewiredButtonDrawer(ConfigEntryBase entry) {
         if (_isListeningForInput && _targetEntry == entry) {
             GUIUtility.keyboardControl = 0;
-            string label = string.IsNullOrEmpty(_errorMessage) ? "Listening... (ESC to cancel or Suppr to unbind)" : _errorMessage;
+            string label = string.IsNullOrEmpty(_errorMessage) ? "Listening... (ESC to cancel or Delete to unbind)" : _errorMessage;
             if (GUILayout.Button(label, GUILayout.ExpandWidth(true))) {
                 ResetInputCatcherState();
             }

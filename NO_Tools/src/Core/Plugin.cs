@@ -87,360 +87,290 @@ namespace NO_Tactitools.Core {
 
         private void Awake() {
             Instance = this;
-            // MFD Nav
-            MFDNavEnter = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Enter", "Target List: short press = keep ONLY current target, long press = deselect current target", 0);
-            MFDNavUp = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Up", "Target List: short press = recall saved target group, long press = save target group", -1);
-            MFDNavDown = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Down", "Target List: short press = keep only data-linked targets, long press = keep closest targets based on available ammo count", -2);
-            MFDNavLeft = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Left", "Target List: short press = make the previous target the current one, long press = sort targets by name", -3);
-            MFDNavRight = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Right", "Target List: short press = make the next target the current one, long press = sort targets by distance", -4);
-            MFDNavToggle = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Toggle Screens", "CM & Weapon Display: long press = toggle between the mod display and the original MFD content", 1);
-
-            // Target Recall settings
-            targetListControllerEnabled = Config.Bind("Target List Controller", //Category
-                "Target List Controller - Enabled", // Setting name
-                true, // Default value
+            // Target list (Target List Controller and MFD Nav)
+            targetListControllerEnabled = Config.Bind("Target List Controller",
+                "Target List Controller - Enabled",
+                true,
                 new ConfigDescription(
-                    "Enable or disable the Target Recall feature.",
+                    "Turns on the target buttons below. The target camera also outlines the current target, the one the HUD and your weapons use. Restart the game to apply.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 2
-                    })); // Description of the setting
-            // Countermeasure Controls settings
+                    InF1("Target list", "Cycle, sort and filter targets")));
+            MFDNavRight = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Right", "Target list", "Next target / sort by distance", "Short press: the next selected target becomes the current one. Long press: sorts the targets, the nearest first. Needs \"Cycle, sort and filter targets\".");
+            MFDNavLeft = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Left", "Target list", "Previous target / sort by name", "Short press: the previous selected target becomes the current one. Long press: sorts the targets by name. Needs \"Cycle, sort and filter targets\".");
+            MFDNavEnter = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Enter", "Target list", "Keep only this target / deselect it", "Short press: keeps only the current target. Long press: deselects the current target and keeps the others. Needs \"Cycle, sort and filter targets\".");
+            MFDNavUp = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Up", "Target list", "Recall / save target group", "Short press: selects the saved group of targets again. Long press: saves the targets selected now as the group. Needs \"Cycle, sort and filter targets\".");
+            MFDNavDown = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Down", "Target list", "Keep data-linked / closest targets", "Short press: keeps only the targets whose current position your side knows. Long press: keeps the closest targets, as many as the selected weapon has rounds. Needs \"Cycle, sort and filter targets\".");
+            // Flares and jammer buttons (Countermeasures)
             countermeasureControlsEnabled = Config.Bind("Countermeasures",
                 "Countermeasure Controls - Enabled",
                 true,
                 new ConfigDescription(
-                    "Enable or disable the Countermeasure Controls feature.",
+                    "Turns on the two buttons below. Each one selects its countermeasure and deploys it as long as you hold the button. Restart the game to apply.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 4
-                    }));
-            countermeasureControlsFlare = new RewiredInputConfig(Config, "Countermeasures", "Countermeasure Controls - Flares", "Input you want to assign for selecting Flares", 2);
-            countermeasureControlsJammer = new RewiredInputConfig(Config, "Countermeasures", "Countermeasure Controls - Jammer", "Input you want to assign for selecting Jammer", 0);
-            // Weapon Switcher settings
+                    InF1("Flares and jammer buttons", "Hold-to-deploy buttons")));
+            countermeasureControlsFlare = new RewiredInputConfig(Config, "Countermeasures", "Countermeasure Controls - Flares", "Flares and jammer buttons", "Flares button", "Deploys flares while you hold it, but not on the ground. If you hold the jammer button too, flares win. Needs \"Hold-to-deploy buttons\".");
+            countermeasureControlsJammer = new RewiredInputConfig(Config, "Countermeasures", "Countermeasure Controls - Jammer", "Flares and jammer buttons", "Jammer button", "Jams while you hold it, but not on the ground. Does nothing in an aircraft without a jammer. Needs \"Hold-to-deploy buttons\".");
+            // Weapon slot buttons (Advanced Slot Selection)
             weaponSwitcherEnabled = Config.Bind("Advanced Slot Selection",
                 "Advanced Slot Selection - Enabled",
                 true,
                 new ConfigDescription(
-                    "Enable or disable the Advanced Slot Selection feature.",
+                    "Turns on the buttons below, which select a weapon slot directly. The slots follow the order of the loadout screen, the first one is slot 0. Restart the game to apply.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 7
-                    }));
-            weaponSwitcher0 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 0", "Input for slot 0 (Long press to toggle Turret Auto Control)", 5);
-            weaponSwitcher1 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 1", "Input for slot 1", 4);
-            weaponSwitcher2 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 2", "Input for slot 2", 3);
-            weaponSwitcher3 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 3", "Input for slot 3", 2);
-            weaponSwitcher4 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 4", "Input for slot 4", 1);
-            weaponSwitcher5 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 5", "Input for slot 5", 0);
-            // Ammo Conservation Indicator settings
+                    InF1("Weapon slot buttons", "One button per slot")));
+            weaponSwitcher0 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 0", "Weapon slot buttons", "Slot 0 button", "Selects weapon slot 0, the first one on the loadout screen. Needs \"One button per slot\".");
+            weaponSwitcher1 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 1", "Weapon slot buttons", "Slot 1 button", "Selects weapon slot 1. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
+            weaponSwitcher2 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 2", "Weapon slot buttons", "Slot 2 button", "Selects weapon slot 2. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
+            weaponSwitcher3 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 3", "Weapon slot buttons", "Slot 3 button", "Selects weapon slot 3. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
+            weaponSwitcher4 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 4", "Weapon slot buttons", "Slot 4 button", "Selects weapon slot 4. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
+            weaponSwitcher5 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 5", "Weapon slot buttons", "Slot 5 button", "Selects weapon slot 5. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
+            // Target camera and SA
+            foreach (string part in new[] { "Controller Name", "Button Index", "Input" })
+                RenameSetting(Config, "Target Camera", "Target Camera - Toggle Radar - " + part, "Target Camera", "Target Camera - Hold SA - " + part);
+            targetCamHoldSa = new RewiredInputConfig(Config, "Target Camera", "Target Camera - Hold SA", "Target camera and SA", "Hold SA button", "Press it while the target camera is on: the cockpit display keeps SA (contacts, radar pings and missiles) instead of the camera. Press it again to end the hold.");
+            // Target camera marks (Ammo Conservation Indicator)
             ammoConIndicatorEnabled = Config.Bind("Ammo Conservation Indicator",
                 "Ammo Conservation Indicator - Enabled",
                 true,
                 new ConfigDescription(
-                    "Enable or disable the Ammo Conservation Indicator feature.",
+                    "A green dot below the box of a target in the target camera when a weapon is already on its way to it, also one fired by somebody else. Restart the game to apply.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Target Camera settings
-            foreach (string part in new[] { "Controller Name", "Button Index", "Input" })
-                RenameSetting(Config, "Target Camera", "Target Camera - Toggle Radar - " + part, "Target Camera", "Target Camera - Hold SA - " + part);
-            targetCamHoldSa = new RewiredInputConfig(Config, "Target Camera", "Target Camera - Hold SA", "Hold the SA picture (contacts, radar pings, missiles) on the cockpit display instead of the target camera; press again to end the hold", 0);
-            // Weapon Display settings
+                    InF1("Target camera marks", "Dot on targets already under attack")));
+            // Weapon display in the cockpit (CM & Weapon Display)
             weaponDisplayEnabled = Config.Bind("CM & Weapon Display",
                 "CM & Weapon Display - Enabled",
                 true,
                 new ConfigDescription(
-                    "Enable or disable the CM & Weapon Display feature.",
+                    "The cockpit display shows the selected weapon, its ammo, the flares and the jammer. Restart the game to apply.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 3
-                    }));
+                    InF1("Weapon display in the cockpit", "Show weapon and countermeasures")));
             weaponDisplayVanillaUIEnabled = Config.Bind("CM & Weapon Display",
                 "CM & Weapon Display - Vanilla UI - Enabled",
                 false,
                 new ConfigDescription(
-                    "Enable or disable the vanilla weapon display UI when using the weapon display feature.",
+                    "Keeps the game's weapon panel beside the weapon display; off (default) hides it. Needs \"Show weapon and countermeasures\". Applies with the next aircraft.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 2
-                    }));
-            // Camera settings
-            cameraMaxCockpitFov = Config.Bind("Camera",
-                "Camera - Max Cockpit FOV",
-                120,
-                new ConfigDescription(
-                    "How far the cockpit view zooms out: the largest field of view in degrees (120 = game default). Applies immediately.",
-                    new AcceptableValueRange<int>(20, 120),
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Chat settings
-            chatSize = Config.Bind("Chat",
-                "Chat - Size",
-                100,
-                new ConfigDescription(
-                    "Size of the message window (chat, kill feed, background and chat input) in percent (100 = game default). Applies immediately.",
-                    new AcceptableValueRange<int>(30, 100),
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Loadout Preview settings
+                    InF1("Weapon display in the cockpit", "Keep the weapon panel on the HUD")));
+            MFDNavToggle = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Toggle Screens", "Weapon display in the cockpit", "Switch cockpit display", "Long press: switches that part of the cockpit display between the weapon display and the game's own content. Needs \"Show weapon and countermeasures\".");
+            // Loadout preview
             loadoutPreviewEnabled = Config.Bind("Loadout Preview",
                 "Loadout Preview - Enabled",
                 true,
                 new ConfigDescription(
-                    "Enable or disable the Loadout Preview feature.",
+                    "When you select another weapon, the cockpit display shows all weapon slots and their ammo for a moment. Only in aircraft with two or more slots. Restart the game to apply.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 3
-                    }));
+                    InF1("Loadout preview", "Show all weapons after a weapon change")));
             loadoutPreviewOnlyShowOnBoot = Config.Bind("Loadout Preview",
                 "Loadout Preview - Only Show On Boot",
                 false,
                 new ConfigDescription(
-                    "If enabled, the loadout preview will only be shown on aircraft startup.",
+                    "Shows the weapons once at the start of each aircraft and not after a weapon change. Applies with the next aircraft.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
+                    InF1("Loadout preview", "Only when the aircraft starts")));
             loadoutPreviewDuration = Config.Bind("Loadout Preview",
                 "Loadout Preview - Duration",
                 1f,
                 new ConfigDescription(
-                    "Duration (in seconds) for which the loadout preview is displayed.",
+                    "How long the weapons stay visible, 0.5 to 3 seconds (default 1). Applies with the next aircraft.",
                     new AcceptableValueRange<float>(0.5f, 3f),
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
+                    InF1("Loadout preview", "Display time (s)")));
             loadoutPreviewSendToHMD = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD",
                 false,
                 new ConfigDescription(
-                    "If enabled, the loadout preview will also be sent to the HMD display.",
+                    "Shows the weapons on the helmet sight (HMD) and not on the cockpit display. Applies with the next aircraft.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 2
-                    }));
+                    InF1("Loadout preview", "On the helmet sight instead")));
             loadoutPreviewHMDShowBorders = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD - Show Borders",
                 true,
                 new ConfigDescription(
-                    "If enabled, shows the borders for the loadout preview when sent to the HMD.",
+                    "Draws a frame around the weapons. Needs \"On the helmet sight instead\". Applies with the next aircraft.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
-            loadoutPreviewManualPlacement = Config.Bind("Loadout Preview",
-                "Loadout Preview - Send To HMD - Manual Placement",
-                false,
-                new ConfigDescription(
-                    "If enabled, allows manual placement of the loadout preview on the MFD.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = -1
-                    }));
-            loadoutPreviewPositionX = Config.Bind("Loadout Preview",
-                "Loadout Preview - Send To HMD - Position X",
-                0,
-                new ConfigDescription(
-                    "X position offset for the loadout preview when manual placement is enabled.",
-                    new AcceptableValueRange<int>(-1920 / 2, +1920 / 2),
-                    new ConfigurationManagerAttributes {
-                        Order = -2
-                    }));
-            loadoutPreviewPositionY = Config.Bind("Loadout Preview",
-                "Loadout Preview - Send To HMD - Position Y",
-                0,
-                new ConfigDescription(
-                    "Y position offset for the loadout preview when manual placement is enabled.",
-                    new AcceptableValueRange<int>(-(int)1080 / 2, +(int)1080 / 2),
-                    new ConfigurationManagerAttributes {
-                        Order = -3
-                    }));
-            loadoutPreviewBackgroundTransparency = Config.Bind("Loadout Preview",
-                "Loadout Preview - Send To HMD - Background Transparency",
-                0.6f,
-                new ConfigDescription(
-                    "Transparency level for the Loadout Preview display's background when sent to the HMD (0 = transparent, 0.8 = vanilla opaque).",
-                    new AcceptableValueRange<float>(0.0f, 0.8f),
-                    new ConfigurationManagerAttributes {
-                        Order = -4
-                    }));
+                    InF1("Loadout preview", "Frame on the helmet sight")));
             loadoutPreviewTextAndBorderTransparency = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD - Text and Border Transparency",
                 0.8f,
                 new ConfigDescription(
-                    "Transparency level for the Loadout Preview text and border when sent to the HMD (0 = transparent, 0.8 = vanilla opaque).",
+                    "0 = invisible, 0.8 (default) = strongest; the text does not change. Needs \"On the helmet sight instead\". Applies with the next aircraft.",
                     new AcceptableValueRange<float>(0.0f, 0.8f),
-                    new ConfigurationManagerAttributes {
-                        Order = -5
-                    }));
-            // Cockpit RWR settings
+                    InF1("Loadout preview", "Frame opacity on the helmet sight")));
+            loadoutPreviewBackgroundTransparency = Config.Bind("Loadout Preview",
+                "Loadout Preview - Send To HMD - Background Transparency",
+                0.6f,
+                new ConfigDescription(
+                    "0 = no background, 0.6 = default, 0.8 = darkest. Needs \"On the helmet sight instead\". Applies with the next aircraft.",
+                    new AcceptableValueRange<float>(0.0f, 0.8f),
+                    InF1("Loadout preview", "Background opacity on the helmet sight")));
+            loadoutPreviewManualPlacement = Config.Bind("Loadout Preview",
+                "Loadout Preview - Send To HMD - Manual Placement",
+                false,
+                new ConfigDescription(
+                    "Puts the weapons at the position set below, on the helmet sight or the cockpit display. Off (default): the mod chooses the place. Applies with the next aircraft.",
+                    null,
+                    InF1("Loadout preview", "Own position")));
+            loadoutPreviewPositionX = Config.Bind("Loadout Preview",
+                "Loadout Preview - Send To HMD - Position X",
+                0,
+                new ConfigDescription(
+                    "Distance from the middle in pixels of a 1920x1080 picture: -960 = left, 0 (default) = middle, 960 = right. Needs \"Own position\". Applies with the next aircraft, on the helmet sight at once while the weapons are visible.",
+                    new AcceptableValueRange<int>(-1920 / 2, +1920 / 2),
+                    InF1("Loadout preview", "Horizontal position")));
+            loadoutPreviewPositionY = Config.Bind("Loadout Preview",
+                "Loadout Preview - Send To HMD - Position Y",
+                0,
+                new ConfigDescription(
+                    "Distance from the middle in pixels of a 1920x1080 picture: -540 = bottom, 0 (default) = middle, 540 = top. Needs \"Own position\". Applies with the next aircraft, on the helmet sight at once while the weapons are visible.",
+                    new AcceptableValueRange<int>(-(int)1080 / 2, +(int)1080 / 2),
+                    InF1("Loadout preview", "Vertical position")));
+            // Cockpit RWR
             cockpitRwrEnabled = Config.Bind("Cockpit RWR",
                 "Cockpit RWR - Enabled",
                 true,
                 new ConfigDescription(
-                    "Radar warning receiver on the cockpit display in place of the engine panels; the fuel text and the gear icon on the HUD are hidden in aircraft with this page. Applies immediately.",
+                    "A radar warning receiver with lights for gear, airbrake and afterburner on the cockpit display, in place of the engine panels. It hides the fuel text and the gear icon on the HUD.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Fuel HUD settings
+                    InF1("Cockpit RWR", "Show RWR in the cockpit")));
+            // Fuel on the HUD (Fuel HUD)
             fuelHudEnabled = Config.Bind("Fuel HUD",
                 "Fuel HUD - Enabled",
                 true,
                 new ConfigDescription(
-                    "Show FUEL % and AFT/ABK under the G readout (legacy and 3D HUD). Requires restart.",
+                    "Fuel in percent below the G value on the HUD, with AFT for the afterburner and ABK for the airbrake. Not shown while the RWR is on the cockpit display. Restart the game to apply.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
+                    InF1("Fuel on the HUD", "Show fuel and afterburner")));
             fuelHudOffset3D = Config.Bind("Fuel HUD",
                 "Fuel HUD - 3D HUD Vertical Offset",
                 -5f,
                 new ConfigDescription(
-                    "Vertical offset of the FUEL text under the G value in the 3D HUD (negative = lower). Applies immediately.",
+                    "Moves the fuel text of the 3D HUD, in units of that HUD: a lower number puts it lower below the G value (default -5). Needs \"Show fuel and afterburner\".",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
+                    InF1("Fuel on the HUD", "Height in the 3D HUD")));
             RenameSetting(Config, "Cockpit RWR", "Cockpit RWR - Bingo Fuel", "Fuel HUD", "Fuel HUD - Bingo Fuel");
             bingoFuel = Config.Bind("Fuel HUD",
                 "Fuel HUD - Bingo Fuel",
                 25,
                 new ConfigDescription(
-                    "Fuel in percent at which a voice says \"Bingo, Bingo\" once, in every aircraft (0 = off). Works with Fuel HUD - Enabled off too. Applies immediately.",
+                    "A voice says \"Bingo, Bingo\" once when the fuel falls to this percentage, in every aircraft. 0 = off, 25 = default. Works with \"Show fuel and afterburner\" off too.",
                     new AcceptableValueRange<int>(0, 100),
-                    new ConfigurationManagerAttributes {
-                        Order = -1
-                    }));
-            // Pilot Breathing settings
-            pilotBreathEnabled = Config.Bind("Pilot Breathing",
-                "Pilot Breathing - Enabled",
-                true,
-                new ConfigDescription(
-                    "The pilot is heard breathing under high G in the cockpit view, and catching their breath after it. Applies immediately.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 2
-                    }));
-            pilotBreathVolume = Config.Bind("Pilot Breathing",
-                "Pilot Breathing - Volume",
-                40,
-                new ConfigDescription(
-                    "Volume of the breathing in percent. Applies immediately, also to a breath that is playing.",
-                    new AcceptableValueRange<int>(0, 100),
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
-            pilotBreathMinG = Config.Bind("Pilot Breathing",
-                "Pilot Breathing - Min G",
-                5,
-                new ConfigDescription(
-                    "The G, as shown on the HUD, at which the breathing starts. Applies immediately.",
-                    new AcceptableValueRange<int>(2, 10),
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Helmet settings
-            RenameSetting(Config, "Helmet", "Helmet - Engine Volume", "Helmet", "Helmet - Volume");
-            helmetVolume = Config.Bind("Helmet",
-                "Helmet - Volume",
-                50,
-                new ConfigDescription(
-                    "Volume of the engines and the airflow of your own aircraft in the cockpit view in percent, 100 = game default. Applies immediately.",
-                    new AcceptableValueRange<int>(0, 100),
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
-            helmetMuffled = Config.Bind("Helmet",
-                "Helmet - Muffled",
-                false,
-                new ConfigDescription(
-                    "Also damps the high tones of the engines and the airflow in the cockpit view, as through a helmet. Applies immediately.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Gun Dot Sight settings
+                    InF1("Fuel on the HUD", "Bingo fuel voice (%)")));
+            // HUD: gun cross and nose mark (Gun Dot Sight)
             gunDotSightCross = BindGunCross(Config);
             gunDotSightSize = Config.Bind("Gun Dot Sight",
                 "Gun Dot Sight - Size",
                 100,
                 new ConfigDescription(
-                    "Size of the circle and the thin cross in percent (legacy and 3D HUD). Applies immediately.",
+                    "Size of the gun cross, 50 to 400 % (default 100). Works with Circle and Thin Cross in \"Gun cross\".",
                     new AcceptableValueRange<int>(50, 400),
-                    new ConfigurationManagerAttributes {
-                        Order = 1
-                    }));
+                    InF1("HUD: gun cross and nose mark", "Gun cross size (%)")));
             gunDotSightNoseMark = Config.Bind("Gun Dot Sight",
                 "Gun Dot Sight - Nose Mark",
                 NoseMark.W,
                 new ConfigDescription(
-                    "Mark of the aircraft's nose in the middle of the HUD. W = a W like the waterline symbol of the F/A-18, Game Default = the game's small cross. Applies immediately.",
+                    "Where the nose of the aircraft points, in the middle of the HUD. W (default) = a W as in the F/A-18, Game Default = the game's small cross.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Map Zoom settings
-            mapZoomEnabled = Config.Bind("Map Zoom",
-                "Map Zoom - Enabled",
-                true,
-                new ConfigDescription(
-                    "Open the full-screen map with the last used zoom instead of the default one. Requires restart.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Map Panels settings
-            mapPanelsEnabled = Config.Bind("Map Panels",
-                "Map Panels - Enabled",
-                true,
-                new ConfigDescription(
-                    "Open the panels beside the full-screen map that were open last time, also after a restart of the game. Requires restart.",
-                    null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            mapPanelsLeft = Config.Bind("Map Panels", "Map Panels - Left", MapPanels.Faction, new ConfigDescription("Last open panel on the left, saved by the mod: Faction, the label of its button, or Closed", null, new ConfigurationManagerAttributes { Browsable = false }));
-            mapPanelsRight = Config.Bind("Map Panels", "Map Panels - Right", "TGT", new ConfigDescription("Last open panel on the right, saved by the mod: Faction, the label of its button, or Closed", null, new ConfigurationManagerAttributes { Browsable = false }));
-            // HUD Scaling Range settings
+                    InF1("HUD: gun cross and nose mark", "Nose mark")));
+            // HUD: text and icon size (HUD Scaling Range)
             hudScalingRangeEnabled = Config.Bind("HUD Scaling Range",
                 "HUD Scaling Range - Enabled",
                 true,
                 new ConfigDescription(
-                    "Widen the game settings HMD/HUD Text Scaling and Unit Icon Scaling from 75-150 % to 25-200 %. Requires restart.",
+                    "HMD/HUD Text Scaling and Unit Icon Scaling in the game's settings go from 25 to 200 % instead of 75 to 150 %. Set the sizes there; they apply to the 3D HUD. Restart the game to apply.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Custom Cursor settings
-            customCursorEnabled = Config.Bind("Custom Cursor",
-                "Custom Cursor - Enabled",
+                    InF1("HUD: text and icon size", "Wider range of the game's size settings")));
+            // Cockpit view (Camera)
+            cameraMaxCockpitFov = Config.Bind("Camera",
+                "Camera - Max Cockpit FOV",
+                120,
+                new ConfigDescription(
+                    "How far the cockpit view zooms out: the largest field of view, 20 to 120 degrees. 120 (default) = as in the game.",
+                    new AcceptableValueRange<int>(20, 120),
+                    InF1("Cockpit view", "Widest view (FOV)")));
+            // Sound: helmet
+            RenameSetting(Config, "Helmet", "Helmet - Engine Volume", "Helmet", "Helmet - Volume");
+            helmetVolume = Config.Bind("Helmet",
+                "Helmet - Volume",
+                50,
+                new ConfigDescription(
+                    "How loud the engines and the wind of your own aircraft are in the cockpit view. 0 = silent, 50 = default, 100 = as in the game.",
+                    new AcceptableValueRange<int>(0, 100),
+                    InF1("Sound: helmet", "Engine and wind volume (%)")));
+            helmetMuffled = Config.Bind("Helmet",
+                "Helmet - Muffled",
+                false,
+                new ConfigDescription(
+                    "Damps the high tones of the engines and the wind of your own aircraft in the cockpit view, as through a helmet. Off by default; works together with the volume.",
+                    null,
+                    InF1("Sound: helmet", "Muffled engines and wind")));
+            // Sound: pilot breathing
+            pilotBreathEnabled = Config.Bind("Pilot Breathing",
+                "Pilot Breathing - Enabled",
                 true,
                 new ConfigDescription(
-                    "Replace the mouse cursor with assets/cursor/cursor.png from the mod folder (by default a thin green 19x19 cross with a faint black outline, hotspot = image center). Applies immediately.",
+                    "You hear the pilot breathe under high G and catch their breath after it. Only in the cockpit view of your own aircraft.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Esc Closes Menus settings
+                    InF1("Sound: pilot breathing", "Breathing under G")));
+            pilotBreathVolume = Config.Bind("Pilot Breathing",
+                "Pilot Breathing - Volume",
+                40,
+                new ConfigDescription(
+                    "0 = silent, 40 = default, 100 = loudest. It also follows the interface volume of the game. Needs \"Breathing under G\".",
+                    new AcceptableValueRange<int>(0, 100),
+                    InF1("Sound: pilot breathing", "Volume (%)")));
+            pilotBreathMinG = Config.Bind("Pilot Breathing",
+                "Pilot Breathing - Min G",
+                5,
+                new ConfigDescription(
+                    "The G on the HUD at which the breathing starts, 2 to 10 (default 5). Needs \"Breathing under G\".",
+                    new AcceptableValueRange<int>(2, 10),
+                    InF1("Sound: pilot breathing", "Starts at (G)")));
+            // Map
+            mapZoomEnabled = Config.Bind("Map Zoom",
+                "Map Zoom - Enabled",
+                true,
+                new ConfigDescription(
+                    "The full-screen map opens with the zoom you used last, until you close the game. Off: always with the zoom of the game. Restart the game to apply.",
+                    null,
+                    InF1("Map", "Remember zoom")));
+            mapPanelsEnabled = Config.Bind("Map Panels",
+                "Map Panels - Enabled",
+                true,
+                new ConfigDescription(
+                    "The panels beside the full-screen map that were open last time open with it again, also in the next mission and after a restart. Restart the game to apply.",
+                    null,
+                    InF1("Map", "Remember open panels")));
+            mapPanelsLeft = Config.Bind("Map Panels", "Map Panels - Left", MapPanels.Faction, new ConfigDescription("Last open panel on the left, saved by the mod: Faction, the label of its button, or Closed", null, new ConfigurationManagerAttributes { Browsable = false }));
+            mapPanelsRight = Config.Bind("Map Panels", "Map Panels - Right", "TGT", new ConfigDescription("Last open panel on the right, saved by the mod: Faction, the label of its button, or Closed", null, new ConfigurationManagerAttributes { Browsable = false }));
+            // Menus and chat
             escMenusEnabled = Config.Bind("Esc Closes Menus",
                 "Esc Closes Menus - Enabled",
                 true,
                 new ConfigDescription(
-                    "Esc does the same as the Back, Close or Cancel button of the menu on top, one step per press. Applies immediately.",
+                    "Esc works as the Back, Close or Cancel button of the open menu, one step per press.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 0
-                    }));
-            // Debug Mode settings
+                    InF1("Menus and chat", "Esc goes back in menus")));
+            chatSize = Config.Bind("Chat",
+                "Chat - Size",
+                100,
+                new ConfigDescription(
+                    "Size of the window with the chat and the kill feed, 30 to 100 %. 100 (default) = as in the game.",
+                    new AcceptableValueRange<int>(30, 100),
+                    InF1("Menus and chat", "Message window size (%)")));
+            customCursorEnabled = Config.Bind("Custom Cursor",
+                "Custom Cursor - Enabled",
+                true,
+                new ConfigDescription(
+                    "Replaces the mouse cursor with the picture assets/cursor/cursor.png in the mod folder, a thin green cross by default.",
+                    null,
+                    InF1("Menus and chat", "Custom mouse cursor")));
+            // Debug (Debug Mode)
             debugModeEnabled = Config.Bind("Debug Mode",
                 "Debug Mode - Enabled",
                 true,
-                "Enable or disable the debug mode for logging");
+                new ConfigDescription(
+                    "Writes what the mod does to BepInEx/LogOutput.log, to help find errors. On by default; off is better for normal play, errors are written always.",
+                    null,
+                    InF1("Debug", "Detailed log")));
             // Plugin startup logic
             harmony = new Harmony("no_tools");
             Logger = base.Logger;
@@ -561,6 +491,12 @@ namespace NO_Tactitools.Core {
         }
 
 
+        static int _order;
+
+        // The section and the name of a setting in the F1 window; the cfg keeps its own section and key, so saved values stay.
+        // The window lists the sections and the settings in the order in which they are bound.
+        internal static ConfigurationManagerAttributes InF1(string category, string name) => new() { Category = category, DispName = name, Order = --_order };
+
         // Moves the saved value of a renamed setting to its new name. Call it before the new name is bound.
         static void RenameSetting(ConfigFile config, string oldSection, string oldKey, string section, string key) {
             // Saved values that no setting has asked for yet.
@@ -576,13 +512,12 @@ namespace NO_Tactitools.Core {
                 "Gun Dot Sight - Cross",
                 GunCross.Circle,
                 new ConfigDescription(
-                    "Gun boresight cross in the legacy and 3D HUD. Game Default = the game's own cross, Circle = a circle with a dot in the middle and four ticks, Thin Cross = a thin solid cross in the primary HUD color, Hidden = no cross. Applies immediately.",
+                    "Where the gun points. Circle (default) = a circle with a dot and four ticks, Thin Cross = a thin cross, Game Default = the game's own cross, Hidden = no cross.",
                     null,
-                    new ConfigurationManagerAttributes {
-                        Order = 2
-                    }));
+                    InF1("HUD: gun cross and nose mark", "Gun cross")));
             ConfigEntry<bool> oldEnabled = config.Bind(section, "Gun Dot Sight - Enabled", true, "");
             ConfigEntry<bool> oldHidden = config.Bind(section, "Gun Dot Sight - Hidden", false, "");
+            // The next two settings take their places in the order of the F1 window, so they must be of the same section.
             config.Remove(oldEnabled.Definition);
             config.Remove(oldHidden.Definition);
             // Without the old keys both have their defaults, so the saved option stays as it is.

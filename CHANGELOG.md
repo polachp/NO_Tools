@@ -7,30 +7,31 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 ### Fixed for the current game version
 - Countermeasure station index (`activeIndex` is now nullable)
 - Theme change event (`ThemeGroupChanged` is now a `SafeEvent`)
-- CM & Weapon Display in the T/A-30 Compass: the game renamed the panel it uses
+- Weapon display in the cockpit of the T/A-30 Compass: the game renamed the panel it uses
 
 ### Added
-- Fuel HUD: fuel percentage below the G readout, plus afterburner/airbrake state; works in the legacy and 3D HUD
+- Fuel on the HUD: fuel percentage below the G value, plus afterburner/airbrake state; works in the legacy and 3D HUD
 - Cockpit RWR, in every aircraft with a cockpit display: a radar warning receiver (yellow = detected, red = locked, with the name and distance of the unit that has you locked) with missiles (the distance of the nearest one in large text, their type by shape: oval or circle = IR, filled hexagon or diamond = ARH, hollow = SARH, rectangle or square = optical and others) and the notch direction, and lights for gear (in the warning color when too fast for it), airbrake and afterburner (only those the aircraft has), on the cockpit display in place of the engine panels; the fuel text and the game's gear icon on the HUD are hidden there. The circle is round on the glass of every aircraft and never split between two displays
-- Gun Dot Sight: one option for the gun boresight cross, `Gun Dot Sight - Cross`: a circle with a dot and four ticks (default), the game's own, a thin solid cross (like the F/A-18 gun cross) in the primary HUD color with a size setting (50–400 %), or hidden. It applies immediately and replaces the switches `Gun Dot Sight - Enabled` and `Gun Dot Sight - Hidden`, whose values are taken over
-- Gun Dot Sight: the nose mark in the middle of the HUD is a `W` instead of the small cross, `Gun Dot Sight - Nose Mark` brings the game's one back
-- Map Zoom: the full-screen map opens with the last used zoom instead of the default one (remembered until the game is closed)
-- Map Panels: the panels beside the full-screen map that were open last time open with it again, also in the next mission and after a restart of the game (the first time your faction on the left and `TGT` on the right)
-- Cockpit zoom limit: `Camera - Max Cockpit FOV` sets how far the cockpit view zooms out (20–120 degrees, 120 as in the game by default)
-- Chat size: a setting that scales the message window (chat, kill feed, background and chat input) down to 30 %
-- Custom Cursor: replaces the mouse cursor with a PNG from the mod folder (by default a thin green 19x19 cross with a faint black outline); sets only the hardware cursor, so there is no doubled cursor as in NOCursorOverride 0.0.2; the image is centered on a canvas of the system cursor size so Windows does not stretch it
-- HUD Scaling Range: the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* go from 25 % to 200 % (game: 75–150 %)
-- Esc Closes Menus: Esc goes one step back in the menus of the game where it did nothing (settings, mission selection, multiplayer, encyclopedia, workshop, control bindings and others), like their own Back, Close or Cancel button. In the control bindings it cancels waiting for a key instead of being bound to the action
+- Gun cross: one option, *Gun cross*: a circle with a dot and four ticks (default), the game's own, a thin solid cross (like the F/A-18 gun cross) in the primary HUD color with a size setting (50–400 %), or hidden. It applies immediately and replaces the switches `Gun Dot Sight - Enabled` and `Gun Dot Sight - Hidden`, whose values are taken over
+- Nose mark: a `W` in the middle of the HUD instead of the small cross, *Nose mark* brings the game's one back
+- Map, *Remember zoom*: the full-screen map opens with the last used zoom instead of the default one (remembered until the game is closed)
+- Map, *Remember open panels*: the panels beside the full-screen map that were open last time open with it again, also in the next mission and after a restart of the game (the first time your faction on the left and `TGT` on the right)
+- Cockpit zoom limit: *Widest view (FOV)* sets how far the cockpit view zooms out (20–120 degrees, 120 as in the game by default)
+- *Message window size (%)*: a setting that scales the message window (chat, kill feed, background and chat input) down to 30 %
+- Custom mouse cursor: replaces the mouse cursor with a PNG from the mod folder (by default a thin green 19x19 cross with a faint black outline); sets only the hardware cursor, so there is no doubled cursor as in NOCursorOverride 0.0.2; the image is centered on a canvas of the system cursor size so Windows does not stretch it
+- *Wider range of the game's size settings*: the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* go from 25 % to 200 % (game: 75–150 %)
+- *Esc goes back in menus*: Esc goes one step back in the menus of the game where it did nothing (settings, mission selection, multiplayer, encyclopedia, workshop, control bindings and others), like their own Back, Close or Cancel button. In the control bindings it cancels waiting for a key instead of being bound to the action
 - F1 window: while Configuration Manager is open, the mouse does not control the game (zoom, clicks, view), and the keyboard does not while you type in a text field of the window; the stick, other controllers and head tracking keep working
-- Bingo voice: "Bingo, Bingo" once when the fuel falls to the limit `Fuel HUD - Bingo Fuel` (25 % by default, 0 = off), in every aircraft
-- Pilot breathing: under high G (`Pilot Breathing - Min G`, 5 by default) the pilot is heard breathing in the cockpit view, and catching their breath after the pull; with a switch and a volume setting (40 % by default)
-- Helmet: the engines and the airflow (wind, airbrake, high angle of attack) of your own aircraft are quieter in the cockpit view, `Helmet - Volume` (50 % by default, 100 % = as in the game; it takes over the value of `Helmet - Engine Volume`), and `Helmet - Muffled` (off by default) also damps their high tones; warnings, voices, weapons and all other sounds do not change
-- SA hold button (`Target Camera - Hold SA`, unbound by default): holds the game's picture with contacts, radar pings and missiles on the cockpit display instead of the target camera, with the label `SA HOLD`, until the next press
+- Bingo voice: "Bingo, Bingo" once when the fuel falls to the limit *Bingo fuel voice (%)* (25 % by default, 0 = off), in every aircraft
+- Pilot breathing: under high G (*Starts at (G)*, 5 by default) the pilot is heard breathing in the cockpit view, and catching their breath after the pull; with a switch and a volume setting (40 % by default)
+- Helmet: the engines and the airflow (wind, airbrake, high angle of attack) of your own aircraft are quieter in the cockpit view, *Engine and wind volume (%)* (50 % by default, 100 % = as in the game; it takes over the value of `Helmet - Engine Volume`), and *Muffled engines and wind* (off by default) also damps their high tones; warnings, voices, weapons and all other sounds do not change
+- *Hold SA button* (unbound by default): holds the game's picture with contacts, radar pings and missiles on the cockpit display instead of the target camera, with the label `SA HOLD`, until the next press
 - Flares/Jammer buttons deploy while held, like the game's own *Countermeasures* button
 
 ### Changed
-- Target List Controller: `MFD Nav - Enter` short press now keeps only the current target, long press deselects it (previously the other way round)
-- Target List Controller: the target chosen with `MFD Nav - Left` / `Right` becomes the game's current target, so the HUD and the weapons follow it (previously only the Target Screen changed). A newly selected target becomes the current one, and a salvo after sorting starts with the nearest target or the first by name (previously the last)
+- F1 window: new names, sections, order and descriptions of all options, in plain words. The keys in the cfg file and your saved values stay; [CONFIG.md](CONFIG.md) lists both names
+- Target list: a short press of *Keep only this target / deselect it* now keeps only the current target, a long press deselects it (previously the other way round)
+- Target list: the target chosen with *Next target* / *Previous target* becomes the game's current target, so the HUD and the weapons follow it (previously only the target camera picture changed). A newly selected target becomes the current one, and a salvo after sorting starts with the nearest target or the first by name (previously the last)
 
 ### Fixed (game bugs)
 - 3D HUD loading screen (`[VeryLongAndVeryCoolAppName` with a bar) no longer stays on the HUD when the boot sequence was skipped; it is hidden once airborne
