@@ -205,11 +205,12 @@ public static class CockpitRwr {
 
             DrawScope();
             DrawEvasionLine(missiles.LastOrDefault(m => Logic.HasEvasionLine(m.GetSeekerType())));
-            DrawMissileList(Logic.Nearest(missiles, _at.Missiles, Distance), Distance, theme);
+            DrawMissileList(Logic.Nearest(missiles, 1 + CockpitRwrLayout.Others, Distance), Distance, theme);
             DrawLights(theme, blinkOn);
             // Symbols from the least dangerous, each in its own layer above the previous one.
             DrawThreats(known, now, theme);
-            foreach (Missile missile in missiles) DrawMissile(missile, Distance(missile), theme, blinkOn);
+            foreach (Missile missile in missiles)
+                DrawMissile(missile, Distance(missile), missile == missiles.Last(), theme, blinkOn);
 
             for (int i = 0; i < _layers.Count; i++) _layers[i].Show(i < _usedLayers);
         }
@@ -248,29 +249,46 @@ public static class CockpitRwr {
             }
         }
 
-        private void DrawMissile(Missile missile, float distance, ColorTheme theme, bool blinkOn) {
+        private void DrawMissile(Missile missile, float distance, bool nearest, ColorTheme theme, bool blinkOn) {
             NextLayer();
-            Color color = MissileColor(theme, distance).WithAlpha(blinkOn ? 1f : 0.35f);
+            Color color = Color.Lerp(Color.black, MissileColor(theme, distance), blinkOn ? 1f : 0.35f); // covers the rings
             Vector2 at = OnScope(Bearing(missile.transform.position - _aircraft.transform.position),
                 Logic.MissileRadius(distance));
-            Backing(at, 18f, 18f);
-            Circle(at, 13f * _symbol, 2.4f, color);
-            string symbol = Logic.MissileSymbol(missile.GetSeekerType());
-            Label(symbol, at, symbol.Length > 1 ? 0.85f * _at.Text : _at.Text, color, TextAlignmentOptions.Midline);
+            string seeker = missile.GetSeekerType();
+            float size = Logic.SymbolSize(seeker, nearest) * _symbol;
+            MissileShape(seeker, Logic.MissileSymbol(seeker), at, size, size, 2.6f * _symbol, (nearest ? 16f : 12f) * _symbol, color);
+        }
+
+        // Filled shape with dark letters or hollow shape with colored letters.
+        private void MissileShape(string seeker, string text, Vector2 at, float width, float height, float line,
+            float textSize, Color color) {
+            void Fill(float inset, Color fill) => _layer.Lines.Fill(
+                Logic.MissileShape(seeker, width, height, inset).Select(c => at + new Vector2(c.x, c.y)).ToArray(), fill);
+            bool hollow = Logic.IsHollow(seeker);
+            Fill(0f, color);
+            if (hollow) Fill(line, Color.black);
+            _layer.Label(text, at, textSize, hollow ? color : Color.black, TextAlignmentOptions.Midline, true);
         }
 
         private void DrawMissileList(List<Missile> missiles, Func<Missile, float> distanceOf, ColorTheme theme) {
-            float y = _at.MissileY;
-            foreach (Missile missile in missiles) {
-                float distance = distanceOf(missile);
+            for (int i = 0; i < missiles.Count; i++) {
+                float distance = distanceOf(missiles[i]);
                 Color color = MissileColor(theme, distance);
-                string seeker = missile.GetSeekerType(), reading = UnitConverter.DistanceReading(distance);
-                Label(_at.MissileOnOneLine ? seeker + " " + reading : seeker, new Vector2(_at.MissileX, y),
-                    _at.MissileText, color, TextAlignmentOptions.MidlineLeft);
-                if (!_at.MissileOnOneLine)
-                    Label(reading, new Vector2(_at.MissileX, y - _at.MissileLine), _at.MissileText, color,
-                        TextAlignmentOptions.MidlineLeft);
-                y -= _at.MissileStep;
+                string seeker = missiles[i].GetSeekerType(), reading = UnitConverter.DistanceReading(distance);
+                if (i == 0) {
+                    (float size, float y) = _at.DistanceAt(reading);
+                    (string number, string unit) = Logic.SplitReading(reading);
+                    _layer.Label($"{number}<size={Logic.UnitSize * 100f:F0}%>{unit}</size>", new Vector2(_at.MissileX, y), size,
+                        color, TextAlignmentOptions.MidlineLeft, true);
+                    float width = Logic.TagWidth(seeker, _at.TagText, _at.TagHeight);
+                    MissileShape(seeker, Logic.MissileTag(seeker), new Vector2(_at.TagX + width / 2f, _at.TagY), width,
+                        _at.TagHeight, 0.085f * _at.TagHeight, _at.TagText, color);
+                }
+                else {
+                    string text = Logic.MissileTag(seeker) + " " + reading;
+                    Label(text, new Vector2(_at.MissileX, _at.OtherY - (i - 1) * _at.OtherLine), _at.OtherText(i - 1, text),
+                        color, TextAlignmentOptions.MidlineLeft);
+                }
             }
         }
 
@@ -406,12 +424,13 @@ public static class CockpitRwr {
             Lines.SetVerticesDirty();
         }
 
-        public void Label(string text, Vector2 at, float size, Color color, TextAlignmentOptions alignment) {
+        public void Label(string text, Vector2 at, float size, Color color, TextAlignmentOptions alignment, bool bold = false) {
             if (_usedLabels == _labels.Count) _labels.Add(CreateLabel());
             TextMeshProUGUI label = _labels[_usedLabels++];
             label.enabled = true;
             label.text = text;
             label.fontSize = size;
+            label.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
             label.color = color;
             label.alignment = alignment;
             label.rectTransform.pivot = new Vector2(alignment switch {
@@ -436,16 +455,37 @@ public static class CockpitRwr {
         }
     }
 
-    // All lines of one layer in one mesh, with soft edges.
+    // All lines and filled shapes of one layer in one mesh, with soft edges. The shapes are below the lines.
     internal class LineGraphic : MaskableGraphic {
         private readonly List<(Vector2 a, Vector2 b, float width, Color color)> _segments = [];
+        private readonly List<(Vector2[] corners, Color color)> _fills = [];
 
-        public void Clear() => _segments.Clear();
+        public void Clear() {
+            _segments.Clear();
+            _fills.Clear();
+        }
+
+        public void Fill(Vector2[] corners, Color color) => _fills.Add((corners, color)); // convex
 
         public void Add(Vector2 a, Vector2 b, float width, Color color) => _segments.Add((a, b, width, color));
 
         protected override void OnPopulateMesh(VertexHelper vh) {
             vh.Clear();
+            foreach ((Vector2[] corners, Color color) in _fills) {
+                int first = vh.currentVertCount, count = corners.Length;
+                Vector2 middle = corners.Aggregate((a, b) => a + b) / count;
+                foreach (Vector2 corner in corners) {
+                    Vector2 edge = new(Mathf.Clamp(corner.x - middle.x, -0.5f, 0.5f), Mathf.Clamp(corner.y - middle.y, -0.5f, 0.5f));
+                    vh.AddVert(corner - edge, (Color32)color, Vector4.zero);
+                    vh.AddVert(corner + edge, (Color32)color.WithAlpha(0f), Vector4.zero);
+                }
+                for (int i = 0; i < count; i++) {
+                    int a = first + 2 * i, b = first + 2 * ((i + 1) % count);
+                    vh.AddTriangle(first, a, b);
+                    vh.AddTriangle(a, a + 1, b + 1);
+                    vh.AddTriangle(a, b + 1, b);
+                }
+            }
             foreach ((Vector2 a, Vector2 b, float width, Color color) in _segments) {
                 Vector2 along = (b - a).normalized;
                 Vector2 side = new(-along.y, along.x);

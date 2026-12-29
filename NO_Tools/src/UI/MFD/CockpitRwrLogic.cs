@@ -30,10 +30,69 @@ public static class CockpitRwrLogic {
     // Letters in the symbol of a missile, by MissileSeeker.GetSeekerType of the game.
     public static string MissileSymbol(string seeker) => seeker switch {
         "IR" => "IR",
-        "ARH" or "SARH" => "RH",
-        "Optical" => "OP",
+        "ARH" => "A",
+        "SARH" => "S",
+        "Optical" => "O",
         _ => "M"
     };
+
+    // Width and height of the shape around the letters; the diamond is larger to have about the same area.
+    public static float SymbolSize(string seeker, bool nearest) =>
+        (nearest ? 14f : 11f) * (seeker switch { "IR" => 2f, "ARH" or "SARH" => 2.7f, _ => 1.84f });
+
+    // Text of the type tag, at most as long as SARH.
+    public static string MissileTag(string seeker) => seeker switch {
+        "Optical" => "OPT",
+        "INS / Opt." => "INS",
+        "Laser" => "LSR",
+        null or "" => "MSL",
+        _ => seeker.Length > 4 ? seeker[..4].TrimEnd().ToUpperInvariant() : seeker
+    };
+
+    // Guided by the radar of someone else, all others guide themselves.
+    public static bool IsHollow(string seeker) => seeker == "SARH";
+
+    // Corners of the filled shape of a missile from its middle: tag and symbol have the same shapes.
+    // Radar = hexagon (diamond when as wide as high), IR = oval (circle), others = rectangle.
+    // inset: how much smaller on every side, for the inside of a hollow shape.
+    public static (float x, float y)[] MissileShape(string seeker, float width, float height, float inset = 0f) {
+        float right = width / 2f, top = height / 2f;
+        if (seeker is "ARH" or "SARH") {
+            float point = width > height ? 0.7f * top : right;
+            float side = inset * (float)Math.Sqrt(1f + point * point / (top * top));
+            point *= (top - inset) / top;
+            (right, top) = (right - side, top - inset);
+            return [(-right, 0f), (point - right, top), (right - point, top), (right, 0f), (right - point, -top), (point - right, -top)];
+        }
+        (right, top) = (right - inset, top - inset);
+        if (seeker != "IR") return [(-right, -top), (-right, top), (right, top), (right, -top)];
+        var corners = new (float x, float y)[26]; // two half circles
+        for (int i = 0; i < 26; i++) {
+            double angle = (i - i / 13) * Math.PI / 12;
+            corners[i] = ((i < 13 ? right - top : top - right) + top * (float)Math.Sin(angle), top * (float)Math.Cos(angle));
+        }
+        return corners;
+    }
+
+    // Widths and heights in text sizes, from the font of the game's displays (Brass Mono Comfortable, every character is as wide).
+    public const float CharWidth = 0.57f, BoldCharWidth = 0.64f, TextHeight = 0.68f;
+    public const float UnitSize = 0.42f; // of the unit after the distance of the nearest missile
+    private const float UnitCharWidth = 0.31f; // the wider spacing of bold text does not get smaller with the unit
+
+    // 9.9km -> 9.9 and km
+    public static (string number, string unit) SplitReading(string reading) {
+        int end = reading.Length;
+        while (end > 0 && char.IsLetter(reading[end - 1])) end--;
+        return (reading[..end], reading[end..]);
+    }
+
+    public static float DistanceWidth(string reading) {
+        (string number, string unit) = SplitReading(reading);
+        return number.Length * BoldCharWidth + unit.Length * UnitCharWidth;
+    }
+
+    public static float TagWidth(string seeker, float textSize, float height) =>
+        MissileTag(seeker).Length * BoldCharWidth * textSize + (seeker is "ARH" or "SARH" ? 0.8f : 0.5f) * height;
 
     public const int LongestName = 10; // characters, the room CockpitRwrLayout keeps: BOLTSTRIKE
 

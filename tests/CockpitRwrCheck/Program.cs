@@ -37,8 +37,31 @@ Eq(L.Symbol(true, false, "T9K41 Boltstrike", "SAM R", null), "SAM R", "SAM witho
 Eq(L.Symbol(true, false, "HLT Radar Truck", "RDR", null), "RDR", "radar");
 Eq(L.Symbol(true, false, "Shard Class Corvette", "SHP", null), "SHP", "ship");
 
-foreach ((string seeker, string symbol) in new[] { ("IR", "IR"), ("ARH", "RH"), ("SARH", "RH"), ("Optical", "OP"), ("ARAD", "M"), ("INS / Opt.", "M"), ("Laser", "M"), ("", "M") })
+// missile types: all seekers of the game and one it does not have
+(string seeker, string symbol, string tag, int corners)[] missileTypes = [("IR", "IR", "IR", 26), ("ARH", "A", "ARH", 6), ("SARH", "S", "SARH", 6), ("Optical", "O", "OPT", 4),
+    ("ARAD", "M", "ARAD", 4), ("INS", "M", "INS", 4), ("INS / Opt.", "M", "INS", 4), ("Laser", "M", "LSR", 4), ("", "M", "MSL", 4), (null, "M", "MSL", 4), ("New seeker", "M", "NEW", 4)];
+foreach ((string seeker, string symbol, string tag, int corners) in missileTypes) {
     Eq(L.MissileSymbol(seeker), symbol, "missile " + seeker);
+    Eq(L.MissileTag(seeker), tag, "tag of " + seeker);
+    Eq(L.IsHollow(seeker), seeker == "SARH", "hollow " + seeker);
+    Eq(L.SymbolSize(seeker, true) > L.SymbolSize(seeker, false), true, "nearest missile larger " + seeker);
+    foreach ((float width, float height) in new[] { (60f, 24f), (30f, 30f) }) {
+        var shape = L.MissileShape(seeker, width, height);
+        Eq(shape.Length, corners, "corners of " + seeker);
+        Eq((MathF.Round(shape.Max(c => c.x), 3), MathF.Round(shape.Min(c => c.x), 3), MathF.Round(shape.Max(c => c.y), 3), MathF.Round(shape.Min(c => c.y), 3)),
+            (width / 2, -width / 2, height / 2, -height / 2), "size of the shape " + seeker);
+        // The inside of a hollow shape is the same distance from every side.
+        var inside = L.MissileShape(seeker, width, height, 2f);
+        for (int i = 0; seeker == "SARH" && i < corners; i++) {
+            (var a, var b) = (shape[i], shape[(i + 1) % corners]);
+            (float dx, float dy) = (b.x - a.x, b.y - a.y);
+            float side = MathF.Sqrt(dx * dx + dy * dy);
+            if (side > 0.01f) Eq(MathF.Round((dy * (inside[i].x - a.x) - dx * (inside[i].y - a.y)) / side, 2), 2f, $"side {i} of a hollow shape");
+        }
+    }
+}
+Eq(L.SplitReading("9.9km"), ("9.9", "km"), "number and unit");
+Eq(L.SplitReading("950m"), ("950", "m"), "number and unit");
 
 // who has you locked, names from the game data
 Eq(L.ShortName(true, "T9K41 Boltstrike", "SAM R"), "BOLTSTRIKE", "name of a SAM");
@@ -102,7 +125,10 @@ Eq(L.Gear(false, true, true), L.Light.Blink, "gear moving");
 Eq(L.Gear(false, false, true), L.Light.Off, "gear up");
 
 Dictionary<string, List<(string what, float x, float y, float width, float height)>> parts = []; // x = left edge, y = middle
-// places: every part inside the page, nothing over the circle; 0.6 = width of a character / text size
+// Width of a character / text size in the font of the displays (Brass Mono Comfortable: 35.7 / 63); bold text adds 0.07 of the size, also after a smaller unit.
+const float charWidth = 0.567f, boldSpacing = 0.07f;
+string[] readings = ["950m", "1000m", "9.9km", "16km", "999yd", "1000yd", "12.3nm"]; // the longest ones of UnitConverter.DistanceReading
+// places: every part inside the page, nothing over the circle; 0.6 = width of a character / text size, with a reserve
 foreach (CockpitRwrLayout p in CockpitRwrLayout.All) {
     float right = p.Width / 2, top = p.Height / 2, circle = p.Radius * L.WithTicks;
     parts[p.Aircraft] = [("circle", p.CircleX - circle, p.CircleY, 2 * circle, 2 * circle)];
@@ -115,20 +141,34 @@ foreach (CockpitRwrLayout p in CockpitRwrLayout.All) {
         Eq(MathF.Sqrt(dx * dx + dy * dy) >= circle, true, $"{p.Aircraft} {what} beside the circle");
     }
     void Text(string text, float x, float y, float size, bool rightEnd = false) => Part(text, x, y, text.Length * 0.6f * size, 0.75f * size, rightEnd);
-    for (int i = 0; i < p.Missiles; i++) {
-        float y = p.MissileY - i * p.MissileStep;
-        Text(p.MissileOnOneLine ? "SARH 12.3nm" : "SARH", p.MissileX, y, p.MissileText);
-        if (!p.MissileOnOneLine) Text("12.3nm", p.MissileX, y - p.MissileLine, p.MissileText);
+    float before = p.LockText / 0.8f; // text size of the distance before the large one
+    foreach (string reading in readings) {
+        (float size, float y) = p.DistanceAt(reading);
+        int unit = L.SplitReading(reading).unit.Length;
+        Part("distance", p.MissileX, y, size * ((reading.Length - unit + unit * L.UnitSize) * charWidth + reading.Length * boldSpacing), L.TextHeight * size);
+        Eq(size >= 1.4f * before && size <= 2.5f * before, true, $"{p.Aircraft} {reading} clearly larger than before: {size / before:0.00}");
+        for (int i = 0; i < CockpitRwrLayout.Others; i++)
+            foreach (var type in missileTypes) {
+                string text = type.tag + " " + reading;
+                float other = p.OtherText(i, text);
+                Part("other missile " + i, p.MissileX, p.OtherY - i * p.OtherLine, text.Length * charWidth * other, L.TextHeight * other);
+                Eq(other > 9f && other < size / 1.7f, true, $"{p.Aircraft} {text} readable and much smaller than the nearest: {other}");
+            }
+    }
+    foreach (var type in missileTypes) {
+        float width = L.TagWidth(type.seeker, p.TagText, p.TagHeight);
+        Part("tag", p.TagX, p.TagY, width, p.TagHeight);
+        Eq(type.tag.Length * (charWidth + boldSpacing) * p.TagText < width - 0.4f * p.TagHeight, true, $"{p.Aircraft} {type.tag} inside its tag");
     }
     Eq(p.LightWidth >= 4 * 0.6f * p.Text, true, p.Aircraft + " GEAR inside its frame");
     for (int i = 0; i < 3; i++) Part("light " + i, p.LightX + i * p.LightStepX, p.LightY + i * p.LightStepY, p.LightWidth, p.LightHeight);
     string[] rows = ["LOCK", new string('W', L.LongestName), "99.9nm"];
     for (int i = 0; i < 3; i++) Text(rows[i], p.LockX, p.LockY - i * p.LockLine, p.LockText, true);
-    Eq(MathF.Abs(p.LockText / p.MissileText - 0.8f) < 0.001f, true, p.Aircraft + " size of the lock text");
     var all = parts[p.Aircraft].Skip(1).ToList(); // without the circle, Part checks it
     for (int i = 0; i < all.Count; i++)
         for (int j = 0; j < i; j++) {
             var (a, b) = (all[i], all[j]);
+            if (a.what == b.what) continue; // the same place with another text
             Eq(a.x >= b.x + b.width || b.x >= a.x + a.width || MathF.Abs(a.y - b.y) >= (a.height + b.height) / 2, true, $"{p.Aircraft} {a.what} beside {b.what}");
         }
 }
