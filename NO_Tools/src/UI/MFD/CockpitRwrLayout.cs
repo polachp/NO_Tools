@@ -1,4 +1,5 @@
 using System;
+using Logic = NO_Tactitools.UI.MFD.CockpitRwrLogic;
 
 namespace NO_Tactitools.UI.MFD;
 
@@ -47,9 +48,13 @@ public class CockpitRwrLayout {
     // Positions on the page are from its middle, y up; texts by the middle of their line.
     public readonly float Width, Height, Text;
     public readonly float CircleX, CircleY, Radius; // of the outer ring
-    public readonly int Missiles; // number of missiles in the list
-    public readonly float MissileX, MissileY, MissileLine, MissileStep, MissileText; // MissileX: left edge
-    public readonly bool MissileOnOneLine;
+    // The nearest missile: a large distance, its type tag below or beside it, and lines with the other missiles below.
+    // Texts are the largest sizes, DistanceAt and OtherText make them smaller where the reading does not fit.
+    public readonly float MissileX, DistanceTop, DistanceText; // MissileX: left edge
+    public readonly float TagX, TagY, TagHeight, TagText; // TagX: left edge
+    public const int Others = 2; // number of lines
+    public readonly float OtherY, OtherLine;
+    private readonly float _otherText, _distanceEnd, _otherEnd; // right ends
     // LOCK, the name and the distance under each other. LockX: right end, LockY: LOCK.
     public readonly float LockX, LockY, LockLine, LockText;
     public readonly float LightX, LightY, LightStepX, LightStepY, LightWidth, LightHeight; // LightX: left edge
@@ -69,14 +74,16 @@ public class CockpitRwrLayout {
         (Width, Height, Text) = (width, height, text);
         float right = width / 2f, top = height / 2f;
         (float firstEnd, float secondStart) = seam is { } s1 ? ((s1.from - CenterX) * stretch, (s1.to - CenterX) * stretch) : (0f, 0f);
-        MissileText = text;
         LockText = 0.8f * text;
+        TagText = 0.9f * text;
+        TagHeight = 1.3f * text;
 
         if (shape == Kind.Large) {
             float s = text / 18f; // everything in proportion to the page of the Compass
-            Radius = CockpitRwrLogic.OuterRing * s;
-            (Missiles, MissileX, MissileY, MissileLine, MissileStep, MissileText) =
-                (3, -186 * s, 108 * s, 19 * s, 42 * s, 20 * s);
+            Radius = Logic.OuterRing * s;
+            (MissileX, DistanceTop, DistanceText) = (-186 * s, 118 * s, 46 * s);
+            (TagX, TagY, TagHeight, TagText) = (MissileX, 62 * s, 27 * s, 19 * s);
+            (OtherY, OtherLine, _otherText) = (29 * s, 18 * s, 15 * s);
             (LightX, LightY, LightStepY, LightWidth, LightHeight) = (132 * s, -41 * s, -32 * s, 52 * s, 26 * s);
             (LockX, LockY, LockLine, LockText) = (184 * s, 108 * s, 18 * s, 16 * s);
             return;
@@ -92,27 +99,36 @@ public class CockpitRwrLayout {
             LightY = -top + margin + LightHeight / 2f;
             LightStepX = (width - 2f * margin) / 3f;
             float first = LightY + LightHeight / 2f + 3f + 2.5f * line; // first of three lines
-            (Missiles, MissileX, MissileY, MissileStep, MissileOnOneLine) = (3, -right + margin, first, line, true);
             (LockX, LockY, LockLine) = (right - margin, first, line);
             float bottomOfCircle = first + line / 2f;
             float full = Math.Min((top - margin - bottomOfCircle) / 2f, right - margin);
             CircleY = top - margin - full;
-            Radius = full / CockpitRwrLogic.WithTicks;
+            Radius = full / Logic.WithTicks;
+            bool beside = width > 250f; // room for the tag between the distance and the lock
+            (MissileX, DistanceText, _otherText, OtherLine) = (-right + margin, 2f * text, 0.8f * text, text);
+            _otherEnd = LockX - 6f * LockText - 4f;
+            OtherY = bottomOfCircle - 3f * line + 1f + Logic.TextHeight / 2f * _otherText + OtherLine;
+            // Up to the circle at most: the narrow displays have free room below it.
+            float needed = Logic.TextHeight * (DistanceText + _otherText / 2f) + (beside ? 0f : TagHeight + 5f) + 7f;
+            DistanceTop = Math.Min(CircleY - full - 2f, OtherY + needed);
+            (TagX, TagY, _distanceEnd) = PlaceTag(beside, _otherEnd, DistanceTop);
             return;
         }
 
         if (shape == Kind.Split) {
             float first = (firstEnd - right) / 2f, second = (secondStart + right) / 2f; // middles of the glasses
             float full = Math.Min((firstEnd + right) / 2f - 4f, (height - 3.75f * text - 15f) / 2f);
-            Radius = full / CockpitRwrLogic.WithTicks;
+            Radius = full / Logic.WithTicks;
             (CircleX, CircleY) = (first, top - 5f - full);
-            // In the middle of the rest of the glass; "SARH 12.3nm" on one line only where it fits.
-            MissileText = 1.2f * text;
-            MissileOnOneLine = 6.6f * MissileText <= firstEnd + right - 10f;
-            (Missiles, MissileLine, MissileStep) = (3, MissileText, (MissileOnOneLine ? 1.15f : 2.3f) * MissileText);
-            MissileX = first - (MissileOnOneLine ? 3.3f : 1.8f) * MissileText;
-            MissileY = (CircleY - full - top + 2f * MissileStep + (MissileOnOneLine ? 0f : MissileLine)) / 2f;
-            LockText = 0.8f * MissileText;
+            // The missiles in the middle of the rest of the glass, the tag beside the distance only where it fits.
+            bool beside = firstEnd + right > 180f;
+            (MissileX, DistanceText, _otherText, OtherLine) = (5f - right, (beside ? 2.2f : 2.4f) * text, 0.8f * text, 0.95f * text);
+            float block = Logic.TextHeight * (DistanceText + _otherText) + 2f * OtherLine + (beside ? 0f : TagHeight + 5f);
+            DistanceTop = (CircleY - full - top + block) / 2f;
+            _otherEnd = firstEnd - 5f;
+            (TagX, TagY, _distanceEnd) = PlaceTag(beside, _otherEnd, DistanceTop);
+            OtherY = DistanceTop - block + Logic.TextHeight / 2f * _otherText + OtherLine;
+            LockText = 0.96f * text;
             (LockX, LockY, LockLine) = (second + 3f * LockText, top - 5f - LockText / 2f, 1.15f * LockText);
             LightX = second - LightWidth / 2f;
             LightStepY = -1.75f * text;
@@ -121,16 +137,45 @@ public class CockpitRwrLayout {
         }
 
         float whole = top - 5f;
-        Radius = whole / CockpitRwrLogic.WithTicks;
+        Radius = whole / Logic.WithTicks;
         LightX = right - 6f - LightWidth;
         LightStepY = -1.75f * text;
         bool narrow = shape == Kind.Narrow;
         LightY = narrow ? -top + 5f + LightHeight / 2f - 2f * LightStepY : -LightStepY;
-        (Missiles, MissileX, MissileY, MissileLine, MissileStep) =
-            (2, -right + 4f, 1.7f * text, 1.1f * text, 2.7f * text);
         (LockX, LockLine) = (narrow ? right - 6f : LightX - 8f, 1.15f * LockText);
-        LockY = narrow ? top - 4f - LockText / 2f : MissileY;
-        // Between the missiles ("12.3nm") and the end of the glass, or the lock on the same glass.
+        LockY = narrow ? top - 4f - LockText / 2f : 1.7f * text;
+        // Between the missiles and the end of the glass, or the lock on the same glass.
+        MissileX = -right + 4f;
         CircleX = (MissileX + 3.6f * text + (seam == null ? LockX - 6f * LockText : firstEnd)) / 2f;
+        // The other missiles in the corner, where the circle leaves the most room. 6 = the glass of the EW-1 has cut corners.
+        (DistanceTop, DistanceText, _otherText, OtherLine) = (top - 6f, 2f * text, 0.8f * text, text);
+        (TagX, TagY, _) = PlaceTag(false, 0f, DistanceTop);
+        OtherY = 6f - top + Logic.TextHeight / 2f * _otherText + OtherLine;
+    }
+
+    private (float x, float y, float distanceEnd) PlaceTag(bool beside, float end, float distanceTop) {
+        float x = end - Logic.TagWidth("SARH", TagText, TagHeight), height = Logic.TextHeight * DistanceText;
+        return beside ? (x, distanceTop - height / 2f, x - 5f) : (MissileX, distanceTop - height - 5f - TagHeight / 2f, end);
+    }
+
+    // Size and middle of the line for the distance of the nearest missile.
+    public (float size, float y) DistanceAt(string reading) {
+        float size = DistanceText;
+        while (Logic.DistanceWidth(reading) * size > Room(DistanceTop, Logic.TextHeight * size, _distanceEnd)) size -= 0.5f;
+        return (size, DistanceTop - Logic.TextHeight / 2f * size);
+    }
+
+    // Text size for one of the other missiles.
+    public float OtherText(int line, string text) {
+        float height = Logic.TextHeight * _otherText;
+        float room = Room(OtherY - line * OtherLine + height / 2f, height, _otherEnd);
+        return Math.Min(_otherText, room / (Logic.CharWidth * text.Length));
+    }
+
+    // Width from MissileX to the circle, or to end beside which there is no circle.
+    private float Room(float top, float height, float end) {
+        float y = Math.Max(0f, Math.Max(CircleY - top, top - height - CircleY));
+        float circle = Radius * Logic.WithTicks, gap = circle + 3f;
+        return (y >= circle ? end : CircleX - (float)Math.Sqrt(gap * gap - y * y)) - MissileX;
     }
 }
