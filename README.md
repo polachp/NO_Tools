@@ -19,17 +19,17 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 ### 💾 Target list handling (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - Control and navigate through your target list
-- The current target is outlined on the targeting screen with its information; it is the game's own current target, so the HUD and the weapons use the same one
-- **Target Navigation** (Uses **MFD Nav Left/Right**):
+- The current target is outlined in the target camera with its information; it is the game's own current target, so the HUD and the weapons use the same one
+- **Next / previous target** (buttons **Next target / sort by distance** and **Previous target / sort by name**):
   - **Short press** -> Make the previous/next selected target the current one
   - **Long press** -> Sort targets (Name/Distance); the first one becomes the current target
-- **Target Pop/Keep Only** (Uses **MFD Nav Enter**):
+- **Keep or deselect the current target** (button **Keep only this target / deselect it**):
   - **Short press** -> Keep ONLY current target
   - **Long press** -> Deselect current target
-- **Save/Recall Group** (Uses **MFD Nav Up**):
+- **Save and recall a group** (button **Recall / save target group**):
   - **Long press** -> Save target group
   - **Short press** -> Recall target group
-- **Smart Filter** (Uses **MFD Nav Down**):
+- **Filter** (button **Keep data-linked / closest targets**):
   - **Short press** -> Keep only data-linked targets
   - **Long press** -> Keep closest targets based on available ammo count
 <details>
@@ -37,27 +37,27 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 <IMG src="readme_content/targetlist.png"  alt="1.png"/>
 </details>
 
-### 🟢 Per-target Ammo Conservation indicator on the Target Screen
-- Shows a green dot below the target box on the Target Screen if the target is already being tracked by a deliverable
+### 🟢 Dot on targets already under attack
+- Shows a green dot below the target box in the target camera if a weapon is already on its way to the target, also one fired by somebody else
 - Works with multiple targets, each target will have its own indicator
 <details>
 <summary>Screenshot :</summary>
 <IMG src="readme_content/ammocon.png"  alt="1.png"/>
 </details>
 
-### SA hold button (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
+### Hold SA button (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - SA is the game's own cockpit picture with contacts, radar pings and missiles. With a target selected, the target camera covers it. The button holds SA instead of the camera
 - SA stays for the next targets and without a target until you press the button again; then the camera comes back. A small label `SA HOLD` shows the hold. Without a target and without a hold the button does nothing. Every new aircraft starts without a hold
-- The landing camera and the target screen of the 3D HUD do not change
+- The landing camera and the target camera picture of the 3D HUD do not change
 
-### 🔘 Separate, dedicated buttons for slot selection (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
+### 🔘 Weapon slot buttons (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - Can be assigned to any peripheral button
 - Direct-select weapon slots via dedicated buttons (0–5)
 - Slot order is based on the order weapons are first shown on the loadout screen
 
-### 💥 Hold-to-deploy buttons for Flares and Jammer (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
+### 💥 Flares and jammer buttons (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - Can be assigned to any peripheral button
 - While held, the button selects flares or jammer and deploys it, like holding the game's own *Countermeasures* button
@@ -65,36 +65,36 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 ### **Quality-of-Life Features**
 
-### ⛽ Fuel HUD
+### ⛽ Fuel on the HUD
 
-- Shows `FUEL: xx %` below the G readout, with `AFT` (afterburner) or `ABK` (airbrake) on the line below
+- Shows `FUEL: xx %` below the G value, with `AFT` (afterburner) or `ABK` (airbrake) on the line below
 - Works in both the legacy HUD and the 3D HUD
 - Turns orange at 25 % and red below 10 %
 - Hidden in an aircraft with the Cockpit RWR page
 - Bingo voice: says "Bingo, Bingo" once when the fuel falls to an adjustable limit (25 % by default), in every aircraft. After a refuel above the limit it can speak again
 
-### Gun Dot Sight
+### Gun cross and nose mark
 
-- One option for the gun boresight cross: a circle with a dot and four ticks (like the F/A-18 gun reticle), the game's own, a thin solid cross (like the F/A-18 gun cross) in the primary HUD color with adjustable size, or no cross at all, e.g. to use only the funnel of the FunnelGunSight mod
+- One option for the gun cross: a circle with a dot and four ticks (like the F/A-18 gun reticle), the game's own, a thin solid cross (like the F/A-18 gun cross) in the primary HUD color with adjustable size, or no cross at all, e.g. to use only the funnel of the FunnelGunSight mod
 - The nose mark in the middle of the HUD is a `W` (like the F/A-18 waterline symbol) or the game's small cross
 - Works in both the legacy HUD and the 3D HUD; visibility stays the game's (the gun cross replaces the nose mark while the gun is selected and the gear is up)
 
-### Map Zoom
+### Map: remember zoom
 
 - The full-screen map opens with the zoom you last used, instead of the default zoom; it still centers on you
 - The zoom is remembered until you close the game
 
-### Map Panels
+### Map: remember open panels
 
 - The panels beside the full-screen map that were open last time open with it again, also in the next mission and after a restart of the game; a closed side stays closed
 - The first time: your faction on the left, `TGT` on the right
 
-### HUD Scaling Range
+### HUD: text and icon size
 
 - Widens the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* from 75–150 % to 25–200 %
 - The game applies both settings only to the 3D HUD
 
-### Cockpit zoom limit
+### Widest cockpit view
 
 - Limits how far the cockpit view zooms out, from 120° (game default) down to 20°. Set it to your default FOV and zooming all the way out always returns to it
 
@@ -108,11 +108,11 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - The engines and the airflow (wind, airbrake, high angle of attack) of your own aircraft are quieter in the cockpit view, as if you wore a helmet: half the volume by default, adjustable from 0 to 100 % (game default). An optional switch also damps their high tones
 - Warnings, beeps, voices, weapons, gear, cockpit rattle, other aircraft and external views stay as in the game
 
-### Chat size
+### Message window size
 
 - Makes the message window (chat, kill feed, background and chat input) smaller, from 100 % (game default) down to 30 %
 
-### Esc closes menus
+### Esc goes back in menus
 
 - Esc does the same as the Back, Close or Cancel button of the menu on top, one step per press. The first Esc in a text field or an open dropdown only ends the input
 - Outside a mission: settings, single player and mission selection with the mission customization, multiplayer (lobby list, lobby details, new lobby, password, joining), encyclopedia, workshop, the news panels and the exit question of the main menu
@@ -126,7 +126,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - The stick, other controllers and head tracking keep working. When the window closes, the game gets the mouse back as soon as its buttons are released
 - Always on
 
-### Custom Cursor
+### Custom mouse cursor
 
 - Replaces the mouse cursor with `assets/cursor/cursor.png` in the mod folder (a thin green cross with a faint black outline by default)
 - Use your own cursor by replacing the PNG (transparent background, 19x19 by default, odd sizes give an exact center pixel, hotspot = image center)
@@ -136,11 +136,11 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - When the game skips the cockpit boot sequence, its 3D HUD loading screen (`[VeryLongAndVeryCoolAppName` with a bar) could stay on the HUD forever; NO_TOOLS hides it once you are airborne
 - Always on
 
-### 📊 Weapon & Countermeasure Display MFD (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
+### 📊 Weapon display in the cockpit (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - Shows flares/jammer status, current weapon name, and ammo in the cockpit
 - Per-airframe layouts
-- **Toggling between new and original content** (Uses **MFD Nav Toggle Screens**)
+- **Toggling between new and original content** (button **Switch cockpit display**)
   - **Long press** -> Toggle between new and original content
 <details>
 <summary>Screenshots :</summary>
@@ -159,13 +159,13 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Lights for landing gear, airbrake and afterburner (only those the aircraft has). `GEAR` blinks while the gear moves and has the warning color while the gear is down and you fly faster than its limit. It replaces the game's gear icon on the HUD; the game's voices and the brake icon stay
 - In every aircraft with a cockpit display, arranged to the space of its engine panels.
 
-### 📋 Loadout Preview on main MFD
+### 📋 Loadout preview
 
-- Displays weapon loadout on the MFD on active slot switch
+- Shows all weapon slots and their ammo on the cockpit display after you select another weapon
 - Preview duration is configurable (default: 1 second)
 - Automatically hides after the specified duration for uncluttered gameplay
 - Can be setup to only be shown once when the airframe starts
-- Can be setup to display on the HMD (main UI)
+- Can be setup to display on the helmet sight (HMD) instead of the cockpit display
   - By default if the vanilla weapon panel is present, the loadout preview will follow its position
   - By default if the vanilla weapon panel is not present, the loadout preview will stay in the top right corner
   - The loadout preview's position is overridable with settings in Config Manager if you don't like the default behaviour
@@ -209,9 +209,9 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 - Open Configuration Manager once the main menu of Nuclear Option is loaded
 - Click on the *NO_TOOLS* tab
-- Hovering your mouse over each setting will give you more details
+- Hovering your mouse over the name of a setting will give you more details
 - Disable/Enable the components you want, and edit their settings if appliable
-- **RESTART THE WHOLE GAME** (activated mod components are patched on game start)
+- **Restart the whole game** if the description of the setting says so (these components are patched on game start)
 
 ### How to setup the mod to use your peripherals
 
@@ -226,7 +226,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 ### I've activated/deactivated a feature but I don't see any change ingame
 
-Restart the whole game. Features are patched in at startup.
+Restart the whole game if the description of the setting says so: such features are patched in at startup. Some settings apply with the next aircraft.
 
 ## Reporting bugs
 
@@ -240,6 +240,6 @@ Restart the whole game. Features are patched in at startup.
 
 NO_TOOLS is based on [NO Tactical Tools](https://github.com/clumzy/NO_Tactitools) by George (*cleunaygeorges*). See [LICENSE](LICENSE).
 
-The Custom Cursor feature is inspired by [NOCursorOverride](https://github.com/KopterBuzz/NOCursorOverride) by KopterBuzz (reimplemented, no code or assets copied).
+The custom mouse cursor is inspired by [NOCursorOverride](https://github.com/KopterBuzz/NOCursorOverride) by KopterBuzz (reimplemented, no code or assets copied).
 
 The breathing sounds are cut from [Heavy breath male](https://freesound.org/s/538870/) by AdrianoAnjos, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).

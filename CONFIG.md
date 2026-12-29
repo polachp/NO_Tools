@@ -1,6 +1,6 @@
 # NO_TOOLS – Configuration
 
-NO_TOOLS ([github.com/polachp/NO_Tools](https://github.com/polachp/NO_Tools)) is a modified fork of [NO Tactical Tools](https://github.com/clumzy/NO_Tactitools) (NOTT), updated for the current game version. It also adds a Fuel HUD and hold-to-deploy countermeasures.
+NO_TOOLS ([github.com/polachp/NO_Tools](https://github.com/polachp/NO_Tools)) is a modified fork of [NO Tactical Tools](https://github.com/clumzy/NO_Tactitools) (NOTT), updated for the current game version. It also adds the fuel on the HUD and hold-to-deploy countermeasures.
 
 ## Where to configure
 
@@ -8,7 +8,9 @@ NO_TOOLS ([github.com/polachp/NO_Tools](https://github.com/polachp/NO_Tools)) is
 - **File:** `Nuclear Option\BepInEx\config\NO_TOOLS.cfg`. Edit it only while the game is closed, or the game will overwrite it on exit.
 - **Mod:** `Nuclear Option\BepInEx\plugins\NO_TOOLS\`
 
-> **Enabling or disabling a feature (`... - Enabled`) takes effect only after a full game restart.** Features are patched in at startup. Other values (positions, transparency, …) mostly apply immediately.
+> Options that need a **full restart of the game** say so in their description: these features are patched in at startup. Most others apply immediately, some with the next aircraft.
+
+The tables below use the names of the F1 window, in the same order. The key is the name of the option in the cfg file.
 
 ## Button bindings
 
@@ -18,7 +20,7 @@ Each mod button has three lines in the cfg:
 |---|---|
 | `... - Controller Name` | Name of the controller, e.g. `vJoy - Virtual Joystick` |
 | `... - Button Index` | Button number (`-1` = unbound) |
-| `... - Input` | Summary shown in the UI, e.g. `vJoy - Virtual Joystick \| Button 26 \| 26` |
+| `... - Input` | Summary shown in the F1 window, e.g. `vJoy - Virtual Joystick \| Button 26 \| 26` |
 
 The easiest way to bind buttons is in F1: click `None - Click to bind` and press the button. **ESC** cancels the binding, **Delete** clears it. If you edit the cfg by hand, `Controller Name` and `Button Index` must match. The `Input` line is only a label.
 
@@ -26,148 +28,157 @@ Controls distinguish a **short press** from a **long press / hold**.
 
 ---
 
-## Controls
+## Target list
 
-### MFD Nav
-Shared buttons for Target List Controller and CM & Weapon Display. This section doesn't enable anything by itself.
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Cycle, sort and filter targets | `Target List Controller - Enabled` | `true` | Turns on the buttons below and the outline of the current target in the target camera. Restart the game to apply. |
+| Next target / sort by distance | `MFD Nav - Right - …` | – | Short = make the next target the current one, long = sort targets by distance |
+| Previous target / sort by name | `MFD Nav - Left - …` | – | Short = make the previous target the current one, long = sort targets by name |
+| Keep only this target / deselect it | `MFD Nav - Enter - …` | – | Short = keep only the current target, long = deselect the current target |
+| Recall / save target group | `MFD Nav - Up - …` | – | Short = recall the target group, long = save it |
+| Keep data-linked / closest targets | `MFD Nav - Down - …` | – | Short = keep only data-linked targets (your side knows their current position), long = keep the closest targets, as many as the selected weapon has rounds |
 
-| Button | Used for |
-|---|---|
-| `MFD Nav - Toggle Screens` | CM & Weapon Display: long press toggles between the mod's display and the original MFD content |
-| `MFD Nav - Enter` | Target List: short = keep only the current target, long = deselect current target |
-| `MFD Nav - Up` | Target List: long = save target group, short = recall target group |
-| `MFD Nav - Down` | Target List: short = keep only data-linked targets, long = keep the closest targets based on available ammo |
-| `MFD Nav - Left` | Target List: short = make the previous target the current one, long = sort targets by name |
-| `MFD Nav - Right` | Target List: short = make the next target the current one, long = sort targets by distance |
+**Behavior (NO_TOOLS):** the current target is the first one in the game's target list, so the HUD, the gun sight, padlock and the weapons use the target outlined in the target camera. *Next target* and *Previous target* rotate the list without deselecting anything; the counter (`[2/5]`) keeps counting through it. A newly selected target becomes the current one and restarts the count, and after sorting the first target (nearest, or first by name) is current. With several targets, a salvo of missiles or bombs starts at the current target and continues in list order. While a salvo is being launched, *Next target* and *Previous target* do nothing.
 
-### Countermeasures
-| Key | Default | Description |
-|---|---|---|
-| `Countermeasure Controls - Enabled` | `true` | Feature toggle |
-| `Countermeasure Controls - Flares - …` | – | Flares button |
-| `Countermeasure Controls - Jammer - …` | – | Jammer button |
+## Flares and jammer buttons
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Hold-to-deploy buttons | `Countermeasure Controls - Enabled` | `true` | Turns on the two buttons below. Restart the game to apply. |
+| Flares button | `Countermeasure Controls - Flares - …` | – | Deploys flares while held |
+| Jammer button | `Countermeasure Controls - Jammer - …` | – | Jams while held |
 
 **Behavior (NO_TOOLS):** while you **hold** the button, the mod selects that station (flares or jammer) and the game deploys it, as if you were holding the game's own *Countermeasures* button. Releasing the button stops deployment. Game rules still apply: nothing deploys on the ground (less than 0.2 m above terrain), and the jammer only works on aircraft that have one. If you hold both buttons, flares take priority.
 
-### Target List Controller
-| Key | Default | Description |
-|---|---|---|
-| `Target List Controller - Enabled` | `true` | Target list control with the MFD Nav buttons (see above). |
+## Weapon slot buttons
 
-**Behavior (NO_TOOLS):** the current target is the first one in the game's target list, so the HUD, the gun sight, padlock and the weapons use the target outlined on the Target Screen. `Left` / `Right` rotate the list without deselecting anything; the counter (`[2/5]`) keeps counting through it. A newly selected target becomes the current one and restarts the count, and after sorting the first target (nearest, or first by name) is current. With several targets, a salvo of missiles or bombs starts at the current target and continues in list order. While a salvo is being launched, `Left` / `Right` do nothing.
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| One button per slot | `Advanced Slot Selection - Enabled` | `true` | Turns on the buttons below, which select a weapon slot directly. Restart the game to apply. |
+| Slot 0 button to Slot 5 button | `Advanced Slot Selection - Slot 0…5 - …` | – | Selects slot 0–5. Slot order follows the loadout screen. |
 
-### Advanced Slot Selection
-| Key | Default | Description |
-|---|---|---|
-| `Advanced Slot Selection - Enabled` | `true` | Select a weapon slot directly with a dedicated button |
-| `Advanced Slot Selection - Slot 0…5 - …` | – | Button for slots 0–5. Slot order follows the loadout screen. Slot 0: long press toggles turret auto control. |
+## Target camera and SA
 
----
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Hold SA button | `Target Camera - Hold SA - …` | – | Button that holds SA (the game's picture with contacts, radar pings and missiles) on the cockpit display instead of the target camera. A press with the camera on starts the hold, the next press ends it, with or without a target. While held, the display has the label `SA HOLD`. A press without a target and without a hold, or with the landing camera on and without a hold, does nothing. Every new aircraft starts without a hold. The key was `Target Camera - Toggle Radar`; the binding is taken over. |
 
-## HUD
+## Target camera marks
 
-### Fuel HUD (NO_TOOLS)
-Shows `FUEL: xx %` below the G readout, with `AFT` (full throttle with afterburner) or `ABK` (idle throttle with airbrake) on the line below. Works in both the legacy HUD and the new 3D HUD (F8). Color: ≤ 25 % orange, < 10 % red.
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Dot on targets already under attack | `Ammo Conservation Indicator - Enabled` | `true` | Green dot below the box of a target that a weapon is already on its way to, also one fired by somebody else. Restart the game to apply. |
 
-| Key | Default | Description |
-|---|---|---|
-| `Fuel HUD - Enabled` | `true` | Feature toggle |
-| `Fuel HUD - 3D HUD Vertical Offset` | `-5` | Vertical offset of the text in the 3D HUD (negative = lower). Applies immediately. |
-| `Fuel HUD - Bingo Fuel` | `25` | Fuel limit in percent, 0–100. When the fuel falls to it, a voice says "Bingo, Bingo" once, in every aircraft; again only after the fuel was above the limit. An aircraft that starts at or below the limit stays silent. `0` = off. It works with `Fuel HUD - Enabled` off too. Applies immediately. It was `Cockpit RWR - Bingo Fuel`; the saved value is taken over. |
+## Weapon display in the cockpit
 
-### Cockpit RWR (NO_TOOLS)
-A radar warning receiver with lights for landing gear, airbrake and afterburner on the cockpit display, in place of the engine panels (in the four-engined Alkyon AB-4, VL-49 and C-75 only two of the four). The fuel text of Fuel HUD and the game's gear icon are hidden while the page is on. An aircraft without a cockpit display (Q-4D Hammerhead) and an aircraft the mod does not know keep both. It works with `Fuel HUD - Enabled` off too.
+Flare/jammer status, weapon name and ammo on the cockpit display.
 
-| Key | Default | Description |
-|---|---|---|
-| `Cockpit RWR - Enabled` | `true` | Feature toggle. Applies immediately, no restart: off brings back the engine panels, and the fuel text and the gear icon on the HUD. |
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Show weapon and countermeasures | `CM & Weapon Display - Enabled` | `true` | Turns the weapon display on. Restart the game to apply. |
+| Keep the weapon panel on the HUD | `CM & Weapon Display - Vanilla UI - Enabled` | `false` | Keeps the game's own weapon panel on the HUD too. Applies with the next aircraft. |
+| Switch cockpit display | `MFD Nav - Toggle Screens - …` | – | Long press switches between the weapon display and the game's own content of the cockpit display. Does nothing in the SAH-46 Chicane, where the display does not replace anything. |
 
-### Gun Dot Sight (NO_TOOLS)
+## Loadout preview
+
+Shows all weapon slots and their ammo for a moment after you select another weapon, in aircraft with two or more slots.
+
+| Option in F1 | Key in the cfg | Default | Range | Description |
+|---|---|---|---|---|
+| Show all weapons after a weapon change | `Loadout Preview - Enabled` | `true` | | Turns the preview on, on the cockpit display. Restart the game to apply. |
+| Only when the aircraft starts | `Loadout Preview - Only Show On Boot` | `false` | | Show it once at the start of each aircraft and not after a weapon change |
+| Display time (s) | `Loadout Preview - Duration` | `1` | 0.5–3 | Display time in seconds |
+| On the helmet sight instead | `Loadout Preview - Send To HMD` | `false` | | Show it on the helmet sight (HMD) and not on the cockpit display |
+| Frame on the helmet sight | `… - Send To HMD - Show Borders` | `true` | | Frame around the weapons on the helmet sight |
+| Frame opacity on the helmet sight | `… - Send To HMD - Text and Border Transparency` | `0.8` | 0–0.8 | `0` = invisible, `0.8` = strongest. The text does not change. |
+| Background opacity on the helmet sight | `… - Send To HMD - Background Transparency` | `0.6` | 0–0.8 | `0` = no background, `0.8` = darkest |
+| Own position | `… - Send To HMD - Manual Placement` | `false` | | Use the position below instead of the one chosen by the mod, on the helmet sight or the cockpit display |
+| Horizontal position | `… - Send To HMD - Position X` | `0` | ±960 | Distance from the middle in pixels of a 1920x1080 picture, negative = left |
+| Vertical position | `… - Send To HMD - Position Y` | `0` | ±540 | The same, negative = down |
+
+All options except the first one apply with the next aircraft. The two positions on the helmet sight also apply at once if you change them while the preview is visible.
+
+## Cockpit RWR
+
+A radar warning receiver with lights for landing gear, airbrake and afterburner on the cockpit display, in place of the engine panels (in the four-engined Alkyon AB-4, VL-49 and C-75 only two of the four). The fuel text and the game's gear icon on the HUD are hidden while the page is on. An aircraft without a cockpit display (Q-4D Hammerhead) and an aircraft the mod does not know keep both. It works with *Show fuel and afterburner* off too.
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Show RWR in the cockpit | `Cockpit RWR - Enabled` | `true` | Applies immediately: off brings back the engine panels, and the fuel text and the gear icon on the HUD. |
+
+## Fuel on the HUD
+
+Shows `FUEL: xx %` below the G value, with `AFT` (full throttle with afterburner) or `ABK` (idle throttle with airbrake) on the line below. Works in both the legacy HUD and the new 3D HUD (F8). Color: ≤ 25 % orange, < 10 % red.
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Show fuel and afterburner | `Fuel HUD - Enabled` | `true` | Turns the text on. Restart the game to apply. |
+| Height in the 3D HUD | `Fuel HUD - 3D HUD Vertical Offset` | `-5` | Vertical offset of the text in the 3D HUD, in units of that HUD (negative = lower). Applies immediately. |
+| Bingo fuel voice (%) | `Fuel HUD - Bingo Fuel` | `25` | Fuel limit in percent, 0–100. When the fuel falls to it, a voice says "Bingo, Bingo" once, in every aircraft; again only after the fuel was above the limit. An aircraft that starts at or below the limit stays silent. `0` = off. It works with *Show fuel and afterburner* off too. Applies immediately. The key was `Cockpit RWR - Bingo Fuel`; the saved value is taken over. |
+
+## HUD: gun cross and nose mark
+
 Chooses the gun boresight cross and the nose mark in both the legacy and the 3D HUD. The cross shows whenever the gun is selected, with or without a target, and hides with the gear down (game behavior). The nose mark is off while the gun is selected and the gear is up (game behavior), also with `Hidden`. The circle and the thin cross do not change color when the lead lines up; the lead pipper and SHOOT hint work as before.
 
-| Key | Default | Description |
-|---|---|---|
-| `Gun Dot Sight - Cross` | `Circle` | `GameDefault` = the game's own cross, `Circle` = a circle with a dot at the exact boresight and four ticks outside (like the F/A-18 gun reticle) in the primary HUD color, `ThinCross` = a thin solid cross (like the F/A-18 gun cross) in the primary HUD color, `Hidden` = no cross; the lead pipper and SHOOT hint stay. Applies immediately (while spectating, at the next weapon or aircraft change). It replaces the switches `Enabled` and `Hidden`; at the first start, `Hidden` on gives `Hidden` and `Enabled` off gives `GameDefault`. The FunnelGunSight mod draws its own small cross in the funnel; turn that one off with its `ShowPipper` setting. |
-| `Gun Dot Sight - Size` | `100` | Size of the circle and the thin cross in percent, 50–400; the line thickness scales with it. At `100` the circle is about 38 pixels wide at 1080p (grows with the resolution) with lines as thick as those of the pitch ladder without zoom; the thin cross is about 14 screen pixels at 1440p in the 3D HUD (grows with the resolution) and 14 pixels at any resolution in the legacy HUD. Applies immediately. |
-| `Gun Dot Sight - Nose Mark` | `W` | Mark of the aircraft's nose in the middle of the HUD: `W` = a W with a short line on each side (like the F/A-18 waterline symbol) in the primary HUD color, about 34 pixels wide at 1080p (grows with the resolution), `GameDefault` = the game's small cross. Applies immediately. |
-
-### Map Zoom (NO_TOOLS)
-The full-screen map opens with the last used zoom instead of the default one. Only the zoom is remembered, not the position, and only until the game is closed. The minimap does not change.
-
-| Key | Default | Description |
-|---|---|---|
-| `Map Zoom - Enabled` | `true` | Feature toggle |
-
-### Map Panels (NO_TOOLS)
-When the full-screen map opens for the first time in a mission, the panels that were open last time open with it. Each side is remembered separately, also when you closed it. After that the panels work as in the game. A panel that needs an aircraft (`HUD`) opens with the first map opening once you have one.
-
-| Key | Default | Description |
-|---|---|---|
-| `Map Panels - Enabled` | `true` | Feature toggle. When off, nothing is opened or remembered. |
-| `Map Panels - Left` | `Faction` | Only in the cfg, written by the mod: the last open panel on the left. `Faction` = the faction panel of that side, `Closed` = none, otherwise the label of its button (e.g. `MAP`). |
-| `Map Panels - Right` | `TGT` | The same for the right side. |
-
-### HUD Scaling Range (NO_TOOLS)
-Widens the sliders *HMD/HUD Text Scaling* and *Unit Icon Scaling* in the game's own settings from 75–150 % to 25–200 %. Set the values there; the game saves them and applies them only to the 3D HUD. With the feature off, the game limits a saved value to 75–150 % again.
-
-| Key | Default | Description |
-|---|---|---|
-| `HUD Scaling Range - Enabled` | `true` | Feature toggle |
-
----
-
-## MFD and target screen
-
-### CM & Weapon Display
-Flare/jammer status, weapon name and ammo on the cockpit MFD. `MFD Nav - Toggle Screens` (long press) switches between the new and original content.
-
-| Key | Default | Description |
-|---|---|---|
-| `CM & Weapon Display - Enabled` | `true` | Feature toggle |
-| `CM & Weapon Display - Vanilla UI - Enabled` | `false` | Also keep the game's original weapon display |
-
-### Loadout Preview
-Shows your loadout on the main MFD after a slot switch.
-
-| Key | Default | Range | Description |
+| Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
-| `Loadout Preview - Enabled` | `true` | | Feature toggle |
-| `Loadout Preview - Only Show On Boot` | `false` | | Show only when the aircraft starts up |
-| `Loadout Preview - Duration` | `1` | 0.5–3 | Display time in seconds |
-| `Loadout Preview - Send To HMD` | `false` | | Also show on the HMD |
-| `… - Send To HMD - Show Borders` | `true` | | Border on the HMD |
-| `… - Send To HMD - Manual Placement` | `false` | | Manual placement on the HMD |
-| `… - Send To HMD - Position X` / `Y` | `0` / `0` | ±960 / ±540 | Position when placed manually |
-| `… - Send To HMD - Background Transparency` | `0.6` | 0–0.8 | Background transparency |
-| `… - Send To HMD - Text and Border Transparency` | `0.8` | 0–0.8 | Text and border transparency |
+| Gun cross | `Gun Dot Sight - Cross` | `Circle` | `GameDefault` = the game's own cross, `Circle` = a circle with a dot at the exact boresight and four ticks outside (like the F/A-18 gun reticle) in the primary HUD color, `ThinCross` = a thin solid cross (like the F/A-18 gun cross) in the primary HUD color, `Hidden` = no cross; the lead pipper and SHOOT hint stay. Applies immediately (while spectating, at the next weapon or aircraft change). It replaces the keys `Enabled` and `Hidden`; at the first start, `Hidden` on gives `Hidden` and `Enabled` off gives `GameDefault`. The FunnelGunSight mod draws its own small cross in the funnel; turn that one off with its `ShowPipper` setting. |
+| Gun cross size (%) | `Gun Dot Sight - Size` | `100` | Size of the circle and the thin cross in percent, 50–400; the line thickness scales with it. At `100` the circle is about 38 pixels wide at 1080p (grows with the resolution) with lines as thick as those of the pitch ladder without zoom; the thin cross is about 14 screen pixels at 1440p in the 3D HUD (grows with the resolution) and 14 pixels at any resolution in the legacy HUD. Applies immediately. |
+| Nose mark | `Gun Dot Sight - Nose Mark` | `W` | Mark of the aircraft's nose in the middle of the HUD: `W` = a W with a short line on each side (like the F/A-18 waterline symbol) in the primary HUD color, about 34 pixels wide at 1080p (grows with the resolution), `GameDefault` = the game's small cross. Applies immediately. |
 
-### Target Camera (NO_TOOLS)
-| Key | Default | Description |
-|---|---|---|
-| `Target Camera - Hold SA - …` | – | Button that holds SA (the game's picture with contacts, radar pings and missiles) on the cockpit display instead of the target camera. A press with the camera on starts the hold, the next press ends it, with or without a target. While held, the display has the label `SA HOLD`. A press without a target and without a hold, or with the landing camera on and without a hold, does nothing. Every new aircraft starts without a hold. It was `Target Camera - Toggle Radar`; the binding is taken over. |
+## HUD: text and icon size
 
-### Ammo Conservation Indicator
-| Key | Default | Description |
-|---|---|---|
-| `Ammo Conservation Indicator - Enabled` | `true` | Green dot below a target that your munitions are already tracking |
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Wider range of the game's size settings | `HUD Scaling Range - Enabled` | `true` | Widens the sliders *HMD/HUD Text Scaling* and *Unit Icon Scaling* in the game's own settings from 75–150 % to 25–200 %. Set the values there; the game saves them and applies them only to the 3D HUD. When off, the game limits a saved value to 75–150 % again. Restart the game to apply. |
+
+## Cockpit view
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Widest view (FOV) | `Camera - Max Cockpit FOV` | `120` | How far the cockpit view zooms out: the largest field of view in whole degrees, 20–120. `120` = game default. If it is below the default FOV set in the game, the cockpit view is at this limit. Zooming in, the other cameras and the map do not change. Applies immediately. |
+
+## Sound: helmet
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Engine and wind volume (%) | `Helmet - Volume` | `50` | Volume of the engines and the airflow of your own aircraft in the cockpit view in percent, 0–100: jets, afterburner, turbines, intake air, propellers, fans and rotors; wind, airbrake, split flaps and rudders, and the airflow sound at a high angle of attack, which warns of a stall. `100` = game default. It is on top of the volume settings of the game; other sounds, other aircraft and external views do not change. Applies immediately. |
+| Muffled engines and wind | `Helmet - Muffled` | `false` | Also damps the high tones of the same sounds in the cockpit view, as through a helmet. Works together with the volume. Applies immediately. |
+
+## Sound: pilot breathing
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Breathing under G | `Pilot Breathing - Enabled` | `true` | The pilot is heard breathing under high G, and catching their breath after it. Only in the cockpit view of your own aircraft, while the pilot is alive and conscious. Turning it off stops a breath that is playing. Applies immediately. |
+| Volume (%) | `Pilot Breathing - Volume` | `40` | Volume of the breathing in percent, 0–100. It also follows the interface volume of the game, like the bingo voice, and is quieter than that voice at the default. Applies immediately, also to a breath that is playing. |
+| Starts at (G) | `Pilot Breathing - Min G` | `5` | The G, as shown on the HUD, at which the breathing starts, 2–10. It ends half a G lower. Applies immediately. |
+
+## Map
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Remember zoom | `Map Zoom - Enabled` | `true` | The full-screen map opens with the last used zoom instead of the default one. Only the zoom is remembered, not the position, and only until the game is closed. The minimap does not change. Restart the game to apply. |
+| Remember open panels | `Map Panels - Enabled` | `true` | When the full-screen map opens for the first time in a mission, the panels that were open last time open with it. Each side is remembered separately, also when you closed it. After that the panels work as in the game. A panel that needs an aircraft (`HUD`) opens with the first map opening once you have one. When off, nothing is opened or remembered. Restart the game to apply. |
+| (not shown) | `Map Panels - Left` | `Faction` | Written by the mod: the last open panel on the left. `Faction` = the faction panel of that side, `Closed` = none, otherwise the label of its button (e.g. `MAP`). |
+| (not shown) | `Map Panels - Right` | `TGT` | The same for the right side. |
+
+## Menus and chat
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Esc goes back in menus | `Esc Closes Menus - Enabled` | `true` | Esc does the same as the Back, Close or Cancel button of the menu on top, one step per press; the menus are listed in the [README](README.md#esc-goes-back-in-menus). While the game waits for a key in its control bindings, Esc cancels the waiting; to bind Esc itself to an action, turn this off for that moment. Applies immediately. |
+| Message window size (%) | `Chat - Size` | `100` | Size of the message window (chat, kill feed, background and chat input) in percent, 30–100. `100` = game default. The window stays in the top left corner. Applies immediately. |
+| Custom mouse cursor | `Custom Cursor - Enabled` | `true` | Replaces the mouse cursor with `plugins\NO_TOOLS\assets\cursor\cursor.png` (hotspot = image center; by default a thin green cross with a faint black outline, 19x19, odd sizes give an exact center pixel). Replace that PNG (transparent background) to use your own cursor. Applies immediately. |
+
+## Debug
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Detailed log | `Debug Mode - Enabled` | `true` | Verbose output to `BepInEx\LogOutput.log`. Turn it off (`false`) for normal play. Errors are always logged. |
 
 ---
-
-## Other
-
-| Key | Default | Description |
-|---|---|---|
-| `Camera - Max Cockpit FOV` | `120` | How far the cockpit view zooms out: the largest field of view in whole degrees, 20–120. `120` = game default. If it is below the default FOV set in the game, the cockpit view is at this limit. Zooming in, the other cameras and the map do not change. Applies immediately. |
-| `Pilot Breathing - Enabled` | `true` | The pilot is heard breathing under high G, and catching their breath after it. Only in the cockpit view of your own aircraft, while the pilot is alive and conscious. Turning it off stops a breath that is playing. Applies immediately. |
-| `Pilot Breathing - Volume` | `40` | Volume of the breathing in percent, 0–100. It also follows the interface volume of the game, like the bingo voice, and is quieter than that voice at the default. Applies immediately, also to a breath that is playing. |
-| `Pilot Breathing - Min G` | `5` | The G, as shown on the HUD, at which the breathing starts, 2–10. It ends half a G lower. Applies immediately. |
-| `Helmet - Volume` | `50` | Volume of the engines and the airflow of your own aircraft in the cockpit view in percent, 0–100: jets, afterburner, turbines, intake air, propellers, fans and rotors; wind, airbrake, split flaps and rudders, and the airflow sound at a high angle of attack, which warns of a stall. `100` = game default. It is on top of the volume settings of the game; other sounds, other aircraft and external views do not change. Applies immediately. |
-| `Helmet - Muffled` | `false` | Also damps the high tones of the same sounds in the cockpit view, as through a helmet. Works together with the volume. Applies immediately. |
-| `Chat - Size` | `100` | Size of the message window (chat, kill feed, background and chat input) in percent, 30–100. `100` = game default. The window stays in the top left corner. Applies immediately. |
-| `Esc Closes Menus - Enabled` | `true` | Esc does the same as the Back, Close or Cancel button of the menu on top, one step per press; the menus are listed in the [README](README.md#esc-closes-menus). While the game waits for a key in its control bindings, Esc cancels the waiting; to bind Esc itself to an action, turn this off for that moment. Applies immediately. |
-| `Custom Cursor - Enabled` | `true` | Replaces the mouse cursor with `plugins\NO_TOOLS\assets\cursor\cursor.png` (hotspot = image center; by default a thin green cross with a faint black outline, 19x19, odd sizes give an exact center pixel). Replace that PNG (transparent background) to use your own cursor. Applies immediately. |
-| `Debug Mode - Enabled` | `true` | Verbose output to `BepInEx\LogOutput.log`. Turn it off (`false`) for normal play. Errors are always logged. |
 
 ## Verification status
 
-Countermeasures, Fuel HUD, Target List and controller input are verified in game on the 12/2026 game version. All other features compile against the current game and their patch targets exist, but they have not been tested in game yet.
+The flares and jammer buttons, the fuel on the HUD, the target list and controller input are verified in game on the 12/2026 game version. All other features compile against the current game and their patch targets exist, but they have not been tested in game yet.
