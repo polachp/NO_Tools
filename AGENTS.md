@@ -11,6 +11,7 @@ BepInEx 5 / Harmony mod for the game Nuclear Option. `README.md` describes the f
 - `tests/EscMenusCheck/`: compares the button paths of `EscMenuPaths.cs` with the asset files of the installed game (only reads them). Run it after changing them and after a game update.
 - `tests/PilotBreathCheck/`: simulates courses of G and checks the rhythm of `PilotBreathLogic.cs`, runs without Unity and the game. It prints the timeline of one pull.
 - `NO_Tools/assets/`: copied next to the DLL.
+- `docs/`: how the game works. Look there before reading the decompiled code, and correct or add there what you find out.
 - Decompiled game code, not in the repo, read-only: `C:/Development/NuclearOption/_dl/decomp/Assembly-CSharp.decompiled.cs`. Verify game member names there. Searching for strings in the DLL gives false results, because .NET metadata shares name endings (`selectSound` is stored as the end of `deselectSound`).
 - The decompiled file can be older than the installed game: compare its date with `NuclearOption_Data/Managed/Assembly-CSharp.dll` in the game folder. If the DLL is newer, print the type you need with `C:/Development/NuclearOption/_dl/tools/ilspycmd.exe -t <Type> <dll>`. Do the same with `Rewired_Core.dll` for Rewired, which the decompiled file does not contain.
 
