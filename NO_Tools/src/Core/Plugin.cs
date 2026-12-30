@@ -95,11 +95,12 @@ namespace NO_Tactitools.Core {
                     "Turns on the target buttons below. The target camera also outlines the current target, the one the HUD and your weapons use. Restart the game to apply.",
                     null,
                     InF1("Target list", "Cycle, sort and filter targets")));
-            MFDNavRight = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Right", "Target list", "Next target / sort by distance", "Short press: the next selected target becomes the current one. Long press: sorts the targets, the nearest first. Needs \"Cycle, sort and filter targets\".");
-            MFDNavLeft = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Left", "Target list", "Previous target / sort by name", "Short press: the previous selected target becomes the current one. Long press: sorts the targets by name. Needs \"Cycle, sort and filter targets\".");
-            MFDNavEnter = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Enter", "Target list", "Keep only this target / deselect it", "Short press: keeps only the current target. Long press: deselects the current target and keeps the others. Needs \"Cycle, sort and filter targets\".");
-            MFDNavUp = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Up", "Target list", "Recall / save target group", "Short press: selects the saved group of targets again. Long press: saves the targets selected now as the group. Needs \"Cycle, sort and filter targets\".");
-            MFDNavDown = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Down", "Target list", "Keep data-linked / closest targets", "Short press: keeps only the targets whose current position your side knows. Long press: keeps the closest targets, as many as the selected weapon has rounds. Needs \"Cycle, sort and filter targets\".");
+            const string longPressLength = " How long a long press is: \"Button Hold Delay\" in the game's settings.";
+            MFDNavRight = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Right", "Target list", "Next target / sort by distance", "Short press: the next selected target becomes the current one. Long press: sorts the targets, the nearest first. Needs \"Cycle, sort and filter targets\"." + longPressLength);
+            MFDNavLeft = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Left", "Target list", "Previous target / sort by name", "Short press: the previous selected target becomes the current one. Long press: sorts the targets by name. Needs \"Cycle, sort and filter targets\"." + longPressLength);
+            MFDNavEnter = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Enter", "Target list", "Keep only this target / deselect it", "Short press: keeps only the current target. Long press: deselects the current target and keeps the others. Needs \"Cycle, sort and filter targets\"." + longPressLength);
+            MFDNavUp = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Up", "Target list", "Recall / save target group", "Short press: selects the saved group of targets again. Long press: saves the targets selected now as the group. Needs \"Cycle, sort and filter targets\"." + longPressLength);
+            MFDNavDown = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Down", "Target list", "Keep data-linked / closest targets", "Short press: keeps only the targets whose current position your side knows. Long press: keeps the closest targets, as many as the selected weapon has rounds. Needs \"Cycle, sort and filter targets\"." + longPressLength);
             // Flares and jammer buttons (Countermeasures)
             countermeasureControlsEnabled = Config.Bind("Countermeasures",
                 "Countermeasure Controls - Enabled",
@@ -151,7 +152,7 @@ namespace NO_Tactitools.Core {
                     "Keeps the game's weapon panel beside the weapon display; off (default) hides it. Needs \"Show weapon and countermeasures\". Applies with the next aircraft.",
                     null,
                     InF1("Weapon display in the cockpit", "Keep the weapon panel on the HUD")));
-            MFDNavToggle = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Toggle Screens", "Weapon display in the cockpit", "Switch cockpit display", "Long press: switches that part of the cockpit display between the weapon display and the game's own content. Needs \"Show weapon and countermeasures\".");
+            MFDNavToggle = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Toggle Screens", "Weapon display in the cockpit", "Switch cockpit display", "Long press: switches that part of the cockpit display between the weapon display and the game's own content. Needs \"Show weapon and countermeasures\"." + longPressLength);
             // Loadout preview
             loadoutPreviewEnabled = Config.Bind("Loadout Preview",
                 "Loadout Preview - Enabled",

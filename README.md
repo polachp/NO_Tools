@@ -19,6 +19,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 ### 💾 Target list handling (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - Control and navigate through your target list
+- The length of a long press is the game's own setting *Button Hold Delay*
 - The current target is outlined in the target camera with its information; it is the game's own current target, so the HUD and the weapons use the same one
 - **Next / previous target** (buttons **Next target / sort by distance** and **Previous target / sort by name**):
   - **Short press** -> Make the previous/next selected target the current one
@@ -141,7 +142,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Shows flares/jammer status, current weapon name, and ammo in the cockpit
 - Per-airframe layouts
 - **Toggling between new and original content** (button **Switch cockpit display**)
-  - **Long press** -> Toggle between new and original content
+  - **Long press** (the game's *Button Hold Delay*) -> Toggle between new and original content
 <details>
 <summary>Screenshots :</summary>
 <IMG src="readme_content/weapon1.png"  alt="1.png"/>

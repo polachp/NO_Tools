@@ -10,7 +10,7 @@ namespace NO_Tactitools.Core;
 
 public class InputRegistration {
     public RewiredInputConfig config;
-    public float longPressThreshold;
+    public float? longPressThreshold; // null = the game's Button Hold Delay, read at every poll because the player can change it
     public System.Action onShortPress;
     public System.Action onLongPress;
 }
@@ -34,7 +34,7 @@ public class InputCatcher {
 
     public static void RegisterNewInput(
         RewiredInputConfig config,
-        float longPressThreshold = 0.2f,
+        float? longPressThreshold = null,
         System.Action onRelease = null,
         System.Action onLongPress = null
         ) {
@@ -205,7 +205,7 @@ class ControllerInputInterceptionPatch {
                 else if (button.previousButtonState && button.currentButtonState) {
                     // Button is being held down
                     float holdDuration = Time.time - button.buttonPressTime;
-                    if (holdDuration >= button.registration.longPressThreshold && !button.longPressHandled && button.registration.onLongPress != null) {
+                    if (holdDuration >= (button.registration.longPressThreshold ?? PlayerSettings.pressDelay) && !button.longPressHandled && button.registration.onLongPress != null) {
                         Plugin.Log($"[IC] Long press detected on button {button.buttonNumber.ToString()}");
                         button.registration.onLongPress?.Invoke();
                         button.longPressHandled = true;

@@ -21,27 +21,22 @@ class TargetListControllerPlugin {
             Plugin.harmony.PatchAll(typeof(TargetListControllerComponent.OnPlatformUpdate));
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavUp,
-                0.2f,
                 onRelease: RecallTargets,
                 onLongPress: RememberTargets);
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavRight,
-                0.5f,
                 onRelease: NextTarget,
                 onLongPress: SortTargetsByDistance);
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavLeft,
-                0.5f,
                 onRelease: PreviousTarget,
                 onLongPress: SortTargetsByName);
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavEnter,
-                0.2f,
                 onRelease: KeepOnlyCurrentTarget,
                 onLongPress: PopCurrentTarget);
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavDown,
-                0.2f,
                 onRelease: KeepOnlyDataLinkedTargets,
                 onLongPress: KeepClosestTargetsBasedOnAmmo);
             initialized = true;

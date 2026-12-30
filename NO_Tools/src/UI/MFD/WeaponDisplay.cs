@@ -19,7 +19,6 @@ class WeaponDisplayPlugin {
             // Register the new button for toggling the weapon display
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavToggle,
-                0.2f,
                 onLongPress: HandleDisplayToggle
             );
             initialized = true;
