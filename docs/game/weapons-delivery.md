@@ -72,7 +72,28 @@ The hint shows the first problem in this order: `OUT OF RANGE`, `TOO CLOSE`, `OU
 
 Missiles, rockets, bombs and fixed guns do not fire until the gear is fully up (`GearSafety`), nor on the ground (`GroundSafety`). Turret guns and the jamming pod have neither. Both are set per mount and tested in `WeaponStation.SafetyIsOn`.
 
+## Rearming and changing weapons
+
+**The same weapons again:** stand still near a friendly rearmer and wait. Nothing has to be pressed.
+
+- You must be at 1 m/s or slower and at most 1 m above the ground, inside the range of the rearmer. `Unit.SearchForRearm` lets you pass up to 25 m/s, but `RearmMissionController.TryGetRearmer` then refuses anything except a ship above 1 m/s. With more rearmers in range, the one with the most capacity left is used.
+- The game starts looking after you launch a missile or bomb, use a flare or chaff, or when a gun falls below its rearm level (`Unit.RequestRearm`). It tries every 5 s until all weapons are full, so a partial refill continues by itself.
+- Each round is paid from your allocation. The refill is limited by the rearmer's capacity (counted in mass), by your funds and, for nuclear weapons, by the warheads of the airbase the rearmer stands in; outside an airbase there are none (`Rearmer.ProcessRearmRequest`). The message says `insufficient ammo` (capacity), `insufficient funds` or `insufficient warheads`.
+- Flares and chaff are filled up at the same time, free and without using capacity (`CountermeasureManager.Rearm`). Cargo is not refilled.
+- The sortie bonus is paid out here too, see below.
+
+**Different weapons:** there is no way to change them in the aircraft. Return it and take it again.
+
+1. Stop within the radius of a friendly airbase, slower than 2 m/s and not under water, and eject (`Aircraft.EjectionSequence`).
+2. The aircraft goes back to your inventory. The weapons left on it are paid back to your allocation, warheads go back to the nearest friendly airbase (`Aircraft.ReturnToInventory`, `WeaponManager.ReturnWeapons`).
+3. You get the sortie bonus: the score of the sortie times the mission's setting, 25 % by default in the code. It is score, not allocation (`Aircraft.SuccessfulSortie`).
+4. Choose the aircraft and weapons again. You pay for the new weapons (`WeaponManager.SpawnWeapons`).
+
+**Ejecting anywhere else loses the aircraft** and the weapons on it, without payment or bonus. That includes ejecting at the airbase while still rolling at 2 m/s or more.
+
 ## Not verified
 
 - How far a bomb dropped at `REL` 0 lands from the target.
 - The minimum heights in flight.
+- The range and capacity of each rearmer and the rearm level of each gun (asset values).
+- Rearming and returning the aircraft were read in the code, not tried in the game.
