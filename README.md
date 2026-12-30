@@ -108,6 +108,13 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Only the missiles the game lists there itself. The notch box on the HUD, the lines on the map and the sounds stay
 - Works in both the legacy HUD and the 3D HUD, where it follows the game's *HMD/HUD Text Scaling*
 
+### HUD: arming time of bombs
+
+- A bomb dropped too low hits before it is armed and does not explode. Beside the time of fall the HUD shows the time the bomb needs: `ToF 6.2/8.0`, for all free-fall bombs
+- Red when the bomb would hit before it is armed: without a target the text, the mark of the impact and its line, with a target only the text (`REL` and the markers still say when to drop)
+- Without a target the time counts to the point of impact, not to the ground below you as in the game, so it is right in mountains too
+- Works in both the legacy HUD and the 3D HUD
+
 ### Widest cockpit view
 
 - Limits how far the cockpit view zooms out, from 120° (game default) down to 20°. Set it to your default FOV and zooming all the way out always returns to it
