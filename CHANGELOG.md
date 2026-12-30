@@ -29,6 +29,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - Flares/Jammer buttons deploy while held, like the game's own *Countermeasures* button
 
 ### Changed
+- Target list buttons and *Switch cockpit display*: the length of a long press is now the game's own setting *Button Hold Delay* (previously fixed at 0.5 s for *Next target* / *Previous target* and 0.2 s for the others)
 - F1 window: new names, sections, order and descriptions of all options, in plain words. The keys in the cfg file and your saved values stay; [CONFIG.md](CONFIG.md) lists both names
 - Target list: a short press of *Keep only this target / deselect it* now keeps only the current target, a long press deselects it (previously the other way round)
 - Target list: the target chosen with *Next target* / *Previous target* becomes the game's current target, so the HUD and the weapons follow it (previously only the target camera picture changed). A newly selected target becomes the current one, and a salvo after sorting starts with the nearest target or the first by name (previously the last)

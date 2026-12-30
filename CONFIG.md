@@ -24,7 +24,7 @@ Each mod button has three lines in the cfg:
 
 The easiest way to bind buttons is in F1: click `None - Click to bind` and press the button. **ESC** cancels the binding, **Delete** clears it. If you edit the cfg by hand, `Controller Name` and `Button Index` must match. The `Input` line is only a label.
 
-Controls distinguish a **short press** from a **long press / hold**.
+Controls distinguish a **short press** from a **long press / hold**. The length of a long press is the game's own setting *Button Hold Delay*; a change applies at once. Buttons that act while held (flares, jammer) and the weapon slot buttons act immediately.
 
 ---
 
@@ -78,7 +78,7 @@ Flare/jammer status, weapon name and ammo on the cockpit display.
 |---|---|---|---|
 | Show weapon and countermeasures | `CM & Weapon Display - Enabled` | `true` | Turns the weapon display on. Restart the game to apply. |
 | Keep the weapon panel on the HUD | `CM & Weapon Display - Vanilla UI - Enabled` | `false` | Keeps the game's own weapon panel on the HUD too. Applies with the next aircraft. |
-| Switch cockpit display | `MFD Nav - Toggle Screens - …` | – | Long press switches between the weapon display and the game's own content of the cockpit display. Does nothing in the SAH-46 Chicane, where the display does not replace anything. |
+| Switch cockpit display | `MFD Nav - Toggle Screens - …` | – | Long press (the game's *Button Hold Delay*) switches between the weapon display and the game's own content of the cockpit display. Does nothing in the SAH-46 Chicane, where the display does not replace anything. |
 
 ## Loadout preview
 
