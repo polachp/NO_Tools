@@ -49,6 +49,9 @@ public static class CockpitRwrLogic {
         _ => seeker.Length > 4 ? seeker[..4].TrimEnd().ToUpperInvariant() : seeker
     };
 
+    // Line of a missile that is not the nearest one.
+    public static string OtherMissile(string seeker, string reading) => MissileTag(seeker) + " " + reading;
+
     // Guided by the radar of someone else, all others guide themselves.
     public static bool IsHollow(string seeker) => seeker == "SARH";
 

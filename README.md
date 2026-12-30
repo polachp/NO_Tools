@@ -95,6 +95,12 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Widens the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* from 75–150 % to 25–200 %
 - The game applies both settings only to the 3D HUD
 
+### HUD: incoming missiles
+
+- The missiles flying at you are shown above the small map as on the [Cockpit RWR](#cockpit-rwr), in place of the game's text (`MSL [ARH] 3.2km`): the distance of the nearest one in large text, red up to 5 km, with a tag of its type (oval `IR`, filled hexagon `ARH`, hollow hexagon `SARH`, rectangle `OPT` or any other). Up to two further missiles are small lines below it (`IR 4.8km`)
+- Only the missiles the game lists there itself. The notch box on the HUD, the lines on the map and the sounds stay
+- Works in both the legacy HUD and the 3D HUD, where it follows the game's *HMD/HUD Text Scaling*
+
 ### Widest cockpit view
 
 - Limits how far the cockpit view zooms out, from 120° (game default) down to 20°. Set it to your default FOV and zooming all the way out always returns to it
