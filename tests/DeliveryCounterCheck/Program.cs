@@ -77,6 +77,16 @@ Check(Logic.First([far, none, near], null) == near, "not the first one");
 Check(Logic.First([near, current], current) == current && Logic.First([near, far], far) == near, "wrong change of the first one");
 Check(Logic.First([none], current) == null, "a weapon without a time");
 
+// Hit or miss. A fighter of 16 m at 250 m/s, an infrared missile with a fuse error of 0.1 s: up to 8 + 25 m.
+bool Hit(float? distance, bool armed = true, bool direct = false, bool surface = false, float error = 0.1f) =>
+    Logic.IsHit(armed, direct, surface, distance, 8f, error, 250f);
+Check(Hit(null, direct: true, surface: true), "direct hit is red");
+Check(Hit(5f) && Hit(32f) && Hit(7f, error: 0f), "explosion at the target is red");
+Check(!Hit(34f) && !Hit(9f, error: 0f) && !Hit(150f), "explosion far from the target is green");
+Check(!Hit(null), "explosion without a target (flares) or a proximity fuse is green");
+Check(!Hit(5f, surface: true), "terrain or water beside the target is green");
+Check(!Hit(5f, armed: false) && !Hit(null, armed: false, direct: true, surface: true), "unarmed is green");
+
 // Places against the game's texts on the target camera (TargetScreenCanvas, game build 0.35.4).
 const float textsBelow = -55.5f, textsAbove = 35f, edge = 180f;
 Check(Logic.FirstRow - Logic.RowHeight / 2 >= textsBelow, "covers the bearing or the grid");

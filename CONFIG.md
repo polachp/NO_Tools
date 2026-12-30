@@ -69,7 +69,7 @@ Controls distinguish a **short press** from a **long press / hold**. The length 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
 | Dot on targets already under attack | `Ammo Conservation Indicator - Enabled` | `true` | Green dot below the box of a target that a weapon is already on its way to, also one fired by somebody else. Restart the game to apply. |
-| Count my missiles and bombs, with time to impact | `Delivery Counter - Enabled` | `true` | Counts the missiles (`M`, left) and bombs (`B`, right) of your aircraft in the target camera: yellow = in flight, green = hit, red = missed. Beside the yellow number, the seconds until the first one hits (`TTG` missile, `TTI` bomb) or its radar turns on (`ACT`). Applies immediately. The old `Delivery Checker - Enabled` is not used. |
+| Count my missiles and bombs, with time to impact | `Delivery Counter - Enabled` | `true` | Counts the missiles (`M`, left) and bombs (`B`, right) of your aircraft in the target camera: yellow = in flight, green = hit (also an explosion right at the target by the proximity fuse; it does not mean destroyed), red = missed. Beside the yellow number, the seconds until the first one hits (`TTG` missile, `TTI` bomb) or its radar turns on (`ACT`). Applies immediately. The old `Delivery Checker - Enabled` is not used. |
 
 ## Weapon display in the cockpit
 

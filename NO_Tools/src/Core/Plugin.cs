@@ -142,7 +142,7 @@ namespace NO_Tactitools.Core {
                 "Delivery Counter - Enabled",
                 true,
                 new ConfigDescription(
-                    "The target camera counts your missiles (M, left) and bombs (B, right): yellow = in flight, green = hit, red = missed. Beside the yellow number, the seconds until the first one hits (TTG missile, TTI bomb) or its radar turns on (ACT).",
+                    "The target camera counts your missiles (M, left) and bombs (B, right): yellow = in flight, green = hit or went off at its target, red = missed. Beside the yellow number, the seconds until the first one hits (TTG missile, TTI bomb) or its radar turns on (ACT).",
                     null,
                     InF1("Target camera marks", "Count my missiles and bombs, with time to impact")));
             // Weapon display in the cockpit (CM & Weapon Display)

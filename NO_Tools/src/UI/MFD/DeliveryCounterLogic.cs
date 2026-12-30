@@ -48,6 +48,14 @@ public class DeliveryCounterLogic(bool bomb, float activeRange, float launched) 
         return speed >= 20f && d / speed < 999f ? d / speed : null;
     }
 
+    // Whether the weapon went off at its target, not whether it destroyed it.
+    // direct: hit something else than terrain or water. surface: went off by touching something, not by its proximity fuse.
+    // distance: from the middle of its target, null without a proximity fuse or a target.
+    // The fuse goes off where the missile passes a part of the target, so within the target's radius, moved along
+    // the target's way by at most fuseError seconds of its flight.
+    public static bool IsHit(bool armed, bool direct, bool surface, float? distance, float radius, float fuseError, float targetSpeed) =>
+        armed && (direct || !surface && distance <= radius + fuseError * targetSpeed);
+
     // Counts down by itself and moves to the new estimates slowly, so the shown number is steady.
     private class Countdown {
         private float _last, _estimated, _changed;

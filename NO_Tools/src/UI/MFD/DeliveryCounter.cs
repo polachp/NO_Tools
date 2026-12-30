@@ -20,6 +20,7 @@ public static class DeliveryCounter {
     private class Delivery {
         public Aircraft Owner;
         public bool Bomb, FreeFall, KeepsTarget;
+        public float? FuseError; // of the proximity fuse, null = it has none
         public Unit Target;
         public Logic Time;
         public bool? Hit; // null = in flight
@@ -49,6 +50,9 @@ public static class DeliveryCounter {
                     FreeFall = info.bomb,
                     // Optical seekers clear the target whenever they do not see it, but still fly to it.
                     KeepsTarget = seeker != null && seeker.GetSeekerType() == "Optical",
+                    // The seeker says it also to a multiplayer client, where the game never turns the fuse on.
+                    FuseError = seeker != null && seeker.proximityFuse
+                        ? Traverse.Create(__instance).Field("proxyFuse").Field("maxError").GetValue<float>() : null,
                     Target = target,
                     Time = new Logic(bomb, seeker is ARHSeeker radar ? _activeRange.GetValue(radar, silent: true) : 0f, Time.time)
                 };
@@ -61,8 +65,16 @@ public static class DeliveryCounter {
 
     [HarmonyPatch(typeof(Missile), "UserCode_RpcDetonate_897349600")]
     public static class DetonationPatch {
-        public static void Postfix(Missile __instance, bool hitArmor) {
-            if (_deliveries.TryGetValue(__instance, out Delivery delivery)) End(delivery, hitArmor);
+        // relativeUnit: the missile's target within 200 m, pos: the place of the explosion from it.
+        public static void Postfix(Missile __instance, Unit relativeUnit, Vector3 pos, bool armed, bool hitArmor, Vector3 normal) {
+            if (!_deliveries.TryGetValue(__instance, out Delivery delivery)) return;
+            bool atTarget = relativeUnit != null && delivery.FuseError != null;
+            End(delivery, Logic.IsHit(armed, hitArmor,
+                normal.sqrMagnitude < 2f, // a direction after a touch, the velocity of the missile otherwise
+                atTarget ? pos.magnitude : null,
+                atTarget ? relativeUnit.maxRadius : 0f,
+                delivery.FuseError ?? 0f,
+                atTarget && relativeUnit.rb != null ? relativeUnit.rb.velocity.magnitude : 0f));
         }
     }
 

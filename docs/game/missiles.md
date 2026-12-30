@@ -93,7 +93,14 @@ The warning ends when the missile loses you or explodes.
 
 ## Hit or explosion beside the target
 
-A missile with a proximity fuse explodes when it passes its target. In `Missile.RpcDetonate`, `hitArmor` is true only after a direct collision with something other than terrain or water, not after such an explosion or a blast at a set height. So it does not say whether the target was damaged.
+The missiles `IR`, `ARH`, `SARH` and `ARAD` have a proximity fuse (`MissileSeeker.proximityFuse`, *asset*). It sets them off at the point of their way nearest to a random part of the target (`ProxyFuse.ConditionsMet`). `IR` missiles go off up to 0.03 to 0.1 s of the target's flight before or behind it, more at a higher closing speed (*asset*); the others have no such error. The fuse works up to a quarter of a second of the missile's flight from the target, so an explosion by the fuse can still be a wide miss.
+
+What `Missile.RpcDetonate` tells:
+
+- `hitArmor`: a direct collision with something other than terrain or water. It is false after the proximity fuse, a blast at a set height and self-destruction.
+- `relativeUnit`: the missile's target, only within 200 m; `pos` is then the place of the explosion from it. A missile that has lost its target, for example to flares, has none.
+- `normal`: of length 1 after touching something or a blast at a set height, otherwise the velocity of the missile.
+- None of them says whether the target was damaged.
 
 ## Notch line and evasion point
 
