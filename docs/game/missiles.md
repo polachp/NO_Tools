@@ -64,6 +64,7 @@ The missile has no radar of its own. It uses the launcher's radar and its values
 - It can lose and find the target again, so its warning can go off and come back.
 - It lags behind a target that crosses faster than 30 to 45 m/s (`maxTargetSpeed`). It is meant for ground targets.
 - Flares and jammers have no effect.
+- While the seeker does not see the target, `Missile.targetID` is empty, although the weapon still flies to the last position. The same holds for bombs. With the other types an empty `targetID` means that the missile has lost its target (a laser missile can find it again).
 
 ## Others
 
@@ -89,6 +90,10 @@ Then you get:
 - colors: search is green to yellow, everything else yellow to red in the 3D HUD.
 
 The warning ends when the missile loses you or explodes.
+
+## Hit or explosion beside the target
+
+A missile with a proximity fuse explodes when it passes its target. In `Missile.RpcDetonate`, `hitArmor` is true only after a direct collision with something other than terrain or water, not after such an explosion or a blast at a set height. So it does not say whether the target was damaged.
 
 ## Notch line and evasion point
 

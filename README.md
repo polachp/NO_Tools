@@ -46,6 +46,13 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 <IMG src="readme_content/ammocon.png"  alt="1.png"/>
 </details>
 
+### Missile and bomb counter with time to impact
+
+- The target camera counts the weapons launched by your own aircraft: missiles `M` on the left, bombs and glide bombs `B` on the right
+- Yellow = in flight, green = hit, red = missed; a result disappears after 3 s. As *hit* counts a direct hit: a missile that explodes beside its target is red, even if it destroys it
+- Beside the yellow number, seconds for the weapon that hits first: `12 ACT` until the radar of an `ARH` missile turns on, `8 TTG` until a missile hits, `21 TTI` until a bomb hits
+- The time is an estimate from the distance to the position of the target your side knows and from the closing speed. There is none without a target or its position, and in the first 3 s of a missile
+
 ### Hold SA button (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - SA is the game's own cockpit picture with contacts, radar pings and missiles. With a target selected, the target camera covers it. The button holds SA instead of the camera

@@ -48,6 +48,13 @@ Switch View from TV returns to the cockpit. Holding Switch View for 1 s opens th
 - The zoom is forgotten when you leave the cockpit view. It does not work while the full-screen map is open or the flight controls are blocked, for example in a pause.
 - With the setting `zoomOnBoresight` (off by default) the game narrows the view to 70 % when you look at the lead mark of a gun.
 
+## Target camera on the cockpit display
+
+- Its picture and texts are drawn into one texture of 360x240 (`TargetWindowRender`, canvas `TargetScreenCanvas`, *asset*). All aircraft use the same canvas, and every display shows the whole picture, only its size differs. So a place that is free in one aircraft is free in all.
+- Places of the texts in canvas units from the middle, y up (*asset*): name, range, altitude and speed at the left edge and pilot, heading and relative values at the right edge, all above 35; bearing at the left edge below -55.5; grid, mode and magnification at the right edge below -56; the turret box in the middle below -60. The edges between -55.5 and 35 are free. The boxes of the targets can be anywhere.
+- The canvas is created when you select a target for the first time and is destroyed with the aircraft (`TargetCam.SetTargetCam`). It is switched off under the landing camera.
+- About 3 s after the last target is gone the camera turns off (`TargetCam.camTimeout`).
+
 ## Movement of the view
 
 - **Inertia:** the head moves against the acceleration, like on a spring, up to 15 cm. The setting `cockpitCamInertia` (0.5) scales it; 0 turns it off.
