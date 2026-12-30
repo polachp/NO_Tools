@@ -10,7 +10,7 @@ Look here before reading the decompiled code of the game. If you find something 
 | [game/radar-and-warnings.md](game/radar-and-warnings.md) | Radar range and detection, lock, pings, jamming, datalink, what the game tells you and what it does not |
 | [game/hud-and-camera.md](game/hud-and-camera.md) | 3D and 2D HUD, camera modes, zoom and FOV, inertia, shake, head tracking |
 | [game/flight-effects.md](game/flight-effects.md) | G and blackout, angle of attack, gear, flaps and speed limits, fuel and terrain warnings |
-| [game/weapons-delivery.md](game/weapons-delivery.md) | `REL`, `ToF`, CCIP, bomb arming, laser, range cues, salvos |
+| [game/weapons-delivery.md](game/weapons-delivery.md) | `REL`, `ToF`, CCIP, bomb arming, laser, range cues, salvos, rearming and changing weapons |
 | [game/sound.md](game/sound.md) | Mixer groups, what plays where, volume parameters, filters |
 | [game/input.md](game/input.md) | Rewired, `UnityEngine.Input` and the Input System, which class reads what |
 
