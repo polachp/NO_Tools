@@ -136,6 +136,14 @@ The missiles flying at you, above the small map in the lower left of the HUD. Wo
 |---|---|---|---|
 | Large distance and type of the missile | `HUD Missiles - Enabled` | `true` | Shows the distance of the nearest missile in large text (red up to 5 km) with a tag of its type, and up to two further missiles in small lines below it, in the same way as the Cockpit RWR. Off brings back the game's own list (`MSL [ARH] 3.2km`), which shows all of them. Applies immediately. |
 
+## HUD: bombs
+
+The arming time of free-fall bombs, beside the game's time of fall. Works in both the legacy and the 3D HUD. Glide bombs keep the game's display.
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Show when a bomb is armed | `Bomb Arming - Enabled` | `true` | `ToF 6.2/8.0` = seconds of fall / seconds until the bomb is armed. Red when the bomb would hit before it is armed. Without a target the time counts from the release of the bomb to the point of impact, with a small reserve, and the mark and its line turn red too. With a target it is the game's time, and only this text turns red; the color also counts the release from the rack and, with more targets, the highest one, so it can be red with a number slightly above the arming time. Off brings back the game's text and colors. Applies immediately. |
+
 ## HUD: text and icon size
 
 | Option in F1 | Key in the cfg | Default | Description |

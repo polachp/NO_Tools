@@ -62,6 +62,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<string> mapPanelsLeft;
         public static ConfigEntry<string> mapPanelsRight;
         public static ConfigEntry<bool> hudMissilesEnabled;
+        public static ConfigEntry<bool> bombArmingEnabled;
         public static ConfigEntry<bool> hudScalingRangeEnabled;
         public static ConfigEntry<bool> customCursorEnabled;
         public static ConfigEntry<bool> escMenusEnabled;
@@ -288,6 +289,14 @@ namespace NO_Tactitools.Core {
                     "Above the small map: the distance of the nearest missile in large text with its type, and up to two more below it. Off: the game's own list, MSL [ARH] 3.2km.",
                     null,
                     InF1("HUD: incoming missiles", "Large distance and type of the missile")));
+            // HUD: bombs
+            bombArmingEnabled = Config.Bind("Bomb Arming",
+                "Bomb Arming - Enabled",
+                true,
+                new ConfigDescription(
+                    "ToF 6.2/8.0 = seconds of fall / seconds until the bomb is armed. Red: dropped now, it would hit before it is armed and not explode. Off: the game's own ToF.",
+                    null,
+                    InF1("HUD: bombs", "Show when a bomb is armed")));
             // HUD: text and icon size (HUD Scaling Range)
             hudScalingRangeEnabled = Config.Bind("HUD Scaling Range",
                 "HUD Scaling Range - Enabled",
@@ -497,6 +506,9 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(HudMissiles.PhysicalPatch));
             harmony.PatchAll(typeof(HudMissiles.LegacyPatch));
             harmony.PatchAll(typeof(HudMissiles.LegacyClearPatch));
+            // Bomb Arming (always patched: the option can change in flight)
+            harmony.PatchAll(typeof(BombArming.PhysicalPatch));
+            harmony.PatchAll(typeof(BombArming.LegacyPatch));
             // Patch HUD Scaling Range
             if (hudScalingRangeEnabled.Value) {
                 Log($"HUD Scaling Range is enabled, patching...");
