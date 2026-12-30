@@ -11,6 +11,7 @@ BepInEx 5 / Harmony mod for the game Nuclear Option. `README.md` describes the f
 - `tests/EscMenusCheck/`: compares the button paths of `EscMenuPaths.cs` with the asset files of the installed game (only reads them). Run it after changing them and after a game update.
 - `tests/PilotBreathCheck/`: simulates courses of G and checks the rhythm of `PilotBreathLogic.cs`, runs without Unity and the game. It prints the timeline of one pull.
 - `tests/DeliveryCounterCheck/`: simulates flights of missiles and bombs and checks the time shown by `DeliveryCounterLogic.cs` and the places of its fields, runs without Unity and the game.
+- `tests/HudMissilesCheck/`: checks the places of `HudMissilesLayout.cs` (incoming missiles above the small map), runs without Unity and the game.
 - `NO_Tools/assets/`: copied next to the DLL.
 - `docs/`: how the game works. Look there before reading the decompiled code, and correct or add there what you find out.
 - Decompiled game code, not in the repo, read-only: `C:/Development/NuclearOption/_dl/decomp/Assembly-CSharp.decompiled.cs`. Verify game member names there. Searching for strings in the DLL gives false results, because .NET metadata shares name endings (`selectSound` is stored as the end of `deselectSound`).
@@ -24,7 +25,7 @@ From the repo root:
 dotnet build NO_Tools/NO_Tools.csproj -c Release -p:OutputPath=bin/check/
 ```
 
-It resolves references from the installed game and writes only to `NO_Tools/bin/` and `NO_Tools/obj/` (both ignored by git). It must end with 0 errors. The automated tests are for the logic and the places of the Cockpit RWR (`dotnet run --project tests/CockpitRwrCheck`), for the rhythm of the pilot's breathing (`dotnet run --project tests/PilotBreathCheck`), for the times of the delivery counter (`dotnet run --project tests/DeliveryCounterCheck`) and for the button paths of Esc Closes Menus (`dotnet run --project tests/EscMenusCheck`); after changing them run the one that belongs to them, it must print `OK`.
+It resolves references from the installed game and writes only to `NO_Tools/bin/` and `NO_Tools/obj/` (both ignored by git). It must end with 0 errors. The automated tests are for the logic and the places of the Cockpit RWR (`dotnet run --project tests/CockpitRwrCheck`), for the rhythm of the pilot's breathing (`dotnet run --project tests/PilotBreathCheck`), for the places of the missiles on the HUD (`dotnet run --project tests/HudMissilesCheck`), for the times of the delivery counter (`dotnet run --project tests/DeliveryCounterCheck`) and for the button paths of Esc Closes Menus (`dotnet run --project tests/EscMenusCheck`); after changing them run the one that belongs to them, it must print `OK`.
 
 - Never leave out `-p:OutputPath`. The plain build deploys: it writes to `BepInEx/plugins/NO_TOOLS` in the game folder, and it fails while the game runs because the DLL is locked.
 - Do not redirect the output with `GameDirectory`; the references are resolved from it.

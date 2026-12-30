@@ -256,18 +256,7 @@ public static class CockpitRwr {
                 Logic.MissileRadius(distance));
             string seeker = missile.GetSeekerType();
             float size = Logic.SymbolSize(seeker, nearest) * _symbol;
-            MissileShape(seeker, Logic.MissileSymbol(seeker), at, size, size, 2.6f * _symbol, (nearest ? 16f : 12f) * _symbol, color);
-        }
-
-        // Filled shape with dark letters or hollow shape with colored letters.
-        private void MissileShape(string seeker, string text, Vector2 at, float width, float height, float line,
-            float textSize, Color color) {
-            void Fill(float inset, Color fill) => _layer.Lines.Fill(
-                Logic.MissileShape(seeker, width, height, inset).Select(c => at + new Vector2(c.x, c.y)).ToArray(), fill);
-            bool hollow = Logic.IsHollow(seeker);
-            Fill(0f, color);
-            if (hollow) Fill(line, Color.black);
-            _layer.Label(text, at, textSize, hollow ? color : Color.black, TextAlignmentOptions.Midline, true);
+            _layer.MissileShape(seeker, Logic.MissileSymbol(seeker), at, size, size, 2.6f * _symbol, (nearest ? 16f : 12f) * _symbol, color);
         }
 
         private void DrawMissileList(List<Missile> missiles, Func<Missile, float> distanceOf, ColorTheme theme) {
@@ -277,23 +266,16 @@ public static class CockpitRwr {
                 string seeker = missiles[i].GetSeekerType(), reading = UnitConverter.DistanceReading(distance);
                 if (i == 0) {
                     (float size, float y) = _at.DistanceAt(reading);
-                    (string number, string unit) = Logic.SplitReading(reading);
-                    _layer.Label($"{number}<size={Logic.UnitSize * 100f:F0}%>{unit}</size>", new Vector2(_at.MissileX, y), size,
-                        color, TextAlignmentOptions.MidlineLeft, true);
-                    float width = Logic.TagWidth(seeker, _at.TagText, _at.TagHeight);
-                    MissileShape(seeker, Logic.MissileTag(seeker), new Vector2(_at.TagX + width / 2f, _at.TagY), width,
-                        _at.TagHeight, 0.085f * _at.TagHeight, _at.TagText, color);
+                    _layer.NearestMissile(seeker, reading, new Vector2(_at.MissileX, y), size,
+                        new Vector2(_at.TagX, _at.TagY), _at.TagText, _at.TagHeight, color);
                 }
                 else {
-                    string text = Logic.MissileTag(seeker) + " " + reading;
+                    string text = Logic.OtherMissile(seeker, reading);
                     Label(text, new Vector2(_at.MissileX, _at.OtherY - (i - 1) * _at.OtherLine), _at.OtherText(i - 1, text),
                         color, TextAlignmentOptions.MidlineLeft);
                 }
             }
         }
-
-        private static Color MissileColor(ColorTheme theme, float distance) =>
-            distance <= Logic.CloseMissile ? theme.Alert : theme.Warning;
 
         private void DrawThreats(List<Missile> missiles, float now, ColorTheme theme) {
             _threats.RemoveAll(t => t.Emitter == null || t.Emitter.disabled || now - t.Time >= Logic.SymbolLife);
@@ -397,14 +379,17 @@ public static class CockpitRwr {
             _layer.Label(text, at, size, color, alignment);
     }
 
+    internal static Color MissileColor(ColorTheme theme, float distance) =>
+        distance <= Logic.CloseMissile ? theme.Alert : theme.Warning;
+
     // Lines with labels above them. A later layer covers the earlier ones.
     internal class Layer {
         public readonly LineGraphic Lines;
-        private readonly TextMeshProUGUI _reference;
+        private readonly TMP_Text _reference;
         private readonly List<TextMeshProUGUI> _labels = [];
         private int _usedLabels;
 
-        public Layer(GameObject page, TextMeshProUGUI reference) {
+        public Layer(GameObject page, TMP_Text reference) {
             _reference = reference;
             GameObject obj = new("Layer") { layer = page.layer };
             obj.AddComponent<RectTransform>().SetParent(page.transform, false);
@@ -439,6 +424,27 @@ public static class CockpitRwr {
                 _ => 0.5f
             }, 0.5f);
             label.rectTransform.anchoredPosition = at;
+        }
+
+        // Filled shape with dark letters or hollow shape with colored letters.
+        public void MissileShape(string seeker, string text, Vector2 at, float width, float height, float line,
+            float textSize, Color color) {
+            void Fill(float inset, Color fill) => Lines.Fill(
+                Logic.MissileShape(seeker, width, height, inset).Select(c => at + new Vector2(c.x, c.y)).ToArray(), fill);
+            bool hollow = Logic.IsHollow(seeker);
+            Fill(0f, color);
+            if (hollow) Fill(line, Color.black);
+            Label(text, at, textSize, hollow ? color : Color.black, TextAlignmentOptions.Midline, true);
+        }
+
+        // Large distance and the tag with the type. at, tagAt: left edge and middle of the line.
+        public void NearestMissile(string seeker, string reading, Vector2 at, float size, Vector2 tagAt, float tagText,
+            float tagHeight, Color color) {
+            (string number, string unit) = Logic.SplitReading(reading);
+            Label($"{number}<size={Logic.UnitSize * 100f:F0}%>{unit}</size>", at, size, color, TextAlignmentOptions.MidlineLeft, true);
+            float width = Logic.TagWidth(seeker, tagText, tagHeight);
+            MissileShape(seeker, Logic.MissileTag(seeker), tagAt + new Vector2(width / 2f, 0f), width, tagHeight,
+                0.085f * tagHeight, tagText, color);
         }
 
         private TextMeshProUGUI CreateLabel() {

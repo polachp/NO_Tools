@@ -61,6 +61,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> mapPanelsEnabled;
         public static ConfigEntry<string> mapPanelsLeft;
         public static ConfigEntry<string> mapPanelsRight;
+        public static ConfigEntry<bool> hudMissilesEnabled;
         public static ConfigEntry<bool> hudScalingRangeEnabled;
         public static ConfigEntry<bool> customCursorEnabled;
         public static ConfigEntry<bool> escMenusEnabled;
@@ -279,6 +280,14 @@ namespace NO_Tactitools.Core {
                     "Where the nose of the aircraft points, in the middle of the HUD. W (default) = a W as in the F/A-18, Game Default = the game's small cross.",
                     null,
                     InF1("HUD: gun cross and nose mark", "Nose mark")));
+            // HUD: incoming missiles
+            hudMissilesEnabled = Config.Bind("HUD Missiles",
+                "HUD Missiles - Enabled",
+                true,
+                new ConfigDescription(
+                    "Above the small map: the distance of the nearest missile in large text with its type, and up to two more below it. Off: the game's own list, MSL [ARH] 3.2km.",
+                    null,
+                    InF1("HUD: incoming missiles", "Large distance and type of the missile")));
             // HUD: text and icon size (HUD Scaling Range)
             hudScalingRangeEnabled = Config.Bind("HUD Scaling Range",
                 "HUD Scaling Range - Enabled",
@@ -484,6 +493,10 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(GunDotSight.LegacyNosePatch));
             harmony.PatchAll(typeof(GunDotSight.PhysicalNosePatch));
             gunDotSightCross.SettingChanged += (_, _) => GunDotSight.Apply();
+            // HUD Missiles (always patched: the option can change in flight)
+            harmony.PatchAll(typeof(HudMissiles.PhysicalPatch));
+            harmony.PatchAll(typeof(HudMissiles.LegacyPatch));
+            harmony.PatchAll(typeof(HudMissiles.LegacyClearPatch));
             // Patch HUD Scaling Range
             if (hudScalingRangeEnabled.Value) {
                 Log($"HUD Scaling Range is enabled, patching...");

@@ -128,6 +128,14 @@ Chooses the gun boresight cross and the nose mark in both the legacy and the 3D 
 | Gun cross size (%) | `Gun Dot Sight - Size` | `100` | Size of the circle and the thin cross in percent, 50–400; the line thickness scales with it. At `100` the circle is about 38 pixels wide at 1080p (grows with the resolution) with lines as thick as those of the pitch ladder without zoom; the thin cross is about 14 screen pixels at 1440p in the 3D HUD (grows with the resolution) and 14 pixels at any resolution in the legacy HUD. Applies immediately. |
 | Nose mark | `Gun Dot Sight - Nose Mark` | `W` | Mark of the aircraft's nose in the middle of the HUD: `W` = a W with a short line on each side (like the F/A-18 waterline symbol) in the primary HUD color, about 34 pixels wide at 1080p (grows with the resolution), `GameDefault` = the game's small cross. Applies immediately. |
 
+## HUD: incoming missiles
+
+The missiles flying at you, above the small map in the lower left of the HUD. Works in both the legacy and the 3D HUD, also without the Cockpit RWR.
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Large distance and type of the missile | `HUD Missiles - Enabled` | `true` | Shows the distance of the nearest missile in large text (red up to 5 km) with a tag of its type, and up to two further missiles in small lines below it, in the same way as the Cockpit RWR. Off brings back the game's own list (`MSL [ARH] 3.2km`), which shows all of them. Applies immediately. |
+
 ## HUD: text and icon size
 
 | Option in F1 | Key in the cfg | Default | Description |
