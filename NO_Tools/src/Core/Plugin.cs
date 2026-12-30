@@ -28,6 +28,7 @@ namespace NO_Tactitools.Core {
         public static RewiredInputConfig countermeasureControlsJammer;
         public static ConfigEntry<bool> weaponSwitcherEnabled;
         public static ConfigEntry<bool> ammoConIndicatorEnabled;
+        public static ConfigEntry<bool> deliveryCounterEnabled;
         public static RewiredInputConfig targetCamHoldSa;
         public static RewiredInputConfig weaponSwitcher0;
         public static RewiredInputConfig weaponSwitcher1;
@@ -138,6 +139,13 @@ namespace NO_Tactitools.Core {
                     "A green dot below the box of a target in the target camera when a weapon is already on its way to it, also one fired by somebody else. Restart the game to apply.",
                     null,
                     InF1("Target camera marks", "Dot on targets already under attack")));
+            deliveryCounterEnabled = Config.Bind("Delivery Counter",
+                "Delivery Counter - Enabled",
+                true,
+                new ConfigDescription(
+                    "The target camera counts your missiles (M, left) and bombs (B, right): yellow = in flight, green = hit or went off at its target, red = missed. Beside the yellow number, the seconds until the first one hits (TTG missile, TTI bomb) or its radar turns on (ACT).",
+                    null,
+                    InF1("Target camera marks", "Count my missiles and bombs, with time to impact")));
             // Weapon display in the cockpit (CM & Weapon Display)
             weaponDisplayEnabled = Config.Bind("CM & Weapon Display",
                 "CM & Weapon Display - Enabled",
@@ -420,6 +428,10 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(TargetCamRadar.InputPatch));
             harmony.PatchAll(typeof(TargetCamRadar.ResetPatch));
             harmony.PatchAll(typeof(TargetCamRadar.CamTogglePatch));
+            // Delivery Counter (always patched: the option can change while the game runs)
+            harmony.PatchAll(typeof(DeliveryCounter.LaunchPatch));
+            harmony.PatchAll(typeof(DeliveryCounter.DetonationPatch));
+            harmony.PatchAll(typeof(DeliveryCounter.ScreenPatch));
             // Patch Weapon Display
             if (weaponDisplayEnabled.Value) {
                 Log($"Weapon Display is enabled, patching...");

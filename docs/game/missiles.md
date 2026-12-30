@@ -64,6 +64,7 @@ The missile has no radar of its own. It uses the launcher's radar and its values
 - It can lose and find the target again, so its warning can go off and come back.
 - It lags behind a target that crosses faster than 30 to 45 m/s (`maxTargetSpeed`). It is meant for ground targets.
 - Flares and jammers have no effect.
+- While the seeker does not see the target, `Missile.targetID` is empty, although the weapon still flies to the last position. The same holds for bombs. With the other types an empty `targetID` means that the missile has lost its target (a laser missile can find it again).
 
 ## Others
 
@@ -89,6 +90,17 @@ Then you get:
 - colors: search is green to yellow, everything else yellow to red in the 3D HUD.
 
 The warning ends when the missile loses you or explodes.
+
+## Hit or explosion beside the target
+
+The missiles `IR`, `ARH`, `SARH` and `ARAD` have a proximity fuse (`MissileSeeker.proximityFuse`, *asset*). It sets them off at the point of their way nearest to a random part of the target (`ProxyFuse.ConditionsMet`). `IR` missiles go off up to 0.03 to 0.1 s of the target's flight before or behind it, more at a higher closing speed (*asset*); the others have no such error. The fuse works up to a quarter of a second of the missile's flight from the target, so an explosion by the fuse can still be a wide miss.
+
+What `Missile.RpcDetonate` tells:
+
+- `hitArmor`: a direct collision with something other than terrain or water. It is false after the proximity fuse, a blast at a set height and self-destruction.
+- `relativeUnit`: the missile's target, only within 200 m; `pos` is then the place of the explosion from it. A missile that has lost its target, for example to flares, has none.
+- `normal`: of length 1 after touching something or a blast at a set height, otherwise the velocity of the missile.
+- None of them says whether the target was damaged.
 
 ## Notch line and evasion point
 
