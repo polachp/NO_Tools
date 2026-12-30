@@ -21,8 +21,8 @@ Features are described only in the documents of each mod.
 | Mod | Where |
 |---|---|
 | NO_TOOLS (this repo) | [README](../README.md) features and installation, [CONFIG](../CONFIG.md) every setting and button, [CHANGELOG](../CHANGELOG.md) changes, [AGENTS](../AGENTS.md) code layout, build and pitfalls |
-| Better Targeting | `README.md`, `CONFIG.md` and `CHANGELOG.md` in its own repo (not public) |
-| Better Weapon Presets | `README.md` and `CHANGELOG.md` in [its repo](https://github.com/polachp/BetterWeaponPresets) |
+| NO_BetterTargeting | `README.md`, `CONFIG.md` and `CHANGELOG.md` in its own repo (not public) |
+| NO_BetterWeaponPresets | `README.md` and `CHANGELOG.md` in [its repo](https://github.com/polachp/NO_BetterWeaponPresets) |
 
 ## Other
 
