@@ -81,7 +81,7 @@ Missiles, rockets, bombs and fixed guns do not fire until the gear is fully up (
 
 ## Rearming and changing weapons
 
-**The same weapons again:** stand still near a friendly rearmer and wait. Nothing has to be pressed.
+**The same weapons again:** stand still near a friendly rearmer and wait. Nothing has to be pressed. Range and capacity of each are in [airbases-and-logistics.md](airbases-and-logistics.md#rearming-and-refueling).
 
 - You must be at 1 m/s or slower and at most 1 m above the ground, inside the range of the rearmer. `Unit.SearchForRearm` lets you pass up to 25 m/s, but `RearmMissionController.TryGetRearmer` then refuses anything except a ship above 1 m/s. With more rearmers in range, the one with the most capacity left is used.
 - The game starts looking after you launch a missile or bomb, use a flare or chaff, or when a gun falls below its rearm level (`Unit.RequestRearm`). It tries every 5 s until all weapons are full, so a partial refill continues by itself.
@@ -102,5 +102,5 @@ Missiles, rockets, bombs and fixed guns do not fire until the gear is fully up (
 
 - How far a bomb dropped at `REL` 0 lands from the target.
 - The minimum heights in flight, and how much the steering of the bomb changes the time of its fall.
-- The range and capacity of each rearmer and the rearm level of each gun (asset values).
+- The rearm level of each gun (asset value).
 - Rearming and returning the aircraft were read in the code, not tried in the game.
