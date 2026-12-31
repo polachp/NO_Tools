@@ -104,9 +104,9 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 ### HUD: incoming missiles
 
-- The missiles flying at you are shown above the small map as on the [Cockpit RWR](#cockpit-rwr), in place of the game's text (`MSL [ARH] 3.2km`): the distance of the nearest one in large text, red up to 5 km, with a tag of its type (oval `IR`, filled hexagon `ARH`, hollow hexagon `SARH`, rectangle `OPT` or any other). Up to two further missiles are small lines below it (`IR 4.8km`)
+- The missiles flying at you are shown above the small map, aligned with its right edge, as on the [Cockpit RWR](#cockpit-rwr), in place of the game's text (`MSL [ARH] 3.2km`): the distance of the nearest one in large text, red up to 5 km, with a tag of its type (oval `IR`, filled hexagon `ARH`, hollow hexagon `SARH`, rectangle `OPT` or any other). Up to two further missiles are small lines below it (`IR 4.8km`)
 - Only the missiles the game lists there itself. The notch box on the HUD, the lines on the map and the sounds stay
-- Works in both the legacy HUD and the 3D HUD, where it follows the game's *HMD/HUD Text Scaling*
+- Works in both the legacy HUD and the 3D HUD, where it follows the game's *HMD/HUD Text Scaling*. It has no glow, unlike the other texts of the 3D HUD
 
 ### HUD: arming time of bombs
 

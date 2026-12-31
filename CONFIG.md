@@ -130,7 +130,7 @@ Chooses the gun boresight cross and the nose mark in both the legacy and the 3D 
 
 ## HUD: incoming missiles
 
-The missiles flying at you, above the small map in the lower left of the HUD. Works in both the legacy and the 3D HUD, also without the Cockpit RWR.
+The missiles flying at you, above the small map in the lower left of the HUD, aligned with the right edge of the map and without the glow of the 3D HUD. A long reading is never wider than the map: it gets smaller from about 135 % text scaling. Works in both the legacy and the 3D HUD, also without the Cockpit RWR.
 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
