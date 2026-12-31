@@ -65,6 +65,12 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Direct-select weapon slots via dedicated buttons (0–5)
 - Slot order is based on the order weapons are first shown on the loadout screen
 
+### Laser rockets only at lased targets
+
+- With several targets selected, one press fires laser rockets (AGR-18, AGR-24) only at the targets lased at that moment, by you or by an ally. The game fires one at every selected target, although an aircraft lases only the first 1 to 4 of them
+- If none of them is lased, nothing is fired. With one selected target and with other weapons nothing changes
+- The mod LaserRocketFix is not needed and must not run together with this option: both change the same part of the game
+
 ### 💥 Flares and jammer buttons (Uses [new bindings](#how-to-setup-the-mod-to-use-your-peripherals))
 
 - Can be assigned to any peripheral button

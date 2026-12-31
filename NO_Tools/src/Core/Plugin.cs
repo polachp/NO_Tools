@@ -27,6 +27,7 @@ namespace NO_Tactitools.Core {
         public static RewiredInputConfig countermeasureControlsFlare;
         public static RewiredInputConfig countermeasureControlsJammer;
         public static ConfigEntry<bool> weaponSwitcherEnabled;
+        public static ConfigEntry<bool> laserSalvoEnabled;
         public static ConfigEntry<bool> ammoConIndicatorEnabled;
         public static ConfigEntry<bool> deliveryCounterEnabled;
         public static RewiredInputConfig targetCamHoldSa;
@@ -128,6 +129,14 @@ namespace NO_Tactitools.Core {
             weaponSwitcher3 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 3", "Weapon slot buttons", "Slot 3 button", "Selects weapon slot 3. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
             weaponSwitcher4 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 4", "Weapon slot buttons", "Slot 4 button", "Selects weapon slot 4. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
             weaponSwitcher5 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 5", "Weapon slot buttons", "Slot 5 button", "Selects weapon slot 5. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
+            // Laser rockets
+            laserSalvoEnabled = Config.Bind("Laser Salvo",
+                "Laser Salvo - Enabled",
+                true,
+                new ConfigDescription(
+                    "With several targets selected, laser rockets are fired only at those lased by you or an ally at that moment, and none if no target is lased. Off: one rocket at every selected target, as in the game. Turn off the mod LaserRocketFix, it changes the same thing.",
+                    null,
+                    InF1("Laser rockets", "Fire only at lased targets")));
             // Target camera and SA
             foreach (string part in new[] { "Controller Name", "Button Index", "Input" })
                 RenameSetting(Config, "Target Camera", "Target Camera - Toggle Radar - " + part, "Target Camera", "Target Camera - Hold SA - " + part);
@@ -432,6 +441,8 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(F1Input.TextFieldPatch));
             harmony.PatchAll(typeof(F1Input.GameTextFieldPatch));
             harmony.PatchAll(typeof(F1Input.DirectReadsPatch));
+            // Laser Salvo (always patched: the option can change in flight)
+            harmony.PatchAll(typeof(LaserSalvo));
             // COCKPIT DISPLAY PATCHES
             // Target Camera / SA hold (does nothing until its button is pressed)
             harmony.PatchAll(typeof(TargetCamRadar.InputPatch));
