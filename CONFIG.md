@@ -58,6 +58,12 @@ Controls distinguish a **short press** from a **long press / hold**. The length 
 | One button per slot | `Advanced Slot Selection - Enabled` | `true` | Turns on the buttons below, which select a weapon slot directly. Restart the game to apply. |
 | Slot 0 button to Slot 5 button | `Advanced Slot Selection - Slot 0…5 - …` | – | Selects slot 0–5. Slot order follows the loadout screen. |
 
+## Laser rockets
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Fire only at lased targets | `Laser Salvo - Enabled` | `true` | With several targets selected, one press fires laser rockets (AGR-18, AGR-24) only at the targets lased at that moment, by you or by an ally, in list order. If none is lased, nothing is fired. With one selected target the rocket is fired as in the game, lased or not. Off = one rocket at every selected target, as in the game. Applies immediately. The mod LaserRocketFix changes the same part of the game, so do not run it together with this option. |
+
 ## Target camera and SA
 
 | Option in F1 | Key in the cfg | Default | Description |

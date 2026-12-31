@@ -29,6 +29,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - Helmet: the engines and the airflow (wind, airbrake, high angle of attack) of your own aircraft are quieter in the cockpit view, *Engine and wind volume (%)* (50 % by default, 100 % = as in the game; it takes over the value of `Helmet - Engine Volume`), and *Muffled engines and wind* (off by default) also damps their high tones; warnings, voices, weapons and all other sounds do not change
 - *Hold SA button* (unbound by default): holds the game's picture with contacts, radar pings and missiles on the cockpit display instead of the target camera, with the label `SA HOLD`, until the next press
 - *Count my missiles and bombs, with time to impact*: the Delivery Checker of NOTT is back in the target camera (yellow = in flight, green = hit, red = missed), now with the seconds until the first missile (`TTG`) or bomb (`TTI`) hits or until the missile's radar turns on (`ACT`). A missile set off by its proximity fuse right at its target is now a hit, an unarmed weapon never is. Glide bombs count as bombs, and a weapon is no longer marked as missed after 120 s of flight
+- *Fire only at lased targets*: with several targets selected, laser rockets (AGR-18, AGR-24) are fired only at the targets lased at that moment by you or an ally, not at every selected one; none if no target is lased. It replaces the mod LaserRocketFix, do not run both
 - Flares/Jammer buttons deploy while held, like the game's own *Countermeasures* button
 
 ### Changed

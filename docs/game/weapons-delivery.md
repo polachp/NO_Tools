@@ -73,6 +73,7 @@ The hint shows the first problem in this order: `OUT OF RANGE`, `TOO CLOSE`, `OU
 
 - The first target in the list is the current one. Guns, CCIP lead and the sling hook use only that one.
 - One press with missiles or bombs fires one weapon at each selected target in list order (`WeaponManager.SalvoFire`). When there are fewer weapons, the last targets get none.
+- The game does the same with laser rockets, also at targets nobody lases (`FactionHQ.IsTargetLased`). The NO_TOOLS option *Fire only at lased targets* (`LaserSalvo.cs`) leaves those out when the salvo starts; an empty list ends the salvo at once.
 - Turrets, jamming pods and lasers take target 1, 2, 3 in turn.
 
 ## Safety
