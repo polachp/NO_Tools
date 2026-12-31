@@ -439,11 +439,11 @@ public static class CockpitRwr {
             Label(text, at, textSize, hollow ? color : Color.black, TextAlignmentOptions.Midline, true);
         }
 
-        // Large distance and the tag with the type. at, tagAt: left edge and middle of the line.
+        // Large distance and the tag with the type. at, tagAt: left edge (at: right edge with MidlineRight) and middle of the line.
         public void NearestMissile(string seeker, string reading, Vector2 at, float size, Vector2 tagAt, float tagText,
-            float tagHeight, Color color) {
+            float tagHeight, Color color, TextAlignmentOptions alignment = TextAlignmentOptions.MidlineLeft) {
             (string number, string unit) = Logic.SplitReading(reading);
-            Label($"{number}<size={Logic.UnitSize * 100f:F0}%>{unit}</size>", at, size, color, TextAlignmentOptions.MidlineLeft, true);
+            Label($"{number}<size={Logic.UnitSize * 100f:F0}%>{unit}</size>", at, size, color, alignment, true);
             float width = Logic.TagWidth(seeker, tagText, tagHeight);
             MissileShape(seeker, Logic.MissileTag(seeker), tagAt + new Vector2(width / 2f, 0f), width, tagHeight,
                 0.085f * tagHeight, tagText, color);
