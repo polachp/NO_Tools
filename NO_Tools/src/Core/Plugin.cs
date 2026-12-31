@@ -67,6 +67,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> hudScalingRangeEnabled;
         public static ConfigEntry<bool> customCursorEnabled;
         public static ConfigEntry<bool> escMenusEnabled;
+        public static ConfigEntry<bool> missionSearchEnabled;
         public static ConfigEntry<bool> pilotBreathEnabled;
         public static ConfigEntry<int> pilotBreathVolume;
         public static ConfigEntry<int> pilotBreathMinG;
@@ -385,6 +386,13 @@ namespace NO_Tactitools.Core {
                     "Esc works as the Back, Close or Cancel button of the open menu, one step per press.",
                     null,
                     InF1("Menus and chat", "Esc goes back in menus")));
+            missionSearchEnabled = Config.Bind("Mission Search",
+                "Mission Search - Enabled",
+                true,
+                new ConfigDescription(
+                    "Adds a field above the tags of the mission selection that shows only missions with the typed text in their name or description. Esc in the field clears it. A change applies when you open single player or multiplayer again.",
+                    null,
+                    InF1("Menus and chat", "Search field in the mission selection")));
             chatSize = Config.Bind("Chat",
                 "Chat - Size",
                 100,
@@ -436,6 +444,9 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(EscMenus.PausePatch));
             harmony.PatchAll(typeof(EscMenus.AircraftSelectionPatch));
             harmony.PatchAll(typeof(EscMenus.KeyBindingPatch));
+            // Mission Search (always patched: the option can change while the game runs)
+            harmony.PatchAll(typeof(UI.MissionSearch.FilterPatch));
+            harmony.PatchAll(typeof(UI.MissionSearch.PanelPatch));
             // No game input from the F1 window (always on)
             harmony.PatchAll(typeof(F1Input.FocusPatch));
             harmony.PatchAll(typeof(F1Input.TextFieldPatch));

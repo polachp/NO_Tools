@@ -147,6 +147,13 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Control bindings and Tobii settings: Esc cancels waiting for a key or closes the open window, then closes the screen like `Done`
 - The game still handles Esc itself in the pause menu, aircraft selection, chat, camera panel and on the full-screen map. Esc does nothing in the first screen of the main menu, on loading screens and in windows with only an `OK` button. The mission editor, including its menu for a new or saved mission, stays as it is
 
+### Search field in the mission selection
+
+- A field above the tags narrows the list, while you type, to missions with the text in their name or description; upper and lower case are the same
+- It works together with the open tab and the selected tags, and the numbers at the tags count only the missions shown. The text stays when you change the tab
+- Esc in the field clears it
+- In single player and in the mission selection of a new multiplayer lobby
+
 ### No game input from the F1 window
 
 - While the Configuration Manager window (F1) is open, the mouse controls only that window: no zoom, clicks or view movement in the game. The keyboard is kept from the game only while you type in a text field of the window; the search box has the keyboard right after opening

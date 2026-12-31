@@ -6,7 +6,7 @@ BepInEx 5 / Harmony mod for the game Nuclear Option. `README.md` describes the f
 
 - `NO_Tools/NO_Tools.csproj`: the mod. The root namespace is still `NO_Tactitools`.
 - `NO_Tools/src/Core/`: `Plugin.cs` (config entries, patch registration), `InputCatcher.cs` (controller input, short/long press), `GameBindings.cs` and `UIBindings.cs` (access to game objects and UI), `TraverseUtils.cs` (`TraverseCache`).
-- `NO_Tools/src/Controls/`, `NO_Tools/src/UI/{HUD,MFD}/`, `NO_Tools/src/UI/CustomCursor.cs`: one file per feature.
+- `NO_Tools/src/Controls/`, `NO_Tools/src/UI/{HUD,MFD}/`, `NO_Tools/src/UI/CustomCursor.cs`, `NO_Tools/src/UI/MissionSearch.cs`: one file per feature.
 - `tests/CockpitRwrCheck/`: console check of `CockpitRwrLogic.cs` and `CockpitRwrLayout.cs`, runs without Unity. It also compares the places with the asset files of the installed game (only reads them): the panels exist, and every part of the page is whole on one glass and not stretched, so run it after a game update too.
 - `tests/EscMenusCheck/`: compares the button paths of `EscMenuPaths.cs` with the asset files of the installed game (only reads them). Run it after changing them and after a game update.
 - `tests/PilotBreathCheck/`: simulates courses of G and checks the rhythm of `PilotBreathLogic.cs`, runs without Unity and the game. It prints the timeline of one pull.
