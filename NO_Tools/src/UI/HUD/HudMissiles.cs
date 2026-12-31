@@ -17,6 +17,7 @@ namespace NO_Tactitools.UI.HUD;
 
 public static class HudMissiles {
     private const float Font3D = 0.1f; // units of a TextMeshPro object / its font size
+    private const float BoldGrowth = 7.4f; // about as bold as on the Cockpit RWR; 27.75 = the game's material, unreadable
     private const float LegacyGap = 16f; // from the map to the game's list, in canvas units
 
     private static readonly TraverseCache<PhysicalThreatDisplayOverlay, List<PhysicalThreatItem>> _threats = new("activeThreats");
@@ -133,7 +134,10 @@ public static class HudMissiles {
         public Display(Transform parent, TMP_Text reference) {
             Root = new GameObject("NO_HudMissiles") { layer = parent.gameObject.layer };
             Root.AddComponent<RectTransform>().SetParent(parent, false);
-            _layer = new CockpitRwr.Layer(Root, reference);
+            // Bold text grows by a part of the font's distance field, which is much wider in the HUD font than in the cockpit one.
+            Material material = new(reference.fontSharedMaterial);
+            material.SetFloat("_WeightBold", BoldGrowth / material.GetFloat("_GradientScale"));
+            _layer = new CockpitRwr.Layer(Root, reference, material);
         }
 
         public void Hide() {

@@ -29,6 +29,8 @@ Game build 0.35.4. Values are code defaults unless marked *asset*.
 - 3D HUD: the threat list (`MSL [ARH] 3.2km`, `PhysicalThreatDisplayOverlay`) starts 15 % of the map's width from its left edge, 2 HUD units above it, and grows up by 2.2 units a line, the locked and nearest missile at the bottom. The font size 18 is 1.8 units, one unit about 11.6 pixels at 1080p (*asset*, *calculated*). It is placed again only when the settings are applied.
 - 2D HUD: `ThreatList` with a `ThreatItem` per missile. Both also run in 3D mode: they play the alarms and draw the lines on the map, only their text is hidden.
 
+**Font of the HUD:** `Brass Mono Glow HUD` has a distance field 36 pixels wide at a font size of 48, the font of the cockpit displays 10 at 63, and both have the same `_WeightBold` of 0.75 (*asset*). Bold text of the HUD font therefore swells into blobs; the game's own threat list uses normal weight. A copy of the material with about 0.2 looks as bold as in the cockpit (*calculated*). Black is not drawn as black in the 3D HUD: the outside shows through it, with the glow added.
+
 **Jamming** distorts the icons in both HUDs (`CombatHUD.jamAccumulation`).
 
 ## Camera modes

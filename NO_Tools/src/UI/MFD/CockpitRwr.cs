@@ -386,11 +386,13 @@ public static class CockpitRwr {
     internal class Layer {
         public readonly LineGraphic Lines;
         private readonly TMP_Text _reference;
+        private readonly Material _material;
         private readonly List<TextMeshProUGUI> _labels = [];
         private int _usedLabels;
 
-        public Layer(GameObject page, TMP_Text reference) {
+        public Layer(GameObject page, TMP_Text reference, Material material = null) {
             _reference = reference;
+            _material = material != null ? material : reference.fontSharedMaterial;
             GameObject obj = new("Layer") { layer = page.layer };
             obj.AddComponent<RectTransform>().SetParent(page.transform, false);
             Lines = obj.AddComponent<LineGraphic>();
@@ -452,7 +454,7 @@ public static class CockpitRwr {
             obj.AddComponent<RectTransform>().SetParent(Lines.transform, false);
             TextMeshProUGUI label = obj.AddComponent<TextMeshProUGUI>();
             label.font = _reference.font;
-            label.fontSharedMaterial = _reference.fontSharedMaterial;
+            label.fontSharedMaterial = _material;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Overflow;
             label.raycastTarget = false;
