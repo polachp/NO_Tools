@@ -201,7 +201,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Automatically hides after the specified duration for uncluttered gameplay
 - Can be setup to only be shown once when the airframe starts
 - Can have its own position on the cockpit display
-- The display of the weapons on the helmet sight (top right corner of the screen) moved to the mod [NO_BetterWeaponControls](https://github.com/polachp/NO_BetterWeaponControls)
+- The display of the weapons on the helmet sight (top right corner of the screen) moved to a separate mod that is not published yet
 <details>
 <summary>Screenshots :</summary>
 <IMG src="readme_content/loadout1.png"  alt="1.png"/>

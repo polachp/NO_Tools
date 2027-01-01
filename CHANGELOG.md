@@ -46,7 +46,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - 3D HUD loading screen (`[VeryLongAndVeryCoolAppName` with a bar) no longer stays on the HUD when the boot sequence was skipped; it is hidden once airborne
 
 ### Removed
-- Loadout preview on the helmet sight, with the options *On the helmet sight instead* and *Keep the active weapon visible*, and those for its frame and background: the display moved to the mod [NO_BetterWeaponControls](https://github.com/polachp/NO_BetterWeaponControls). Who had it on the helmet sight has the preview turned off once; *Show all weapons after a weapon change* turns it on for the cockpit display. That one and *Own position* stay
+- Loadout preview on the helmet sight, with the options *On the helmet sight instead* and *Keep the active weapon visible*, and those for its frame and background: the display moved to a separate mod that is not published yet. Who had it on the helmet sight has the preview turned off once; *Show all weapons after a weapon change* turns it on for the cockpit display. That one and *Own position* stay
 - Interception Vector
 - ILS widget, Bank indicator, Slip/Skid indicator
 - MFD color customization
