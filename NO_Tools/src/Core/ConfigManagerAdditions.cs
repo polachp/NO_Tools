@@ -36,11 +36,12 @@ public class RewiredInputConfig {
 
     private bool _wasBound = false;
 
-    public RewiredInputConfig(ConfigFile config, string section, string featureName, string category, string name, string description) {
+    public RewiredInputConfig(ConfigFile config, string section, string featureName, string category, string name, string description, bool inF1 = true) {
         ControllerName = config.Bind(section, $"{featureName} - Controller Name", "", new ConfigDescription("Name of the peripheral", null, new ConfigurationManagerAttributes { Browsable = false }));
         ButtonIndex = config.Bind(section, $"{featureName} - Button Index", -1, new ConfigDescription("Index of the button", null, new ConfigurationManagerAttributes { Browsable = false }));
         Name = name;
         ConfigurationManagerAttributes attributes = Plugin.InF1(category, name);
+        attributes.Browsable = inF1;
         attributes.CustomDrawer = RewiredConfigManager.RewiredButtonDrawer;
         attributes.ControllerName = ControllerName;
         attributes.ButtonIndex = ButtonIndex;

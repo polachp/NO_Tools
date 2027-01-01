@@ -2,6 +2,7 @@ using System;
 using HarmonyLib;
 using UnityEngine;
 using NO_Tactitools.Core;
+using NO_Tactitools.UI.HUD;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine.UI;
@@ -34,9 +35,11 @@ public class LoadoutPreviewComponent {
             InternalState.loadoutPreview = null;
             InternalState.neverShown = newAircraft;
             if (newAircraft || !Plugin.loadoutPreviewEnabled.Value) InternalState.needsUpdate = false;
-            if (!Plugin.loadoutPreviewEnabled.Value
-                || GameBindings.Player.Aircraft.GetAircraft(silent: true) == null
-                || UIBindings.Game.GetTacScreenTransform(silent: true) == null) return;
+            bool on = Plugin.loadoutPreviewEnabled.Value
+                && GameBindings.Player.Aircraft.GetAircraft(silent: true) != null
+                && UIBindings.Game.GetTacScreenTransform(silent: true) != null;
+            HelmetLoadout.Apply(newAircraft, on && Plugin.loadoutPreviewSendToHMD.Value);
+            if (!on || Plugin.loadoutPreviewSendToHMD.Value) return;
             LogicEngine.Init();
             DisplayEngine.Init();
         }
@@ -51,13 +54,7 @@ public class LoadoutPreviewComponent {
             InternalState.weaponStations.Clear();
             InternalState.displayDuration = Plugin.loadoutPreviewDuration.Value;
             InternalState.onlyShowOnBoot = Plugin.loadoutPreviewOnlyShowOnBoot.Value;
-            InternalState.sendToHMD = Plugin.loadoutPreviewSendToHMD.Value;
-            InternalState.hmdShowBorders = Plugin.loadoutPreviewHMDShowBorders.Value;
             InternalState.manualPlacement = Plugin.loadoutPreviewManualPlacement.Value;
-            InternalState.horizontalOffset = Plugin.loadoutPreviewPositionX.Value;
-            InternalState.verticalOffset = Plugin.loadoutPreviewPositionY.Value;
-            InternalState.backgroundTransparency = Plugin.loadoutPreviewBackgroundTransparency.Value;
-            InternalState.textAndBorderTransparency = Plugin.loadoutPreviewTextAndBorderTransparency.Value;
             
             string platformName = GameBindings.Player.Aircraft.GetPlatformName();
             InternalState.isAircraftRecognized = AircraftRecognition.IsAircraftRecognized(platformName);
@@ -116,13 +113,7 @@ public class LoadoutPreviewComponent {
         public static bool neverShown = true;
         public static List<WeaponStationInfo> weaponStations = [];
         public static LoadoutPreview loadoutPreview;
-        public static bool sendToHMD = false;
-        public static bool hmdShowBorders = true;
         public static bool manualPlacement = false;
-        public static int horizontalOffset = 0;
-        public static int verticalOffset = 0;
-        public static float backgroundTransparency = 0.6f;
-        public static float textAndBorderTransparency = 0.9f;
         public static bool hasStations = true;
         public static bool isAircraftRecognized = true;
         public static float displayDuration = 1f;
@@ -150,8 +141,7 @@ public class LoadoutPreviewComponent {
                 "FastBomber1" or
                 "FQ-106 Kestrel" or
                 "MiG-15" or
-                "F-16M King Viper" or
-                "HMD" => true,
+                "F-16M King Viper" => true,
                 _ => false
             };
         }
@@ -160,10 +150,9 @@ public class LoadoutPreviewComponent {
     static class DisplayEngine {
         static public void Init() {
             if (InternalState.hasStations && InternalState.isAircraftRecognized) {
-                // On the helmet sight the preview makes them transparent.
                 InternalState.mainColor = Color.green;
                 InternalState.textColor = Color.green;
-                InternalState.loadoutPreview = new LoadoutPreview(sendToHMD: InternalState.sendToHMD);
+                InternalState.loadoutPreview = new LoadoutPreview();
                 InternalState.loadoutPreview.SetActive(InternalState.needsUpdate);
                 Plugin.Log("[LP] Loadout Preview initialized.");
             }
@@ -183,7 +172,7 @@ public class LoadoutPreviewComponent {
             InternalState.loadoutPreview.SetActive(true);
             for (int i = 0; i < InternalState.weaponStations.Count; i++) {
                 InternalState.loadoutPreview.stationLabels[i].SetColor(
-                    (InternalState.weaponStations[i].ammo == 0) ? Color.red : InternalState.sendToHMD ? Color.green : InternalState.textColor);
+                    (InternalState.weaponStations[i].ammo == 0) ? Color.red : InternalState.textColor);
             }
             for (int i = 0; i < InternalState.weaponStations.Count; i++) {
                 InternalState.WeaponStationInfo ws = InternalState.weaponStations[i];
@@ -213,19 +202,11 @@ public class LoadoutPreviewComponent {
         public float horizontalOffset = 0;
         public float padding = 0;
         public int fontSize = 34;
-        public LoadoutPreview(bool sendToHMD = false) {
+        public LoadoutPreview() {
             maxLabelWidth = 0;
             List<InternalState.WeaponStationInfo> weaponStations = InternalState.weaponStations;
-            string platformName;
-            Transform parentTransform;
-            if (!sendToHMD) {
-                parentTransform = UIBindings.Game.GetTacScreenTransform();
-                platformName = GameBindings.Player.Aircraft.GetPlatformName();
-            }
-            else {
-                parentTransform = UIBindings.Game.GetCombatHUDTransform();
-                platformName = "HMD";
-            }
+            string platformName = GameBindings.Player.Aircraft.GetPlatformName();
+            Transform parentTransform = UIBindings.Game.GetTacScreenTransform();
             
             // Create container GameObject to hold all LoadoutPreview elements
             containerObject = new GameObject("i_lp_LoadoutPreviewContainer");
@@ -301,11 +282,6 @@ public class LoadoutPreviewComponent {
                 case "F-16M King Viper":
                     verticalOffset = 80;
                     break;
-                case "HMD":
-                    horizontalOffset = 0;
-                    verticalOffset = 0;
-                    fontSize = 14;
-                    break;
                 default:
                     break;
             }
@@ -313,14 +289,6 @@ public class LoadoutPreviewComponent {
 
             Color backgroundColor = Color.black;
             int border = 2;
-            if (sendToHMD) {
-                InternalState.mainColor = new(0f, 1f, 0f, InternalState.textAndBorderTransparency);
-                InternalState.textColor = new(0f, 1f, 0f, InternalState.textAndBorderTransparency);
-                backgroundColor = new(0f, 0f, 0f, InternalState.backgroundTransparency);
-                if (!InternalState.hmdShowBorders) {
-                    border = 0;
-                }
-            }
             // Create background rectangle
             borderRect = new(
                 "i_lp_LoadoutPreviewBorder",
@@ -358,34 +326,6 @@ public class LoadoutPreviewComponent {
             padding = (fontSize + 6) / 4;
             float rectHalfWidth = maxLabelWidth / 2f;
             float rectHalfHeight = weaponStations.Count / 2f * (fontSize + 6);
-            if (sendToHMD) {
-                if (InternalState.manualPlacement) {
-                    horizontalOffset += InternalState.horizontalOffset;
-                    verticalOffset += InternalState.verticalOffset;
-                }
-                else {
-                    if (!WeaponDisplayComponent.HidesWeaponPanel) {
-                        // The new way to punctually directly reflect elements
-                        GameObject topRightPanel = new TraverseCache<CombatHUD, GameObject>("topRightPanel").GetValue(UIBindings.Game.GetCombatHUDComponent());
-                        GameObject powerPanel = topRightPanel.transform.Find("PowerPanel").gameObject;
-                        horizontalOffset = 
-                            topRightPanel.transform.localPosition.x 
-                            - rectHalfWidth - border * 2 - padding;
-                        verticalOffset = 
-                            topRightPanel.transform.localPosition.y
-                            - rectHalfHeight - border - padding
-                            - 170;
-                        if (GameBindings.Player.Aircraft.Countermeasures.HasJammer() || powerPanel.activeSelf) {
-                            Plugin.Log("[LP] Adjusting Loadout Preview position to avoid jammer display overlap.");
-                            verticalOffset -= 40;
-                        }
-                    }
-                    else {
-                        horizontalOffset = (1920 / 2) - rectHalfWidth - border - padding;
-                        verticalOffset = (1080 / 2) - rectHalfHeight - border - padding;
-                    }
-                }
-            }
             // Center labels based on max width
             UpdateLabelPositions();
             // Set background size
@@ -435,13 +375,13 @@ public class LoadoutPreviewComponent {
     // INIT AND REFRESH LOOP
     [HarmonyPatch(typeof(TacScreen), "Initialize")]
     public static class OnPlatformStart {
-        // After the one of the weapon display, which is registered first and can hide the game's weapon panel.
         static void Postfix() => Apply(newAircraft: true);
     }
 
     [HarmonyPatch(typeof(TacScreen), "Update")]
     public static class OnPlatformUpdate {
         static void Postfix() {
+            HelmetLoadout.Update();
             if (InternalState.loadoutPreview == null) return;
             LogicEngine.Update();
             DisplayEngine.Update();

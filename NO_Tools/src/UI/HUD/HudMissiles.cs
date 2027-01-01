@@ -106,10 +106,16 @@ public static class HudMissiles {
     private static void Create(Transform parent, TMP_Text reference) {
         _root = new GameObject("NO_HudMissiles") { layer = parent.gameObject.layer };
         _root.AddComponent<RectTransform>().SetParent(parent, false);
+        Material material = ReadableMaterial(ref reference);
+        _layer = new CockpitRwr.Layer(_root, reference, material);
+    }
+
+    // For text on the flat canvas, without glow and in the full color. Changes the reference to a text with the right font.
+    internal static Material ReadableMaterial(ref TMP_Text reference) {
         TMP_Text display = CockpitRwr.DisplayText;
-        if (display != null) { // its material has the full color and no glow
-            _layer = new CockpitRwr.Layer(_root, display, display.font.material);
-            return;
+        if (display != null) {
+            reference = display;
+            return display.font.material;
         }
         // Without a cockpit display the HUD font.
         // The font's own material: those of the game's HUD texts only add light, so the dark letters in the tag would not show.
@@ -122,7 +128,7 @@ public static class HudMissiles {
         material.SetFloat("_Sharpness", 0f);
         // Bold text grows by a part of the font's distance field, which is much wider in the HUD font than in the cockpit one.
         material.SetFloat("_WeightBold", BoldGrowth / material.GetFloat("_GradientScale"));
-        _layer = new CockpitRwr.Layer(_root, reference, material);
+        return material;
     }
 
     private static void DrawPlate(string seeker, string reading, float y) {

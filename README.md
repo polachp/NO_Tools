@@ -63,6 +63,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 - Can be assigned to any peripheral button
 - Direct-select weapon slots via dedicated buttons (0–5)
+- Off by default and set up only in the cfg file ([CONFIG.md](CONFIG.md#weapon-slot-buttons)), not in the F1 window, where they were easy to confuse with the separate mod NO_BetterWeaponControls: a button bound in both mods would do both things
 - Slot order is based on the order weapons are first shown on the loadout screen
 
 ### Laser rockets only at lased targets
@@ -200,9 +201,10 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Automatically hides after the specified duration for uncluttered gameplay
 - Can be setup to only be shown once when the airframe starts
 - Can be setup to display on the helmet sight (HMD) instead of the cockpit display
-  - By default if the vanilla weapon panel is present, the loadout preview will follow its position
-  - By default if the vanilla weapon panel is not present, the loadout preview will stay in the top right corner
-  - The loadout preview's position is overridable with settings in Config Manager if you don't like the default behaviour
+  - One small line in the top right corner of the screen always shows the active weapon and its remaining count (`AGM-48  6`), in every aircraft with a cockpit display and a weapon; it can be turned off
+  - After a weapon change the list of all weapons takes its place for the set time: the active one bright and bold with an arrow, the others dimmed, an empty one red
+  - While the game's own weapon panel is on the HUD, the list appears below it and the line is not shown
+  - Both can have their own position
 <details>
 <summary>Screenshots :</summary>
 <IMG src="readme_content/loadout1.png"  alt="1.png"/>

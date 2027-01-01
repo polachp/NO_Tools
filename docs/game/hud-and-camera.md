@@ -26,6 +26,8 @@ Game build 0.35.4. Values are code defaults unless marked *asset*.
 
 **Nose mark, flight path marker, gun cross:** `PhysicalHUDCenter` and the weapon states `PhysicalHUD...State`. The nose mark is hidden with a gun or laser rockets selected; with a gun it returns when the gear is down.
 
+**Size of the flat canvas:** `HUDCanvas` is always 1080 units high and as wide as the aspect ratio makes it (1920 at 16:9, 2580 at 3440x1440), its middle is 0,0 (*asset*: `CanvasScaler` 1920x1080, match height). `HMDCenter` in it, the parent of the weapon panel, has the size set by the player's HMD width and height (`HeadMountedDisplay.RefreshSettings`), by default the whole canvas.
+
 **Small map and threat list:** the map in the lower left is a square of 300 pixels at 1080p, its corner 10 pixels from the left and the bottom edge of the screen (*asset*). It stays on the flat canvas in the 3D HUD too.
 
 - 3D HUD: the threat list (`MSL [ARH] 3.2km`, `PhysicalThreatDisplayOverlay`) starts 15 % of the map's width from its left edge, 2 HUD units above it, and grows up by 2.2 units a line, the locked and nearest missile at the bottom. The font size 18 is 1.8 units, one unit about 11.6 pixels at 1080p (*asset*, *calculated*). It is placed again only when the settings are applied.

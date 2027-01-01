@@ -45,12 +45,10 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> loadoutPreviewOnlyShowOnBoot;
         public static ConfigEntry<float> loadoutPreviewDuration;
         public static ConfigEntry<bool> loadoutPreviewSendToHMD;
-        public static ConfigEntry<bool> loadoutPreviewHMDShowBorders;
+        public static ConfigEntry<bool> loadoutPreviewKeepActive;
         public static ConfigEntry<bool> loadoutPreviewManualPlacement;
         public static ConfigEntry<int> loadoutPreviewPositionX;
         public static ConfigEntry<int> loadoutPreviewPositionY;
-        public static ConfigEntry<float> loadoutPreviewBackgroundTransparency;
-        public static ConfigEntry<float> loadoutPreviewTextAndBorderTransparency;
         public static ConfigEntry<bool> cockpitRwrEnabled;
         public static ConfigEntry<int> bingoFuel;
         public static ConfigEntry<bool> fuelHudEnabled;
@@ -116,20 +114,20 @@ namespace NO_Tactitools.Core {
                     InF1("Flares and jammer buttons", "Hold-to-deploy buttons")));
             countermeasureControlsFlare = new RewiredInputConfig(Config, "Countermeasures", "Countermeasure Controls - Flares", "Flares and jammer buttons", "Flares button", "Deploys flares while you hold it, but not on the ground. If you hold the jammer button too, flares win. Needs \"Hold-to-deploy buttons\".");
             countermeasureControlsJammer = new RewiredInputConfig(Config, "Countermeasures", "Countermeasure Controls - Jammer", "Flares and jammer buttons", "Jammer button", "Jams while you hold it, but not on the ground. Does nothing in an aircraft without a jammer. Needs \"Hold-to-deploy buttons\".");
-            // Weapon slot buttons (Advanced Slot Selection)
+            // Weapon slot buttons (Advanced Slot Selection), only in the cfg: in F1 they were confused with those of the mod NO_BetterWeaponControls
             weaponSwitcherEnabled = Config.Bind("Advanced Slot Selection",
                 "Advanced Slot Selection - Enabled",
-                true,
+                false,
                 new ConfigDescription(
                     "Turns on the buttons below, which select a weapon slot directly. The slots follow the order of the loadout screen, the first one is slot 0.",
                     null,
-                    InF1("Weapon slot buttons", "One button per slot")));
-            weaponSwitcher0 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 0", "Weapon slot buttons", "Slot 0 button", "Selects weapon slot 0, the first one on the loadout screen. Needs \"One button per slot\".");
-            weaponSwitcher1 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 1", "Weapon slot buttons", "Slot 1 button", "Selects weapon slot 1. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
-            weaponSwitcher2 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 2", "Weapon slot buttons", "Slot 2 button", "Selects weapon slot 2. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
-            weaponSwitcher3 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 3", "Weapon slot buttons", "Slot 3 button", "Selects weapon slot 3. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
-            weaponSwitcher4 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 4", "Weapon slot buttons", "Slot 4 button", "Selects weapon slot 4. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
-            weaponSwitcher5 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 5", "Weapon slot buttons", "Slot 5 button", "Selects weapon slot 5. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
+                    new ConfigurationManagerAttributes { Browsable = false }));
+            weaponSwitcher0 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 0", "Weapon slot buttons", "Slot 0 button", "Selects weapon slot 0, the first one on the loadout screen. Needs \"Advanced Slot Selection - Enabled\".", inF1: false);
+            weaponSwitcher1 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 1", "Weapon slot buttons", "Slot 1 button", "Selects weapon slot 1. Does nothing if the aircraft does not have it. Needs \"Advanced Slot Selection - Enabled\".", inF1: false);
+            weaponSwitcher2 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 2", "Weapon slot buttons", "Slot 2 button", "Selects weapon slot 2. Does nothing if the aircraft does not have it. Needs \"Advanced Slot Selection - Enabled\".", inF1: false);
+            weaponSwitcher3 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 3", "Weapon slot buttons", "Slot 3 button", "Selects weapon slot 3. Does nothing if the aircraft does not have it. Needs \"Advanced Slot Selection - Enabled\".", inF1: false);
+            weaponSwitcher4 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 4", "Weapon slot buttons", "Slot 4 button", "Selects weapon slot 4. Does nothing if the aircraft does not have it. Needs \"Advanced Slot Selection - Enabled\".", inF1: false);
+            weaponSwitcher5 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 5", "Weapon slot buttons", "Slot 5 button", "Selects weapon slot 5. Does nothing if the aircraft does not have it. Needs \"Advanced Slot Selection - Enabled\".", inF1: false);
             // Laser rockets
             laserSalvoEnabled = Config.Bind("Laser Salvo",
                 "Laser Salvo - Enabled",
@@ -178,51 +176,37 @@ namespace NO_Tactitools.Core {
                 "Loadout Preview - Enabled",
                 true,
                 new ConfigDescription(
-                    "When you select another weapon, the cockpit display shows all weapon slots and their ammo for a moment. Only in aircraft with two or more slots.",
+                    "When you select another weapon, the cockpit display shows all weapon slots and their ammo for a moment. Only in aircraft with two or more slots. Off turns off the whole preview, also on the helmet sight.",
                     null,
                     InF1("Loadout preview", "Show all weapons after a weapon change")));
             loadoutPreviewOnlyShowOnBoot = Config.Bind("Loadout Preview",
                 "Loadout Preview - Only Show On Boot",
                 false,
                 new ConfigDescription(
-                    "Shows the weapons once at the start of each aircraft and not after a weapon change. Turned on in flight, it shows them from the next aircraft.",
+                    "Shows all weapons once at the start of each aircraft and not after a weapon change. Turned on in flight, it shows them from the next aircraft.",
                     null,
                     InF1("Loadout preview", "Only when the aircraft starts")));
             loadoutPreviewDuration = Config.Bind("Loadout Preview",
                 "Loadout Preview - Duration",
                 1f,
                 new ConfigDescription(
-                    "How long the weapons stay visible, 0.5 to 3 seconds (default 1).",
+                    "How long the list of all weapons stays visible, 0.5 to 3 seconds (default 1).",
                     new AcceptableValueRange<float>(0.5f, 3f),
                     InF1("Loadout preview", "Display time (s)")));
             loadoutPreviewSendToHMD = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD",
                 false,
                 new ConfigDescription(
-                    "Shows the weapons on the helmet sight (HMD) and not on the cockpit display.",
+                    "Shows the weapons in the top right corner of the screen and not on the cockpit display.",
                     null,
                     InF1("Loadout preview", "On the helmet sight instead")));
-            loadoutPreviewHMDShowBorders = Config.Bind("Loadout Preview",
-                "Loadout Preview - Send To HMD - Show Borders",
+            loadoutPreviewKeepActive = Config.Bind("Loadout Preview",
+                "Loadout Preview - Send To HMD - Keep Active Weapon",
                 true,
                 new ConfigDescription(
-                    "Draws a frame around the weapons. Needs \"On the helmet sight instead\".",
+                    "The active weapon and its remaining count stay in the top right corner of the screen all the time. Not while the game's own weapon panel is on the HUD, which shows them too. Needs \"On the helmet sight instead\".",
                     null,
-                    InF1("Loadout preview", "Frame on the helmet sight")));
-            loadoutPreviewTextAndBorderTransparency = Config.Bind("Loadout Preview",
-                "Loadout Preview - Send To HMD - Text and Border Transparency",
-                0.8f,
-                new ConfigDescription(
-                    "0 = invisible, 0.8 (default) = strongest; the text does not change. Needs \"On the helmet sight instead\".",
-                    new AcceptableValueRange<float>(0.0f, 0.8f),
-                    InF1("Loadout preview", "Frame opacity on the helmet sight")));
-            loadoutPreviewBackgroundTransparency = Config.Bind("Loadout Preview",
-                "Loadout Preview - Send To HMD - Background Transparency",
-                0.6f,
-                new ConfigDescription(
-                    "0 = no background, 0.6 = default, 0.8 = darkest. Needs \"On the helmet sight instead\".",
-                    new AcceptableValueRange<float>(0.0f, 0.8f),
-                    InF1("Loadout preview", "Background opacity on the helmet sight")));
+                    InF1("Loadout preview", "Keep the active weapon visible")));
             loadoutPreviewManualPlacement = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD - Manual Placement",
                 false,
@@ -456,12 +440,10 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(DeliveryCounter.ScreenPatch));
             // Weapon Display (always patched: the option can change in flight)
             harmony.PatchAll(typeof(WeaponDisplayPlugin));
-            weaponDisplayEnabled.SettingChanged += (_, _) => {
-                WeaponDisplayComponent.Apply();
-                LoadoutPreviewComponent.Apply(); // its place depends on the game's weapon panel
-            };
+            weaponDisplayEnabled.SettingChanged += (_, _) => WeaponDisplayComponent.Apply();
             // Loadout Preview (always patched: all its options can change in flight)
             harmony.PatchAll(typeof(LoadoutPreviewPlugin));
+            harmony.PatchAll(typeof(HelmetLoadout.ScreenGonePatch));
             Config.SettingChanged += (_, e) => {
                 if (e.ChangedSetting.Definition.Section == loadoutPreviewEnabled.Definition.Section) LoadoutPreviewComponent.Apply();
             };
