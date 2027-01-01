@@ -10,7 +10,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - Weapon display in the cockpit of the T/A-30 Compass: the game renamed the panel it uses
 
 ### Added
-- Fuel on the HUD: fuel percentage below the G value, plus afterburner/airbrake state; works in the legacy and 3D HUD
+- Fuel on the HUD: fuel percentage below the G value, plus afterburner (`AFT`, in the whole afterburner range of the throttle) or airbrake state; works in the legacy and 3D HUD
 - Cockpit RWR, in every aircraft with a cockpit display: a radar warning receiver (yellow = detected, red = locked, with the name and distance of the unit that has you locked) with missiles (the distance of the nearest one in large text, their type by shape: oval or circle = IR, filled hexagon or diamond = ARH, hollow = SARH, rectangle or square = optical and others) and the notch direction, and lights for gear (in the warning color when too fast for it), airbrake and afterburner (only those the aircraft has), on the cockpit display in place of the engine panels; the fuel text and the game's gear icon on the HUD are hidden there. The circle is round on the glass of every aircraft and never split between two displays
 - Gun cross: one option, *Gun cross*: a circle with a dot and four ticks (default), the game's own, a thin solid cross (like the F/A-18 gun cross) in the primary HUD color with a size setting (50–400 %), or hidden. It applies immediately and replaces the switches `Gun Dot Sight - Enabled` and `Gun Dot Sight - Hidden`, whose values are taken over
 - Nose mark: a `W` in the middle of the HUD instead of the small cross, *Nose mark* brings the game's one back

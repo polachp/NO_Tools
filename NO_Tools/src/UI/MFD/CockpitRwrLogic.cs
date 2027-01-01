@@ -135,6 +135,9 @@ public static class CockpitRwrLogic {
     public static Light Gear(bool down, bool moving, bool tooFast) =>
         moving ? Light.Blink : !down ? Light.Off : tooFast ? Light.Warning : Light.On;
 
+    // At exactly the start there is no flame yet (JetNozzle.Afterburner.Run). A start of 1 = a gauge without regions, on at full throttle.
+    public static bool AfterburnerOn(float throttle, float start) => throttle > start || throttle >= 1f;
+
     // After a press of the button: only a target camera on the display can start a hold.
     public static bool NextHold(bool held, bool cameraOn) => !held && cameraOn;
 

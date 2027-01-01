@@ -124,6 +124,14 @@ Eq(L.Gear(true, false, true), L.Light.Warning, "gear down, too fast");
 Eq(L.Gear(false, true, true), L.Light.Blink, "gear moving");
 Eq(L.Gear(false, false, true), L.Light.Off, "gear up");
 
+// afterburner, 0.9 = start in the game data
+Eq(L.AfterburnerOn(0.89f, 0.9f), false, "below the afterburner");
+Eq(L.AfterburnerOn(0.9f, 0.9f), false, "at the start of the afterburner");
+Eq(L.AfterburnerOn(0.91f, 0.9f), true, "in the afterburner");
+Eq(L.AfterburnerOn(1f, 0.9f), true, "full afterburner");
+Eq(L.AfterburnerOn(0.99f, 1f), false, "gauge without regions, below full throttle");
+Eq(L.AfterburnerOn(1f, 1f), true, "gauge without regions, full throttle");
+
 Dictionary<string, List<(string what, float x, float y, float width, float height)>> parts = []; // x = left edge, y = middle
 // Width of a character / text size in the font of the displays (Brass Mono Comfortable: 35.7 / 63); bold text adds 0.07 of the size, also after a smaller unit.
 const float charWidth = 0.567f, boldSpacing = 0.07f;

@@ -9,7 +9,7 @@ Look here before reading the decompiled code of the game. If you find something 
 | [game/missiles.md](game/missiles.md) | Seeker types, what makes each lose you, flares and jammer, what you see and hear, notch line |
 | [game/radar-and-warnings.md](game/radar-and-warnings.md) | Radar range and detection, lock, pings, jamming, datalink, what the game tells you and what it does not |
 | [game/hud-and-camera.md](game/hud-and-camera.md) | 3D and 2D HUD, camera modes, zoom and FOV, inertia, shake, head tracking |
-| [game/flight-effects.md](game/flight-effects.md) | G and blackout, angle of attack, gear, flaps and speed limits, fuel and terrain warnings |
+| [game/flight-effects.md](game/flight-effects.md) | G and blackout, angle of attack, gear, afterburner, flaps and speed limits, fuel and terrain warnings |
 | [game/weapons-delivery.md](game/weapons-delivery.md) | `REL`, `ToF`, CCIP, bomb arming, laser, range cues, salvos, rearming and changing weapons |
 | [game/airbases-and-logistics.md](game/airbases-and-logistics.md) | Capturing and repairing an airbase, cargo and the sling hook, rearmers and refuelers, pilots on the ground, rewards |
 | [game/sound.md](game/sound.md) | Mixer groups, what plays where, volume parameters, filters |
