@@ -200,11 +200,8 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Preview duration is configurable (default: 1 second)
 - Automatically hides after the specified duration for uncluttered gameplay
 - Can be setup to only be shown once when the airframe starts
-- Can be setup to display on the helmet sight (HMD) instead of the cockpit display
-  - One small line in the top right corner of the screen always shows the active weapon and its remaining count (`AGM-48  6`), in every aircraft with a cockpit display and a weapon; it can be turned off
-  - After a weapon change the list of all weapons takes its place for the set time: the active one bright and bold with an arrow, the others dimmed, an empty one red
-  - While the game's own weapon panel is on the HUD, the list appears below it and the line is not shown
-  - Both can have their own position
+- Can have its own position on the cockpit display
+- The display of the weapons on the helmet sight (top right corner of the screen) moved to the mod [NO_BetterWeaponControls](https://github.com/polachp/NO_BetterWeaponControls)
 <details>
 <summary>Screenshots :</summary>
 <IMG src="readme_content/loadout1.png"  alt="1.png"/>

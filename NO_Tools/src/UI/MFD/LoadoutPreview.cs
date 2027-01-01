@@ -2,7 +2,6 @@ using System;
 using HarmonyLib;
 using UnityEngine;
 using NO_Tactitools.Core;
-using NO_Tactitools.UI.HUD;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine.UI;
@@ -35,11 +34,9 @@ public class LoadoutPreviewComponent {
             InternalState.loadoutPreview = null;
             InternalState.neverShown = newAircraft;
             if (newAircraft || !Plugin.loadoutPreviewEnabled.Value) InternalState.needsUpdate = false;
-            bool on = Plugin.loadoutPreviewEnabled.Value
-                && GameBindings.Player.Aircraft.GetAircraft(silent: true) != null
-                && UIBindings.Game.GetTacScreenTransform(silent: true) != null;
-            HelmetLoadout.Apply(newAircraft, on && Plugin.loadoutPreviewSendToHMD.Value);
-            if (!on || Plugin.loadoutPreviewSendToHMD.Value) return;
+            if (!Plugin.loadoutPreviewEnabled.Value
+                || GameBindings.Player.Aircraft.GetAircraft(silent: true) == null
+                || UIBindings.Game.GetTacScreenTransform(silent: true) == null) return;
             LogicEngine.Init();
             DisplayEngine.Init();
         }
@@ -381,7 +378,6 @@ public class LoadoutPreviewComponent {
     [HarmonyPatch(typeof(TacScreen), "Update")]
     public static class OnPlatformUpdate {
         static void Postfix() {
-            HelmetLoadout.Update();
             if (InternalState.loadoutPreview == null) return;
             LogicEngine.Update();
             DisplayEngine.Update();

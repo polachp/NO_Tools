@@ -111,7 +111,7 @@ public static class HudMissiles {
     }
 
     // For text on the flat canvas, without glow and in the full color. Changes the reference to a text with the right font.
-    internal static Material ReadableMaterial(ref TMP_Text reference) {
+    private static Material ReadableMaterial(ref TMP_Text reference) {
         TMP_Text display = CockpitRwr.DisplayText;
         if (display != null) {
             reference = display;
