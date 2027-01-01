@@ -136,11 +136,11 @@ Chooses the gun boresight cross and the nose mark in both the legacy and the 3D 
 
 ## HUD: incoming missiles
 
-The missiles flying at you, above the small map in the lower left of the HUD, aligned with the right edge of the map and without the glow of the 3D HUD. A long reading is never wider than the map: it gets smaller from about 135 % text scaling. Works in both the legacy and the 3D HUD, also without the Cockpit RWR.
+The missiles flying at you, above the small map in the lower left of the HUD, aligned with the right edge of the map and without the glow of the 3D HUD. The nearest one has a dark translucent plate behind it. A long reading is never wider than the map: it gets smaller from about 125 % text scaling. Works in both the legacy and the 3D HUD, also without the Cockpit RWR.
 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
-| Large distance and type of the missile | `HUD Missiles - Enabled` | `true` | Shows the distance of the nearest missile in large text (red up to 5 km) with a tag of its type, and up to two further missiles in small lines below it, in the same way as the Cockpit RWR. Off brings back the game's own list (`MSL [ARH] 3.2km`), which shows all of them. Applies immediately. |
+| Large distance and type of the missile | `HUD Missiles - Enabled` | `true` | Shows the distance of the nearest missile in large text (red up to 5 km) with a tag of its type on a dark plate, and up to two further missiles in small lines below it, in the same way as the Cockpit RWR. Off brings back the game's own list (`MSL [ARH] 3.2km`), which shows all of them. Applies immediately. |
 
 ## HUD: bombs
 

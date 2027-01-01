@@ -1,4 +1,4 @@
-// Shows the incoming missiles above the small map as the Cockpit RWR does, in place of the game's "MSL [ARH] 3.2km",
+// Shows the incoming missiles above the small map as the Cockpit RWR does, on a dark plate, in place of the game's "MSL [ARH] 3.2km",
 // in the 3D HUD and the legacy canvas HUD. Only the missiles the game lists there itself.
 // Both draw on the flat canvas of the map: the game blurs the whole picture of the 3D HUD into its glow, no text in it can be without.
 using System;
@@ -19,12 +19,14 @@ namespace NO_Tactitools.UI.HUD;
 public static class HudMissiles {
     private const float Font3D = 0.1f; // units of a TextMeshPro object / its font size
     private const float BoldGrowth = 7.4f; // about as bold as on the Cockpit RWR; 27.75 = the game's material, unreadable
+    private const float PlateRadius = 4f; // of its corners
     private const float LegacyGap = 16f; // from the map to the game's list, in canvas units
 
     private static readonly TraverseCache<PhysicalThreatDisplayOverlay, List<PhysicalThreatItem>> _threats = new("activeThreats");
     private static readonly TraverseCache<PhysicalThreatDisplayOverlay, GameObject> _prefab = new("threatItemPrefab");
     private static readonly TraverseCache<PhysicalThreatItem, TextMeshPro> _threatText = new("threatText");
     private static readonly TraverseCache<GIndicators, TextMeshProUGUI> _legacyText = new("gForceLabel");
+    private static readonly Color _plate = new(0f, 0f, 0f, 1f - Mathf.GammaToLinearSpace(0.25f)); // looks 75 % black, the game blends in linear space
     private static readonly List<Renderer> _renderers = [];
     private static GameObject _root; // destroyed with the mission
     private static CockpitRwr.Layer _layer;
@@ -104,9 +106,16 @@ public static class HudMissiles {
     private static void Create(Transform parent, TMP_Text reference) {
         _root = new GameObject("NO_HudMissiles") { layer = parent.gameObject.layer };
         _root.AddComponent<RectTransform>().SetParent(parent, false);
+        TMP_Text display = CockpitRwr.DisplayText;
+        if (display != null) { // its material has the full color and no glow
+            _layer = new CockpitRwr.Layer(_root, display, display.font.material);
+            return;
+        }
+        // Without a cockpit display the HUD font.
         // The font's own material: those of the game's HUD texts only add light, so the dark letters in the tag would not show.
-        // It has a glow and thin, soft letters.
+        // It has a glow, thin, soft letters and only 56 % of the color.
         Material material = new(reference.font.material);
+        material.SetColor("_FaceColor", Color.white);
         material.DisableKeyword("GLOW_ON");
         material.SetFloat("_FaceDilate", 0f);
         material.SetFloat("_OutlineSoftness", 0f);
@@ -114,6 +123,14 @@ public static class HudMissiles {
         // Bold text grows by a part of the font's distance field, which is much wider in the HUD font than in the cockpit one.
         material.SetFloat("_WeightBold", BoldGrowth / material.GetFloat("_GradientScale"));
         _layer = new CockpitRwr.Layer(_root, reference, material);
+    }
+
+    private static void DrawPlate(string seeker, string reading, float y) {
+        float width = Layout.PlateWidth(seeker, reading);
+        Vector2 middle = new(-width / 2f, y), side = new(width / 2f - PlateRadius, Layout.PlateHeight / 2f - PlateRadius);
+        // A circle with its quarters moved to the corners.
+        _layer.Lines.Fill(Logic.MissileShape("IR", 2f * PlateRadius, 2f * PlateRadius)
+            .Select(c => middle + new Vector2(c.x + Mathf.Sign(c.x) * side.x, c.y + Mathf.Sign(c.y) * side.y)).ToArray(), _plate);
     }
 
     // scale: canvas units in a unit of the layout, gap: from the map to the game's list in canvas units.
@@ -132,6 +149,7 @@ public static class HudMissiles {
             Color color = CockpitRwr.MissileColor(theme, distance);
             float y = i == 0 ? Layout.NearestY(others) : Layout.OtherY(i - 1, others);
             if (i == 0) {
+                DrawPlate(seeker, reading, y);
                 _layer.NearestMissile(seeker, reading, new Vector2(Layout.DistanceX(seeker), y), Layout.Distance,
                     new Vector2(Layout.TagX(seeker), y), Layout.TagText, Layout.TagHeight, color, TextAlignmentOptions.MidlineRight);
                 _root.transform.localScale = Vector3.one * Layout.Fit(scale, seeker, reading, map.mapScaleMinimized);

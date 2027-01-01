@@ -33,7 +33,9 @@ Game build 0.35.4. Values are code defaults unless marked *asset*.
 
 **Glow of the 3D HUD:** the game blurs the whole picture of the HUD camera and adds it to the screen (`HUDUnifiedGlowFeature`). It does not depend on the material or the color, so nothing drawn by that camera can be without it. The flat canvas with the small map (`HUDCanvas`) is drawn over the screen later and has no glow. It is on only in the cockpit view of your own aircraft, not in a pause or under the full-screen map.
 
-**Text materials:** most texts of the 2D HUD use an additive shader, so black text is invisible in them. The own material of a font (`TMP_FontAsset.material`) blends normally, but the one of `Brass Mono Glow HUD` has the keyword `GLOW_ON`, and both `Brass Mono` HUD fonts have thinned, softened letters (*asset*).
+**Text materials:** most texts of the 2D HUD use an additive shader, so black text is invisible in them. The own material of a font (`TMP_FontAsset.material`) blends normally, but the one of `Brass Mono Glow HUD` has the keyword `GLOW_ON`, and both `Brass Mono` HUD fonts have thinned, softened letters (*asset*). The `_FaceColor` of `Brass Mono Glow HUD`, 0.564, also darkens every text to 56 % of its color. The font of the cockpit displays, `Brass Mono Comfortable`, has a white `_FaceColor`, no glow and full letters, in every aircraft with a display (*asset*).
+
+**Transparency:** the game renders in linear color space (*asset*), so a black area with an alpha of 0.75 leaves about half of the brightness on the screen. To look 75 % black it needs about 0.95 (*calculated*).
 
 **Jamming** distorts the icons in both HUDs (`CombatHUD.jamAccumulation`).
 
