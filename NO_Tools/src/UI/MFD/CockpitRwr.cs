@@ -39,6 +39,10 @@ public static class CockpitRwr {
     // The fuel text and the gear icon on the HUD are hidden while this is true.
     public static bool IsShown => _page != null && _page.Exists;
 
+    // A text of the cockpit display, for its font. Null without a display.
+    internal static TextMeshProUGUI DisplayText =>
+        _panels.Count > 0 && _panels[0] != null ? _panels[0].GetComponentInChildren<TextMeshProUGUI>(true) : null;
+
     // First, so that an exception in another postfix on the display does not take the page with it.
     [HarmonyPatch(typeof(TacScreen), "Initialize"), HarmonyPriority(Priority.First)]
     public static class InitPatch {
@@ -146,7 +150,7 @@ public static class CockpitRwr {
         public bool Exists => _root != null;
 
         public Page() {
-            _reference = _panels[0].GetComponentInChildren<TextMeshProUGUI>(true); // font of the display
+            _reference = DisplayText;
             _hidden = _panels.SelectMany(p => p.GetComponentsInChildren<CanvasRenderer>(true)).ToList();
             _root = new GameObject("NO_CockpitRwr") { layer = _canvas.gameObject.layer };
             RectTransform rect = _root.AddComponent<RectTransform>(); // anchored to the center by default
