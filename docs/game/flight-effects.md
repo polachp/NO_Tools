@@ -66,6 +66,13 @@ Above it the icon changes color and a voice says to raise the gear once. The 3D 
 
 The call to **lower** the gear comes when all of these hold: throttle under 50 %, below 30 m, descending, slower than 1.5 times the takeoff speed. At most once a minute, and never in SAH-46, UH-90 and VL-49, because their takeoff speed is 0 in the data. The brake icon also lights when you stand still with the throttle at idle: then the wheels brake by themselves.
 
+## Afterburner
+
+In every player aircraft with an afterburner it burns **above 90 % throttle** and grows up to 100 %; at exactly 90 % there is no flame yet. Two values say so, equal in the current assets:
+
+- *Asset*: `JetNozzle.Afterburner`: `throttleStart` 0.9, `throttleEnd` 1.0. The engine also has to be above 85 % of its rpm (`JetNozzle.Thrust`), so after a quick push of the throttle the flame comes later.
+- *Asset*: `ThrottleGauge.throttleRegions`: AIRBRAKE 0, DRY 0.01 to 0.88, MIL 0.88 to 0.9, AFTERBURNER 0.9 to 1.0. One gauge calls the last three DRY, RIDICULOUS and LUDICROUS, with the same limits. A gauge without regions writes `AFTERBURNER` only at 100 %.
+
 ## Flaps
 
 There is no flap control and no flap speed limit. Flaps extend and retract **with the gear**, at any speed (`ControlSurface`, `ControlSurfaceJob_Math`).

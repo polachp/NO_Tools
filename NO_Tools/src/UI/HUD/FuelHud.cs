@@ -222,7 +222,7 @@ public class FuelHudComponent {
 
             string content = "";
             if (HasFuelData && !MFD.CockpitRwr.IsShown) { // the cockpit page shows the same
-                // AFT/ABK na vlastním řádku, aby neposouvaly řádek FUEL (vzájemně se vylučují: plný vs. nulový plyn).
+                // AFT/ABK na vlastním řádku, aby neposouvaly řádek FUEL (vzájemně se vylučují: forsáž vs. nulový plyn).
                 string state = AfterburnerOn ? "\n<color=#ff3300><b>AFT</b></color>"
                              : AirbrakeOn ? "\n<color=white>ABK</color>" : "";
                 content = $"FUEL: {FuelPercent}%{state}";
@@ -251,6 +251,7 @@ public class FuelHudComponent {
         private static System.Reflection.FieldInfo _fieldAbkFlag;
         private static System.Reflection.FieldInfo _fieldInputs;
         private static System.Reflection.FieldInfo _fieldThrottle;
+        private static float _afterburnerStart = 1f;
 
         private static readonly System.Reflection.BindingFlags BF =
             System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance |
@@ -277,6 +278,14 @@ public class FuelHudComponent {
                 _fieldAbkFlag = fAbk;
                 _fieldInputs = fInputs;
                 _fieldThrottle = fThrottle;
+                // Read once per aircraft: the last region of the gauge is the afterburner. Without regions the limit stays 100 %.
+                var regions = t.GetField("throttleRegions", BF)?.GetValue(comp) as Array;
+                if (regions is { Length: > 0 }) {
+                    object last = regions.GetValue(regions.Length - 1);
+                    if (last?.GetType().GetField("start", BF)?.GetValue(last) is float start) _afterburnerStart = start;
+                }
+                if (regions == null || (regions.Length > 0 && _afterburnerStart >= 1f))
+                    Plugin.Logger.LogWarning("[Fuel] Afterburner: start not found in ThrottleGauge, using 100 %.");
                 Plugin.Log("[Fuel] Afterburner init: ThrottleGauge nalezen.");
                 return;
             }
@@ -294,7 +303,7 @@ public class FuelHudComponent {
             if (!(bool)_fieldAftFlag.GetValue(_throttleGauge)) return false;
             var inputs = _fieldInputs.GetValue(_throttleGauge);
             if (inputs == null) return false;
-            return (float)_fieldThrottle.GetValue(inputs) >= 1f;
+            return MFD.CockpitRwrLogic.AfterburnerOn((float)_fieldThrottle.GetValue(inputs), _afterburnerStart);
         }
 
         public static bool IsAirbrakeOn() {
@@ -311,6 +320,7 @@ public class FuelHudComponent {
             _fieldAbkFlag = null;
             _fieldInputs = null;
             _fieldThrottle = null;
+            _afterburnerStart = 1f;
         }
     }
 }

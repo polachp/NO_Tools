@@ -81,7 +81,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 ### ⛽ Fuel on the HUD
 
-- Shows `FUEL: xx %` below the G value, with `AFT` (afterburner) or `ABK` (airbrake) on the line below
+- Shows `FUEL: xx %` below the G value, with `AFT` (throttle in the afterburner range) or `ABK` (airbrake) on the line below
 - Works in both the legacy HUD and the 3D HUD
 - Turns orange at 25 % and red below 10 %
 - Hidden in an aircraft with the Cockpit RWR page

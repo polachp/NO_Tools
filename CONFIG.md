@@ -116,7 +116,7 @@ A radar warning receiver with lights for landing gear, airbrake and afterburner 
 
 ## Fuel on the HUD
 
-Shows `FUEL: xx %` below the G value, with `AFT` (full throttle with afterburner) or `ABK` (idle throttle with airbrake) on the line below. Works in both the legacy HUD and the new 3D HUD (F8). Color: ≤ 25 % orange, < 10 % red.
+Shows `FUEL: xx %` below the G value, with `AFT` (throttle in the afterburner range of the aircraft, above 90 % in the current game) or `ABK` (idle throttle with airbrake) on the line below. Works in both the legacy HUD and the new 3D HUD (F8). Color: ≤ 25 % orange, < 10 % red.
 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
