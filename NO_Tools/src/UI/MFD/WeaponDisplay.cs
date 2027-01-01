@@ -67,9 +67,6 @@ public class WeaponDisplayComponent {
         }
     }
 
-    // The game's weapon panel on the HUD gave way to the display.
-    public static bool HidesWeaponPanel => InternalState.weaponDisplay != null && !InternalState.vanillaUIEnabled;
-
     // LOGIC ENGINE, INTERNAL STATE, DISPLAY ENGINE
     static class LogicEngine {
         static public void Init() {

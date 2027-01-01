@@ -36,7 +36,8 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 ### Changed
 - All features can be turned on and off without a restart of the game, also in flight: now also the target list, flares and jammer buttons, weapon slot buttons, the dot on targets under attack, the weapon display, the loadout preview with all its options, the fuel on the HUD, the wider range of the size settings and both map options. Turned off, the game's own display comes back
 - *Wider range of the game's size settings*: with the option off, changing another HUD setting of the game no longer replaces a saved size outside 75–150 %
-- Loadout preview on the helmet sight: with the weapon display off it is below the game's weapon panel, no longer over it
+- Loadout preview on the helmet sight: one small line in the top right corner always shows the active weapon and its remaining count (*Keep the active weapon visible*, on by default), also with a single weapon. After a weapon change the list of all weapons takes its place for the display time: smaller, in two columns, without a frame, background, slot numbers and maximum counts, the active weapon bright with an arrow, the others dimmed, in the HUD color of the theme
+- Loadout preview on the helmet sight: really in the corner of the screen on ultrawide monitors too; while the game's weapon panel is visible, the list is below it, no longer over it
 - Target list buttons and *Switch cockpit display*: the length of a long press is now the game's own setting *Button Hold Delay* (previously fixed at 0.5 s for *Next target* / *Previous target* and 0.2 s for the others)
 - F1 window: new names, sections, order and descriptions of all options, in plain words. The keys in the cfg file and your saved values stay; [CONFIG.md](CONFIG.md) lists both names
 - Target list: a short press of *Keep only this target / deselect it* now keeps only the current target, a long press deselects it (previously the other way round)
@@ -46,6 +47,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - 3D HUD loading screen (`[VeryLongAndVeryCoolAppName` with a bar) no longer stays on the HUD when the boot sequence was skipped; it is hidden once airborne
 
 ### Removed
+- Loadout preview: the options for the frame, its opacity and the background opacity on the helmet sight, which have no effect any more
 - Interception Vector
 - ILS widget, Bank indicator, Slip/Skid indicator
 - MFD color customization

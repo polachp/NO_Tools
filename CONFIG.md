@@ -93,18 +93,16 @@ Shows all weapon slots and their ammo for a moment after you select another weap
 
 | Option in F1 | Key in the cfg | Default | Range | Description |
 |---|---|---|---|---|
-| Show all weapons after a weapon change | `Loadout Preview - Enabled` | `true` | | Turns the preview on, on the cockpit display. Applies immediately. |
-| Only when the aircraft starts | `Loadout Preview - Only Show On Boot` | `false` | | Show it once at the start of each aircraft and not after a weapon change |
-| Display time (s) | `Loadout Preview - Duration` | `1` | 0.5–3 | Display time in seconds |
-| On the helmet sight instead | `Loadout Preview - Send To HMD` | `false` | | Show it on the helmet sight (HMD) and not on the cockpit display |
-| Frame on the helmet sight | `… - Send To HMD - Show Borders` | `true` | | Frame around the weapons on the helmet sight |
-| Frame opacity on the helmet sight | `… - Send To HMD - Text and Border Transparency` | `0.8` | 0–0.8 | `0` = invisible, `0.8` = strongest. The text does not change. |
-| Background opacity on the helmet sight | `… - Send To HMD - Background Transparency` | `0.6` | 0–0.8 | `0` = no background, `0.8` = darkest |
-| Own position | `… - Send To HMD - Manual Placement` | `false` | | Use the position below instead of the one chosen by the mod, on the helmet sight or the cockpit display |
+| Show all weapons after a weapon change | `Loadout Preview - Enabled` | `true` | | Turns the preview on, on the cockpit display. Off turns off everything below too. |
+| Only when the aircraft starts | `Loadout Preview - Only Show On Boot` | `false` | | Show the list once at the start of each aircraft and not after a weapon change. Does not change *Keep the active weapon visible*. |
+| Display time (s) | `Loadout Preview - Duration` | `1` | 0.5–3 | Display time of the list in seconds |
+| On the helmet sight instead | `Loadout Preview - Send To HMD` | `false` | | Show it in the top right corner of the screen and not on the cockpit display; below the game's own weapon panel while that is on the HUD. Also in aircraft the mod does not know. |
+| Keep the active weapon visible | `… - Send To HMD - Keep Active Weapon` | `true` | | On the helmet sight: one line with the active weapon and its remaining count all the time, also with a single weapon. Not while the game's own weapon panel is on the HUD, which shows them too. |
+| Own position | `… - Send To HMD - Manual Placement` | `false` | | Use the position below instead of the one chosen by the mod, on the helmet sight or the cockpit display. It is the middle of the list; the single line is where its first row is. |
 | Horizontal position | `… - Send To HMD - Position X` | `0` | ±960 | Distance from the middle in pixels of a 1920x1080 picture, negative = left |
 | Vertical position | `… - Send To HMD - Position Y` | `0` | ±540 | The same, negative = down |
 
-All options apply immediately, without showing the preview: select another weapon to see it. *Only when the aircraft starts*, turned on in flight, shows it from the next aircraft.
+All options apply immediately, without showing the list: select another weapon to see it. *Only when the aircraft starts*, turned on in flight, shows it from the next aircraft.
 
 ## Cockpit RWR
 

@@ -200,9 +200,10 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Automatically hides after the specified duration for uncluttered gameplay
 - Can be setup to only be shown once when the airframe starts
 - Can be setup to display on the helmet sight (HMD) instead of the cockpit display
-  - By default if the vanilla weapon panel is present, the loadout preview will follow its position
-  - By default if the vanilla weapon panel is not present, the loadout preview will stay in the top right corner
-  - The loadout preview's position is overridable with settings in Config Manager if you don't like the default behaviour
+  - One small line in the top right corner of the screen always shows the active weapon and its remaining count (`AGM-48  6`), in every aircraft with a cockpit display and a weapon; it can be turned off
+  - After a weapon change the list of all weapons takes its place for the set time: the active one bright and bold with an arrow, the others dimmed, an empty one red
+  - While the game's own weapon panel is on the HUD, the list appears below it and the line is not shown
+  - Both can have their own position
 <details>
 <summary>Screenshots :</summary>
 <IMG src="readme_content/loadout1.png"  alt="1.png"/>

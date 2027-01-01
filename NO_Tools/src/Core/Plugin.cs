@@ -45,12 +45,10 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> loadoutPreviewOnlyShowOnBoot;
         public static ConfigEntry<float> loadoutPreviewDuration;
         public static ConfigEntry<bool> loadoutPreviewSendToHMD;
-        public static ConfigEntry<bool> loadoutPreviewHMDShowBorders;
+        public static ConfigEntry<bool> loadoutPreviewKeepActive;
         public static ConfigEntry<bool> loadoutPreviewManualPlacement;
         public static ConfigEntry<int> loadoutPreviewPositionX;
         public static ConfigEntry<int> loadoutPreviewPositionY;
-        public static ConfigEntry<float> loadoutPreviewBackgroundTransparency;
-        public static ConfigEntry<float> loadoutPreviewTextAndBorderTransparency;
         public static ConfigEntry<bool> cockpitRwrEnabled;
         public static ConfigEntry<int> bingoFuel;
         public static ConfigEntry<bool> fuelHudEnabled;
@@ -178,51 +176,37 @@ namespace NO_Tactitools.Core {
                 "Loadout Preview - Enabled",
                 true,
                 new ConfigDescription(
-                    "When you select another weapon, the cockpit display shows all weapon slots and their ammo for a moment. Only in aircraft with two or more slots.",
+                    "When you select another weapon, the cockpit display shows all weapon slots and their ammo for a moment. Only in aircraft with two or more slots. Off turns off the whole preview, also on the helmet sight.",
                     null,
                     InF1("Loadout preview", "Show all weapons after a weapon change")));
             loadoutPreviewOnlyShowOnBoot = Config.Bind("Loadout Preview",
                 "Loadout Preview - Only Show On Boot",
                 false,
                 new ConfigDescription(
-                    "Shows the weapons once at the start of each aircraft and not after a weapon change. Turned on in flight, it shows them from the next aircraft.",
+                    "Shows all weapons once at the start of each aircraft and not after a weapon change. Turned on in flight, it shows them from the next aircraft.",
                     null,
                     InF1("Loadout preview", "Only when the aircraft starts")));
             loadoutPreviewDuration = Config.Bind("Loadout Preview",
                 "Loadout Preview - Duration",
                 1f,
                 new ConfigDescription(
-                    "How long the weapons stay visible, 0.5 to 3 seconds (default 1).",
+                    "How long the list of all weapons stays visible, 0.5 to 3 seconds (default 1).",
                     new AcceptableValueRange<float>(0.5f, 3f),
                     InF1("Loadout preview", "Display time (s)")));
             loadoutPreviewSendToHMD = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD",
                 false,
                 new ConfigDescription(
-                    "Shows the weapons on the helmet sight (HMD) and not on the cockpit display.",
+                    "Shows the weapons in the top right corner of the screen and not on the cockpit display.",
                     null,
                     InF1("Loadout preview", "On the helmet sight instead")));
-            loadoutPreviewHMDShowBorders = Config.Bind("Loadout Preview",
-                "Loadout Preview - Send To HMD - Show Borders",
+            loadoutPreviewKeepActive = Config.Bind("Loadout Preview",
+                "Loadout Preview - Send To HMD - Keep Active Weapon",
                 true,
                 new ConfigDescription(
-                    "Draws a frame around the weapons. Needs \"On the helmet sight instead\".",
+                    "The active weapon and its remaining count stay in the top right corner of the screen all the time. Not while the game's own weapon panel is on the HUD, which shows them too. Needs \"On the helmet sight instead\".",
                     null,
-                    InF1("Loadout preview", "Frame on the helmet sight")));
-            loadoutPreviewTextAndBorderTransparency = Config.Bind("Loadout Preview",
-                "Loadout Preview - Send To HMD - Text and Border Transparency",
-                0.8f,
-                new ConfigDescription(
-                    "0 = invisible, 0.8 (default) = strongest; the text does not change. Needs \"On the helmet sight instead\".",
-                    new AcceptableValueRange<float>(0.0f, 0.8f),
-                    InF1("Loadout preview", "Frame opacity on the helmet sight")));
-            loadoutPreviewBackgroundTransparency = Config.Bind("Loadout Preview",
-                "Loadout Preview - Send To HMD - Background Transparency",
-                0.6f,
-                new ConfigDescription(
-                    "0 = no background, 0.6 = default, 0.8 = darkest. Needs \"On the helmet sight instead\".",
-                    new AcceptableValueRange<float>(0.0f, 0.8f),
-                    InF1("Loadout preview", "Background opacity on the helmet sight")));
+                    InF1("Loadout preview", "Keep the active weapon visible")));
             loadoutPreviewManualPlacement = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD - Manual Placement",
                 false,
@@ -456,12 +440,10 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(DeliveryCounter.ScreenPatch));
             // Weapon Display (always patched: the option can change in flight)
             harmony.PatchAll(typeof(WeaponDisplayPlugin));
-            weaponDisplayEnabled.SettingChanged += (_, _) => {
-                WeaponDisplayComponent.Apply();
-                LoadoutPreviewComponent.Apply(); // its place depends on the game's weapon panel
-            };
+            weaponDisplayEnabled.SettingChanged += (_, _) => WeaponDisplayComponent.Apply();
             // Loadout Preview (always patched: all its options can change in flight)
             harmony.PatchAll(typeof(LoadoutPreviewPlugin));
+            harmony.PatchAll(typeof(HelmetLoadout.ScreenGonePatch));
             Config.SettingChanged += (_, e) => {
                 if (e.ChangedSetting.Definition.Section == loadoutPreviewEnabled.Definition.Section) LoadoutPreviewComponent.Apply();
             };
