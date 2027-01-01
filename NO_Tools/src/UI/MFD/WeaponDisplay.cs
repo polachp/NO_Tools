@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,7 +22,8 @@ class WeaponDisplayPlugin {
             // Register the new button for toggling the weapon display
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavToggle,
-                onLongPress: HandleDisplayToggle
+                onLongPress: HandleDisplayToggle,
+                enabled: Plugin.weaponDisplayEnabled
             );
             initialized = true;
             Plugin.Log("[WD] Weapon Display plugin successfully started !");
@@ -42,6 +46,30 @@ class WeaponDisplayPlugin {
 }
 
 public class WeaponDisplayComponent {
+    // With a new aircraft and when the option changes, in flight too.
+    public static void Apply() {
+        try {
+            if (InternalState.weaponDisplay != null) { // can be of the previous aircraft
+                InternalState.weaponDisplay.Remove();
+                InternalState.weaponDisplay = null;
+                GameObject panel = UIBindings.Game.GetWeaponPanel();
+                if (panel != null) panel.SetActive(PlayerSettings.hudWeapons == 1); // as CombatHUD.RefreshSettings
+            }
+            if (!Plugin.weaponDisplayEnabled.Value
+                || GameBindings.Player.Aircraft.GetAircraft(silent: true) == null
+                || UIBindings.Game.GetTacScreenTransform(silent: true) == null) return;
+            LogicEngine.Init();
+            DisplayEngine.Init();
+        }
+        catch (Exception ex) {
+            // Called during aircraft initialization, which an exception would abort.
+            Plugin.Logger.LogError($"[WD] No weapon display in this aircraft: {ex}");
+        }
+    }
+
+    // The game's weapon panel on the HUD gave way to the display.
+    public static bool HidesWeaponPanel => InternalState.weaponDisplay != null && !InternalState.vanillaUIEnabled;
+
     // LOGIC ENGINE, INTERNAL STATE, DISPLAY ENGINE
     static class LogicEngine {
         static public void Init() {
@@ -130,8 +158,7 @@ public class WeaponDisplayComponent {
             if (InternalState.hasIRFlare && InternalState.isAircraftRecognized) {
                 // In reality, this checks if the player's plane has spawned
                 InternalState.weaponDisplay = new WeaponDisplay();
-                if (!InternalState.vanillaUIEnabled) UIBindings.Game.HideWeaponPanel();
-                else UIBindings.Game.ShowWeaponPanel();
+                UIBindings.Game.GetWeaponPanel().SetActive(InternalState.vanillaUIEnabled);
             }
 
             Plugin.Log("[WD] Display Engine initialized for platform " +
@@ -165,6 +192,7 @@ public class WeaponDisplayComponent {
 
                 Image cloneImg = InternalState.weaponDisplay.weaponImageClone.GetComponent<Image>();
                 Image srcImg = GameBindings.Player.Aircraft.Weapons.GetActiveStationImage();
+                cloneImg.enabled = srcImg.enabled; // off for cargo
                 cloneImg.sprite = srcImg.sprite;
                 cloneImg.color = InternalState.isOutOfAmmo ? InternalState.weaponDisplay.colorGradient.Evaluate(0) : InternalState.weaponDisplay.colorGradient.Evaluate(1);
                 // TODO : ENCAPSULATE IMAGES IN MY OWN CODE
@@ -205,6 +233,16 @@ public class WeaponDisplayComponent {
         public Gradient colorGradient;
 
         public GameObject weaponImageClone;
+
+        // What the display changes, to put it back.
+        private readonly List<(GameObject child, bool active)> _children = [];
+        private readonly List<Behaviour> _layout;
+        private readonly Quaternion _rotation;
+        private readonly Image _background; // only where it is hidden
+        private static readonly (string part, Vector3 by)[] _chicaneParts = [
+            ("Heading", new(-40, 40, 0)), ("Airspeed", new(40, 60, 0)), ("RadarAlt", new(-40, 80, 0)), ("Horizon", new(0, 60, 0)),
+            ("ClimbRate", new(40, 60, 0)), ("VerticalLadder", new(0, 55, 0)), ("AoAlLadder", new(0, 55, 0))
+        ];
 
         // Store original font sizes
         public int originalFlareFontSize;
@@ -439,48 +477,27 @@ public class WeaponDisplayComponent {
 
             // Hide the existing MFD content and kill the layout
             if (removeOriginalMFDContent) {
+                foreach (Transform child in destination) _children.Add((child.gameObject, child.gameObject.activeSelf));
                 UIBindings.Generic.HideChildren(destination);
             }
 
+            _layout = new Behaviour[] { destination.GetComponent<LayoutGroup>(), destination.GetComponent<ContentSizeFitter>() }
+                .Where(b => b != null && b.enabled).ToList();
+            _rotation = destination.localRotation;
             UIBindings.Generic.KillLayout(destination);
             // rotate the destination canvas 90 degrees clockwise if Darkreach
             if (platformName == "SFB-81") {
                 destination.localRotation = Quaternion.Euler(0, 0, -90);
-                destination.GetComponent<Image>().enabled = false; // hide the background image
             }
 
-            if (platformName == "MiG-15") {
-                destination.GetComponent<Image>().enabled = false; // hide the background image
-            }
-            
-            if (platformName == "FastBomber1") {
-                destination.GetComponent<Image>().enabled = false; // hide the background image
+            if (platformName is "SFB-81" or "MiG-15" or "FastBomber1") {
+                _background = destination.GetComponent<Image>();
+                _background.enabled = false;
             }
 
             // move the BasicFlightInstruments higher on Chicane screen
             if (platformName == "SAH-46 Chicane") {
-                Transform toMove;
-                toMove = destination.Find("Heading");
-                toMove.transform.localPosition += new Vector3(-40, 40, 0);
-                toMove.transform.localScale *= 0.8f;
-                toMove = destination.Find("Airspeed");
-                toMove.transform.localPosition += new Vector3(40, 60, 0);
-                toMove.transform.localScale *= 0.8f;
-                toMove = destination.Find("RadarAlt");
-                toMove.transform.localPosition += new Vector3(-40, 80, 0);
-                toMove.transform.localScale *= 0.8f;
-                toMove = destination.Find("Horizon");
-                toMove.transform.localPosition += new Vector3(0, 60, 0);
-                toMove.transform.localScale *= 0.8f;
-                toMove = destination.Find("ClimbRate");
-                toMove.transform.localPosition += new Vector3(40, 60, 0);
-                toMove.transform.localScale *= 0.8f;
-                toMove = destination.Find("VerticalLadder");
-                toMove.transform.localPosition += new Vector3(0, 55, 0);
-                toMove.transform.localScale *= 0.8f;
-                toMove = destination.Find("AoAlLadder");
-                toMove.transform.localPosition += new Vector3(0, 55, 0);
-                toMove.transform.localScale *= 0.8f;
+                MoveChicaneParts(back: false);
             }
 
             // Create the labels and line for the systems MFD
@@ -557,6 +574,29 @@ public class WeaponDisplayComponent {
             if (rotateWeaponImage) cloneImg.rectTransform.localRotation = Quaternion.Euler(0, 0, -90);
         }
 
+        private void MoveChicaneParts(bool back) {
+            foreach ((string part, Vector3 by) in _chicaneParts) {
+                Transform toMove = weaponDisplay_transform.Find(part);
+                toMove.localPosition += back ? -by : by;
+                toMove.localScale *= back ? 1f / 0.8f : 0.8f;
+            }
+        }
+
+        // Back to the game's content, also after the player switched to it with the button.
+        public void Remove() {
+            ThemeManager.ThemeGroupChanged.RemoveListener(this);
+            if (weaponDisplay_transform == null) return; // gone with its aircraft
+            foreach (UIBindings.Draw.UIElement element in new UIBindings.Draw.UIElement[] { flareLabel, jammerLabel, MFD_systemsLine, weaponNameLabel, weaponAmmoLabel })
+                element.Destroy();
+            UnityEngine.Object.Destroy(weaponImageClone);
+            foreach ((GameObject child, bool active) in _children)
+                if (child != null) child.SetActive(active);
+            foreach (Behaviour layout in _layout) layout.enabled = true;
+            weaponDisplay_transform.localRotation = _rotation;
+            if (_background != null) _background.enabled = true;
+            if (!removeOriginalMFDContent) MoveChicaneParts(back: true); // only the Chicane keeps its content
+        }
+
         public void ToggleChildrenActiveState() {
             if (weaponDisplay_transform == null) return;
             if (GameBindings.Player.Aircraft.GetPlatformName() == "SFB-81") {
@@ -597,15 +637,13 @@ public class WeaponDisplayComponent {
     // INIT AND REFRESH LOOP
     [HarmonyPatch(typeof(TacScreen), "Initialize")]
     public static class OnPlatformStart {
-        static void Postfix() {
-            LogicEngine.Init();
-            DisplayEngine.Init();
-        }
+        static void Postfix() => Apply();
     }
 
     [HarmonyPatch(typeof(TacScreen), "Update")]
     public static class OnPlatformUpdate {
         static void Postfix() {
+            if (InternalState.weaponDisplay == null) return;
             LogicEngine.Update();
             DisplayEngine.Update();
         }

@@ -15,7 +15,9 @@ Game build 0.35.4. Values are code defaults unless marked *asset*.
 - A gauge without a 3D version falls back to its 2D one (`HUDAppManager.EvaluateGranularFallback`).
 - `CombatHUD` keeps running in 3D mode: target list, jamming and selection live there.
 - Each aircraft has its own set of gauges, `HUDExtras` and `physicalHUDExtras` in `AircraftParameters`. The A-19 shares the set of the T/A-30 (*asset*).
-- Text and icon scaling in the 3D HUD is limited to 75–150 % (`PhysicalHUDScaling`).
+- Text and icon scaling in the 3D HUD is limited to 75–150 % (`PhysicalHUDScaling`). The HUD reads it again only on `PlayerSettings.OnApplyOptions`, which the settings menu sends when it closes.
+- A change of any HUD setting saves all of them from the sliders of the menu (`HUDSettings.ApplySettings`).
+- The weapon panel in the upper right (`CombatHUD.topRightPanel`) is shown or hidden by the setting for weapons again with every `CombatHUD.RefreshSettings`: when the settings or the full-screen map close, among others.
 - Text in the 3D HUD changes 20 times a second (*asset*).
 
 **Zoom:** the 3D HUD keeps its size on the screen. Its distance grows with the zoom, relative to 50° (`PhysicalHUDRoot.CzmRatio`, 50 is also the *asset* value). So its size in degrees shrinks when you zoom in.

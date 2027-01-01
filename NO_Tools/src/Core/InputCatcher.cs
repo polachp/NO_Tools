@@ -1,3 +1,4 @@
+using BepInEx.Configuration;
 using HarmonyLib;
 using Rewired;
 using UnityEngine;
@@ -13,6 +14,7 @@ public class InputRegistration {
     public float? longPressThreshold; // null = the game's Button Hold Delay, read at every poll because the player can change it
     public System.Action onShortPress;
     public System.Action onLongPress;
+    public ConfigEntry<bool> enabled; // the option of the feature, null = always on
 }
 
 public class InputCatcher {
@@ -36,14 +38,16 @@ public class InputCatcher {
         RewiredInputConfig config,
         float? longPressThreshold = null,
         System.Action onRelease = null,
-        System.Action onLongPress = null
+        System.Action onLongPress = null,
+        ConfigEntry<bool> enabled = null
         ) {
         
         InputRegistration reg = new() {
             config = config,
             longPressThreshold = longPressThreshold,
             onShortPress = onRelease,
-            onLongPress = onLongPress
+            onLongPress = onLongPress,
+            enabled = enabled
         };
         allRegistrations.Add(reg);
 
@@ -195,6 +199,10 @@ class ControllerInputInterceptionPatch {
         // index loop instead of foreach over a copy: no allocation per poll; callbacks may rebind and shrink the list
         for (int i = 0; i < buttons.Count; i++) {
             ControllerInput button = buttons[i];
+            if (button.registration.enabled is { Value: false }) {
+                button.currentButtonState = button.previousButtonState = false;
+                continue;
+            }
             try {
                 button.currentButtonState = __instance.Buttons[button.buttonNumber].value;
                 if (!button.previousButtonState && button.currentButtonState) {

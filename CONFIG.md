@@ -8,7 +8,7 @@ NO_TOOLS ([github.com/polachp/NO_Tools](https://github.com/polachp/NO_Tools)) is
 - **File:** `Nuclear Option\BepInEx\config\NO_TOOLS.cfg`. Edit it only while the game is closed, or the game will overwrite it on exit.
 - **Mod:** `Nuclear Option\BepInEx\plugins\NO_TOOLS\`
 
-> Options that need a **full restart of the game** say so in their description: these features are patched in at startup. Most others apply immediately, some with the next aircraft.
+> No option needs a restart of the game. Most apply immediately; those that apply later, such as with the next aircraft, say so in their description.
 
 The tables below use the names of the F1 window, in the same order. The key is the name of the option in the cfg file.
 
@@ -32,7 +32,7 @@ Controls distinguish a **short press** from a **long press / hold**. The length 
 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
-| Cycle, sort and filter targets | `Target List Controller - Enabled` | `true` | Turns on the buttons below and the outline of the current target in the target camera. Restart the game to apply. |
+| Cycle, sort and filter targets | `Target List Controller - Enabled` | `true` | Turns on the buttons below and the outline of the current target in the target camera. Applies immediately. |
 | Next target / sort by distance | `MFD Nav - Right - …` | – | Short = make the next target the current one, long = sort targets by distance |
 | Previous target / sort by name | `MFD Nav - Left - …` | – | Short = make the previous target the current one, long = sort targets by name |
 | Keep only this target / deselect it | `MFD Nav - Enter - …` | – | Short = keep only the current target, long = deselect the current target |
@@ -45,7 +45,7 @@ Controls distinguish a **short press** from a **long press / hold**. The length 
 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
-| Hold-to-deploy buttons | `Countermeasure Controls - Enabled` | `true` | Turns on the two buttons below. Restart the game to apply. |
+| Hold-to-deploy buttons | `Countermeasure Controls - Enabled` | `true` | Turns on the two buttons below. Applies immediately. |
 | Flares button | `Countermeasure Controls - Flares - …` | – | Deploys flares while held |
 | Jammer button | `Countermeasure Controls - Jammer - …` | – | Jams while held |
 
@@ -55,7 +55,7 @@ Controls distinguish a **short press** from a **long press / hold**. The length 
 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
-| One button per slot | `Advanced Slot Selection - Enabled` | `true` | Turns on the buttons below, which select a weapon slot directly. Restart the game to apply. |
+| One button per slot | `Advanced Slot Selection - Enabled` | `true` | Turns on the buttons below, which select a weapon slot directly. Applies immediately. |
 | Slot 0 button to Slot 5 button | `Advanced Slot Selection - Slot 0…5 - …` | – | Selects slot 0–5. Slot order follows the loadout screen. |
 
 ## Laser rockets
@@ -74,7 +74,7 @@ Controls distinguish a **short press** from a **long press / hold**. The length 
 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
-| Dot on targets already under attack | `Ammo Conservation Indicator - Enabled` | `true` | Green dot below the box of a target that a weapon is already on its way to, also one fired by somebody else. Restart the game to apply. |
+| Dot on targets already under attack | `Ammo Conservation Indicator - Enabled` | `true` | Green dot below the box of a target that a weapon is already on its way to, also one fired by somebody else. Applies immediately. |
 | Count my missiles and bombs, with time to impact | `Delivery Counter - Enabled` | `true` | Counts the missiles (`M`, left) and bombs (`B`, right) of your aircraft in the target camera: yellow = in flight, green = hit (also an explosion right at the target by the proximity fuse; it does not mean destroyed), red = missed. Beside the yellow number, the seconds until the first one hits (`TTG` missile, `TTI` bomb) or its radar turns on (`ACT`). Applies immediately. The old `Delivery Checker - Enabled` is not used. |
 
 ## Weapon display in the cockpit
@@ -83,7 +83,7 @@ Flare/jammer status, weapon name and ammo on the cockpit display.
 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
-| Show weapon and countermeasures | `CM & Weapon Display - Enabled` | `true` | Turns the weapon display on. Restart the game to apply. |
+| Show weapon and countermeasures | `CM & Weapon Display - Enabled` | `true` | Turns the weapon display on. Applies immediately: off brings back the game's own content of the cockpit display and its weapon panel on the HUD. |
 | Keep the weapon panel on the HUD | `CM & Weapon Display - Vanilla UI - Enabled` | `false` | Keeps the game's own weapon panel on the HUD too. Applies with the next aircraft. |
 | Switch cockpit display | `MFD Nav - Toggle Screens - …` | – | Long press (the game's *Button Hold Delay*) switches between the weapon display and the game's own content of the cockpit display. Does nothing in the SAH-46 Chicane, where the display does not replace anything. |
 
@@ -93,7 +93,7 @@ Shows all weapon slots and their ammo for a moment after you select another weap
 
 | Option in F1 | Key in the cfg | Default | Range | Description |
 |---|---|---|---|---|
-| Show all weapons after a weapon change | `Loadout Preview - Enabled` | `true` | | Turns the preview on, on the cockpit display. Restart the game to apply. |
+| Show all weapons after a weapon change | `Loadout Preview - Enabled` | `true` | | Turns the preview on, on the cockpit display. Applies immediately. |
 | Only when the aircraft starts | `Loadout Preview - Only Show On Boot` | `false` | | Show it once at the start of each aircraft and not after a weapon change |
 | Display time (s) | `Loadout Preview - Duration` | `1` | 0.5–3 | Display time in seconds |
 | On the helmet sight instead | `Loadout Preview - Send To HMD` | `false` | | Show it on the helmet sight (HMD) and not on the cockpit display |
@@ -104,7 +104,7 @@ Shows all weapon slots and their ammo for a moment after you select another weap
 | Horizontal position | `… - Send To HMD - Position X` | `0` | ±960 | Distance from the middle in pixels of a 1920x1080 picture, negative = left |
 | Vertical position | `… - Send To HMD - Position Y` | `0` | ±540 | The same, negative = down |
 
-All options except the first one apply with the next aircraft. The two positions on the helmet sight also apply at once if you change them while the preview is visible.
+All options apply immediately, without showing the preview: select another weapon to see it. *Only when the aircraft starts*, turned on in flight, shows it from the next aircraft.
 
 ## Cockpit RWR
 
@@ -120,7 +120,7 @@ Shows `FUEL: xx %` below the G value, with `AFT` (throttle in the afterburner ra
 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
-| Show fuel and afterburner | `Fuel HUD - Enabled` | `true` | Turns the text on. Restart the game to apply. |
+| Show fuel and afterburner | `Fuel HUD - Enabled` | `true` | Turns the text on. Applies immediately. |
 | Height in the 3D HUD | `Fuel HUD - 3D HUD Vertical Offset` | `-5` | Vertical offset of the text in the 3D HUD, in units of that HUD (negative = lower). Applies immediately. |
 | Bingo fuel voice (%) | `Fuel HUD - Bingo Fuel` | `25` | Fuel limit in percent, 0–100. When the fuel falls to it, a voice says "Bingo, Bingo" once, in every aircraft; again only after the fuel was above the limit. An aircraft that starts at or below the limit stays silent. `0` = off. It works with *Show fuel and afterburner* off too. Applies immediately. The key was `Cockpit RWR - Bingo Fuel`; the saved value is taken over. |
 
@@ -154,7 +154,7 @@ The arming time of free-fall bombs, beside the game's time of fall. Works in bot
 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
-| Wider range of the game's size settings | `HUD Scaling Range - Enabled` | `true` | Widens the sliders *HMD/HUD Text Scaling* and *Unit Icon Scaling* in the game's own settings from 75–150 % to 25–200 %. Set the values there; the game saves them and applies them only to the 3D HUD. When off, the game limits a saved value to 75–150 % again. Restart the game to apply. |
+| Wider range of the game's size settings | `HUD Scaling Range - Enabled` | `true` | Widens the sliders *HMD/HUD Text Scaling* and *Unit Icon Scaling* in the game's own settings from 75–150 % to 25–200 %. Set the values there; the game saves them and applies them only to the 3D HUD. When off, the HUD uses at least 75 % and at most 150 % again, but a saved value outside this range is kept for the next time you turn the option on, until you move that slider. Applies immediately. |
 
 ## Cockpit view
 
@@ -181,8 +181,8 @@ The arming time of free-fall bombs, beside the game's time of fall. Works in bot
 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
-| Remember zoom | `Map Zoom - Enabled` | `true` | The full-screen map opens with the last used zoom instead of the default one. Only the zoom is remembered, not the position, and only until the game is closed. The minimap does not change. Restart the game to apply. |
-| Remember open panels | `Map Panels - Enabled` | `true` | When the full-screen map opens for the first time in a mission, the panels that were open last time open with it. Each side is remembered separately, also when you closed it. After that the panels work as in the game. A panel that needs an aircraft (`HUD`) opens with the first map opening once you have one. When off, nothing is opened or remembered. Restart the game to apply. |
+| Remember zoom | `Map Zoom - Enabled` | `true` | The full-screen map opens with the last used zoom instead of the default one. Only the zoom is remembered, not the position, and only until the game is closed. The minimap does not change. Applies when the map opens next time. |
+| Remember open panels | `Map Panels - Enabled` | `true` | When the full-screen map opens for the first time in a mission, the panels that were open last time open with it. Each side is remembered separately, also when you closed it. After that the panels work as in the game. A panel that needs an aircraft (`HUD`) opens with the first map opening once you have one. When off, no panel is opened by the mod; it still remembers them for when you turn the option on. Applies when the map opens next time. |
 | (not shown) | `Map Panels - Left` | `Faction` | Written by the mod: the last open panel on the left. `Faction` = the faction panel of that side, `Closed` = none, otherwise the label of its button (e.g. `MAP`). |
 | (not shown) | `Map Panels - Right` | `TGT` | The same for the right side. |
 

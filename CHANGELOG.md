@@ -34,6 +34,9 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - Flares/Jammer buttons deploy while held, like the game's own *Countermeasures* button
 
 ### Changed
+- All features can be turned on and off without a restart of the game, also in flight: now also the target list, flares and jammer buttons, weapon slot buttons, the dot on targets under attack, the weapon display, the loadout preview with all its options, the fuel on the HUD, the wider range of the size settings and both map options. Turned off, the game's own display comes back
+- *Wider range of the game's size settings*: with the option off, changing another HUD setting of the game no longer replaces a saved size outside 75–150 %
+- Loadout preview on the helmet sight: with the weapon display off it is below the game's weapon panel, no longer over it
 - Target list buttons and *Switch cockpit display*: the length of a long press is now the game's own setting *Button Hold Delay* (previously fixed at 0.5 s for *Next target* / *Previous target* and 0.2 s for the others)
 - F1 window: new names, sections, order and descriptions of all options, in plain words. The keys in the cfg file and your saved values stay; [CONFIG.md](CONFIG.md) lists both names
 - Target list: a short press of *Keep only this target / deselect it* now keeps only the current target, a long press deselects it (previously the other way round)

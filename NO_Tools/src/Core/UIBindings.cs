@@ -658,7 +658,7 @@ public class UIBindings {
             try {
                 CombatHUD currentCombatHUD = SceneSingleton<CombatHUD>.i;
                 GameObject topRightPanel = _topRightPanelCache.GetValue(currentCombatHUD);
-                WeaponStatus weaponStatus = topRightPanel.GetComponentInChildren<WeaponStatus>();
+                WeaponStatus weaponStatus = topRightPanel.GetComponentInChildren<WeaponStatus>(true); // the panel can be hidden
                 return weaponStatus;
             }
             catch (NullReferenceException e) {
@@ -670,16 +670,10 @@ public class UIBindings {
             } // this means the game is paused and there is no weapon status displayed
         }
 
-        public static void HideWeaponPanel() {
-            CombatHUD currentCombatHUD = SceneSingleton<CombatHUD>.i;
-            GameObject topRightPanel = _topRightPanelCache.GetValue(currentCombatHUD);
-            topRightPanel.SetActive(false);
-        }
-
-        public static void ShowWeaponPanel() {
-            CombatHUD currentCombatHUD = SceneSingleton<CombatHUD>.i;
-            GameObject topRightPanel = _topRightPanelCache.GetValue(currentCombatHUD);
-            topRightPanel.SetActive(true);
+        // Null outside a mission.
+        public static GameObject GetWeaponPanel() {
+            CombatHUD hud = SceneSingleton<CombatHUD>.i;
+            return hud != null ? _topRightPanelCache.GetValue(hud) : null;
         }
     }
 

@@ -1,3 +1,4 @@
+using System;
 using HarmonyLib;
 using UnityEngine;
 using NO_Tactitools.Core;
@@ -26,19 +27,32 @@ class LoadoutPreviewPlugin {
 
 public class LoadoutPreviewComponent {
     // LOGIC ENGINE, INTERNAL STATE, DISPLAY ENGINE
-    static class LogicEngine {
-        static public void Init() {
-            //if loadout preview is not null, destroy it properly
+    // With a new aircraft and when one of the options changes, in flight too. A preview on the screen stays there.
+    public static void Apply(bool newAircraft = false) {
+        try {
             InternalState.loadoutPreview?.Destroy();
             InternalState.loadoutPreview = null;
+            InternalState.neverShown = newAircraft;
+            if (newAircraft || !Plugin.loadoutPreviewEnabled.Value) InternalState.needsUpdate = false;
+            if (!Plugin.loadoutPreviewEnabled.Value
+                || GameBindings.Player.Aircraft.GetAircraft(silent: true) == null
+                || UIBindings.Game.GetTacScreenTransform(silent: true) == null) return;
+            LogicEngine.Init();
+            DisplayEngine.Init();
+        }
+        catch (Exception ex) {
+            // Called during aircraft initialization, which an exception would abort.
+            Plugin.Logger.LogError($"[LP] No loadout preview in this aircraft: {ex}");
+        }
+    }
+
+    static class LogicEngine {
+        static public void Init() {
             InternalState.weaponStations.Clear();
-            InternalState.neverShown = true;
-            InternalState.needsUpdate = false;
             InternalState.displayDuration = Plugin.loadoutPreviewDuration.Value;
             InternalState.onlyShowOnBoot = Plugin.loadoutPreviewOnlyShowOnBoot.Value;
             InternalState.sendToHMD = Plugin.loadoutPreviewSendToHMD.Value;
             InternalState.hmdShowBorders = Plugin.loadoutPreviewHMDShowBorders.Value;
-            InternalState.vanillaUIEnabled = Plugin.weaponDisplayVanillaUIEnabled.Value; // WE READ THIS SETTING HERE BECAUSE WE NEED IT, WE COULD CALL IT FROM WEAPON DISPLAY BUT THIS LETS US AVOID LOAD ORDER ISSUES
             InternalState.manualPlacement = Plugin.loadoutPreviewManualPlacement.Value;
             InternalState.horizontalOffset = Plugin.loadoutPreviewPositionX.Value;
             InternalState.verticalOffset = Plugin.loadoutPreviewPositionY.Value;
@@ -85,16 +99,6 @@ public class LoadoutPreviewComponent {
                     InternalState.weaponStations[i].maxAmmo = GameBindings.Player.Aircraft.Weapons.GetStationMaxAmmoByIndex(i);
                 }
             }
-            InternalState.configNeedsUpdate = (
-                InternalState.horizontalOffset != Plugin.loadoutPreviewPositionX.Value ||
-                InternalState.verticalOffset != Plugin.loadoutPreviewPositionY.Value ||
-                InternalState.manualPlacement != Plugin.loadoutPreviewManualPlacement.Value
-            );
-            if (InternalState.configNeedsUpdate) {
-                InternalState.horizontalOffset = Plugin.loadoutPreviewPositionX.Value;
-                InternalState.verticalOffset = Plugin.loadoutPreviewPositionY.Value;
-                InternalState.manualPlacement = Plugin.loadoutPreviewManualPlacement.Value;
-            }
         }
     }
 
@@ -108,14 +112,12 @@ public class LoadoutPreviewComponent {
         public static string currentWeaponStation = "";
         public static float lastUpdateTime = 0;
         public static bool needsUpdate = false;
-        public static bool configNeedsUpdate = false;
         public static bool onlyShowOnBoot;
         public static bool neverShown = true;
         public static List<WeaponStationInfo> weaponStations = [];
         public static LoadoutPreview loadoutPreview;
         public static bool sendToHMD = false;
         public static bool hmdShowBorders = true;
-        public static bool vanillaUIEnabled = true;
         public static bool manualPlacement = false;
         public static int horizontalOffset = 0;
         public static int verticalOffset = 0;
@@ -158,14 +160,11 @@ public class LoadoutPreviewComponent {
     static class DisplayEngine {
         static public void Init() {
             if (InternalState.hasStations && InternalState.isAircraftRecognized) {
-                if (InternalState.sendToHMD) {
-                    InternalState.mainColor = Color.green;
-                    InternalState.textColor = Color.green;
-                }
-                else {
-                    Plugin.Log("[LP] Initializing Loadout Preview for Tac Screen");
-                }
+                // On the helmet sight the preview makes them transparent.
+                InternalState.mainColor = Color.green;
+                InternalState.textColor = Color.green;
                 InternalState.loadoutPreview = new LoadoutPreview(sendToHMD: InternalState.sendToHMD);
+                InternalState.loadoutPreview.SetActive(InternalState.needsUpdate);
                 Plugin.Log("[LP] Loadout Preview initialized.");
             }
         }
@@ -182,9 +181,6 @@ public class LoadoutPreviewComponent {
                 return;
             }
             InternalState.loadoutPreview.SetActive(true);
-            if (InternalState.configNeedsUpdate && InternalState.sendToHMD) {
-                InternalState.loadoutPreview.RefreshPosition();
-            }
             for (int i = 0; i < InternalState.weaponStations.Count; i++) {
                 InternalState.loadoutPreview.stationLabels[i].SetColor(
                     (InternalState.weaponStations[i].ammo == 0) ? Color.red : InternalState.sendToHMD ? Color.green : InternalState.textColor);
@@ -368,7 +364,7 @@ public class LoadoutPreviewComponent {
                     verticalOffset += InternalState.verticalOffset;
                 }
                 else {
-                    if (InternalState.vanillaUIEnabled) {
+                    if (!WeaponDisplayComponent.HidesWeaponPanel) {
                         // The new way to punctually directly reflect elements
                         GameObject topRightPanel = new TraverseCache<CombatHUD, GameObject>("topRightPanel").GetValue(UIBindings.Game.GetCombatHUDComponent());
                         GameObject powerPanel = topRightPanel.transform.Find("PowerPanel").gameObject;
@@ -428,7 +424,7 @@ public class LoadoutPreviewComponent {
 
         public void Destroy() {
             if (containerObject != null) {
-                Object.Destroy(containerObject);
+                UnityEngine.Object.Destroy(containerObject);
                 containerObject = null;
             }
             stationLabels.Clear();
@@ -439,15 +435,14 @@ public class LoadoutPreviewComponent {
     // INIT AND REFRESH LOOP
     [HarmonyPatch(typeof(TacScreen), "Initialize")]
     public static class OnPlatformStart {
-        static void Postfix() {
-            LogicEngine.Init();
-            DisplayEngine.Init();
-        }
+        // After the one of the weapon display, which is registered first and can hide the game's weapon panel.
+        static void Postfix() => Apply(newAircraft: true);
     }
 
     [HarmonyPatch(typeof(TacScreen), "Update")]
     public static class OnPlatformUpdate {
         static void Postfix() {
+            if (InternalState.loadoutPreview == null) return;
             LogicEngine.Update();
             DisplayEngine.Update();
         }

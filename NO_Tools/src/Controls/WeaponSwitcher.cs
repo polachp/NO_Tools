@@ -14,32 +14,38 @@ class WeaponSwitcherPlugin {
             InputCatcher.RegisterNewInput(
                 Plugin.weaponSwitcher0,
                 0.0001f, 
-                onLongPress: HandleClick0
+                onLongPress: HandleClick0,
+                enabled: Plugin.weaponSwitcherEnabled
                 );
             InputCatcher.RegisterNewInput(
                 Plugin.weaponSwitcher1,
                 0.0001f, 
-                onLongPress: HandleClick1
+                onLongPress: HandleClick1,
+                enabled: Plugin.weaponSwitcherEnabled
                 );
             InputCatcher.RegisterNewInput(
                 Plugin.weaponSwitcher2,
                 0.0001f, 
-                onLongPress: HandleClick2
+                onLongPress: HandleClick2,
+                enabled: Plugin.weaponSwitcherEnabled
                 );
             InputCatcher.RegisterNewInput(
                 Plugin.weaponSwitcher3,
                 0.0001f, 
-                onLongPress: HandleClick3
+                onLongPress: HandleClick3,
+                enabled: Plugin.weaponSwitcherEnabled
                 );
             InputCatcher.RegisterNewInput(
                 Plugin.weaponSwitcher4,
                 0.0001f, 
-                onLongPress: HandleClick4
+                onLongPress: HandleClick4,
+                enabled: Plugin.weaponSwitcherEnabled
                 );
             InputCatcher.RegisterNewInput(
                 Plugin.weaponSwitcher5,
                 0.0001f, 
-                onLongPress: HandleClick5
+                onLongPress: HandleClick5,
+                enabled: Plugin.weaponSwitcherEnabled
                 );
             initialized = true;
             Plugin.Log("[WS] Weapon Switcher plugin succesfully started !");

@@ -35,6 +35,7 @@ public static class MapPanels {
     }
 
     // A click the game ignores (panel needs an aircraft) changes nothing, so it is not saved.
+    // Saved with the option off too: turned on later, it must not open a panel over the one in use.
     static void Save(ref bool pending, ConfigEntry<string> saved, MFDScreen before, MFDScreen active) {
         if (before == active) return;
         pending = false;
@@ -50,6 +51,7 @@ public static class MapPanels {
     public static class RestorePatch {
         // Runs during aircraft initialization too, so it must not throw.
         static void Postfix(List<MFDScreen> ___leftScreens, List<MFDScreen> ___rightScreens, ref MFDScreen ___activeLeft, ref MFDScreen ___activeRight, Vector3 ___showPos) {
+            if (!Plugin.mapPanelsEnabled.Value) return;
             try {
                 Restore(ref _leftPending, Plugin.mapPanelsLeft.Value, ___leftScreens, ref ___activeLeft, -___showPos);
                 Restore(ref _rightPending, Plugin.mapPanelsRight.Value, ___rightScreens, ref ___activeRight, ___showPos);
