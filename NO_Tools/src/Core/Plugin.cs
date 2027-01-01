@@ -44,8 +44,6 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> loadoutPreviewEnabled;
         public static ConfigEntry<bool> loadoutPreviewOnlyShowOnBoot;
         public static ConfigEntry<float> loadoutPreviewDuration;
-        public static ConfigEntry<bool> loadoutPreviewSendToHMD;
-        public static ConfigEntry<bool> loadoutPreviewKeepActive;
         public static ConfigEntry<bool> loadoutPreviewManualPlacement;
         public static ConfigEntry<int> loadoutPreviewPositionX;
         public static ConfigEntry<int> loadoutPreviewPositionY;
@@ -176,9 +174,10 @@ namespace NO_Tactitools.Core {
                 "Loadout Preview - Enabled",
                 true,
                 new ConfigDescription(
-                    "When you select another weapon, the cockpit display shows all weapon slots and their ammo for a moment. Only in aircraft with two or more slots. Off turns off the whole preview, also on the helmet sight.",
+                    "When you select another weapon, the cockpit display shows all weapon slots and their ammo for a moment. Only in aircraft with two or more slots.",
                     null,
                     InF1("Loadout preview", "Show all weapons after a weapon change")));
+            TurnOffHelmetPreview(Config, loadoutPreviewEnabled);
             loadoutPreviewOnlyShowOnBoot = Config.Bind("Loadout Preview",
                 "Loadout Preview - Only Show On Boot",
                 false,
@@ -193,25 +192,11 @@ namespace NO_Tactitools.Core {
                     "How long the list of all weapons stays visible, 0.5 to 3 seconds (default 1).",
                     new AcceptableValueRange<float>(0.5f, 3f),
                     InF1("Loadout preview", "Display time (s)")));
-            loadoutPreviewSendToHMD = Config.Bind("Loadout Preview",
-                "Loadout Preview - Send To HMD",
-                false,
-                new ConfigDescription(
-                    "Shows the weapons in the top right corner of the screen and not on the cockpit display.",
-                    null,
-                    InF1("Loadout preview", "On the helmet sight instead")));
-            loadoutPreviewKeepActive = Config.Bind("Loadout Preview",
-                "Loadout Preview - Send To HMD - Keep Active Weapon",
-                true,
-                new ConfigDescription(
-                    "The active weapon and its remaining count stay in the top right corner of the screen all the time. Not while the game's own weapon panel is on the HUD, which shows them too. Needs \"On the helmet sight instead\".",
-                    null,
-                    InF1("Loadout preview", "Keep the active weapon visible")));
             loadoutPreviewManualPlacement = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD - Manual Placement",
                 false,
                 new ConfigDescription(
-                    "Puts the weapons at the position set below, on the helmet sight or the cockpit display. Off (default): the mod chooses the place.",
+                    "Puts the weapons at the position set below on the cockpit display. Off (default): the mod chooses the place.",
                     null,
                     InF1("Loadout preview", "Own position")));
             loadoutPreviewPositionX = Config.Bind("Loadout Preview",
@@ -443,7 +428,6 @@ namespace NO_Tactitools.Core {
             weaponDisplayEnabled.SettingChanged += (_, _) => WeaponDisplayComponent.Apply();
             // Loadout Preview (always patched: all its options can change in flight)
             harmony.PatchAll(typeof(LoadoutPreviewPlugin));
-            harmony.PatchAll(typeof(HelmetLoadout.ScreenGonePatch));
             Config.SettingChanged += (_, e) => {
                 if (e.ChangedSetting.Definition.Section == loadoutPreviewEnabled.Definition.Section) LoadoutPreviewComponent.Apply();
             };
@@ -518,12 +502,23 @@ namespace NO_Tactitools.Core {
         // The window lists the sections and the settings in the order in which they are bound.
         internal static ConfigurationManagerAttributes InF1(string category, string name) => new() { Category = category, DispName = name, Order = --_order };
 
+        // Saved values that no setting has asked for yet.
+        static Dictionary<ConfigDefinition, string> SavedValues(ConfigFile config) =>
+            (Dictionary<ConfigDefinition, string>)AccessTools.Property(typeof(ConfigFile), "OrphanedEntries").GetValue(config);
+
         // Moves the saved value of a renamed setting to its new name. Call it before the new name is bound.
         static void RenameSetting(ConfigFile config, string oldSection, string oldKey, string section, string key) {
-            // Saved values that no setting has asked for yet.
-            var saved = (Dictionary<ConfigDefinition, string>)AccessTools.Property(typeof(ConfigFile), "OrphanedEntries").GetValue(config);
+            Dictionary<ConfigDefinition, string> saved = SavedValues(config);
             if (saved.Remove(new ConfigDefinition(oldSection, oldKey), out string value))
                 saved.TryAdd(new ConfigDefinition(section, key), value);
+        }
+
+        // The preview on the helmet sight moved to the mod NO_BetterWeaponControls. Who had it there must not get it on the cockpit display.
+        // The old value is removed, so the preview can be turned on again.
+        static void TurnOffHelmetPreview(ConfigFile config, ConfigEntry<bool> enabled) {
+            if (SavedValues(config).Remove(new ConfigDefinition("Loadout Preview", "Loadout Preview - Send To HMD"), out string value)
+                && bool.TryParse(value, out bool onHelmet) && onHelmet) enabled.Value = false;
+            config.Save();
         }
 
         // Binds the gun cross option and takes over the two switches it replaced (Hidden wins, otherwise Enabled decides).
