@@ -104,7 +104,7 @@ Shows all weapon slots and their ammo for a moment after you select another weap
 
 All options apply immediately, without showing the list: select another weapon to see it. *Only when the aircraft starts*, turned on in flight, shows it from the next aircraft.
 
-The display on the helmet sight moved to a separate mod that is not published yet. If `Loadout Preview - Send To HMD` was `true` in the cfg, the mod sets `Loadout Preview - Enabled` to `false` once, so that the preview does not appear on the cockpit display; turn it on again if you want it there.
+The display on the helmet sight moved to a separate mod that is not published yet. If `Loadout Preview - Send To HMD` was `true` in the cfg, NO_TOOLS sets `Loadout Preview - Enabled` to `false` once, so that the preview does not appear on the cockpit display; turn it on again if you want it there.
 
 ## Cockpit RWR
 
