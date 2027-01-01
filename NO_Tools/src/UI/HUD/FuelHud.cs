@@ -41,6 +41,11 @@ public class FuelHudComponent {
         public static void Postfix(FlightHud __instance) {
             try {
                 if (__instance == null) return;
+                if (!Plugin.fuelHudEnabled.Value) {
+                    HasFuelData = false;
+                    FuelWidget.Update(); // here, not only with the cockpit display, which some aircraft do not have
+                    return;
+                }
 
                 Aircraft aircraft = _aircraftCache.GetValue(__instance, silent: true);
                 if (aircraft == null) {
@@ -127,6 +132,7 @@ public class FuelHudComponent {
 
         private static readonly List<Entry> _entries = new List<Entry>();
         private static Entry _legacy;
+        private static bool _shown;
         private static MaterialPropertyBlock _mpb;
         private static readonly Color _colorWarning = new Color(1f, 0.5f, 0f);
         private static readonly Color _colorCritical = Color.red;
@@ -221,7 +227,10 @@ public class FuelHudComponent {
             if (_entries.Count == 0) return;
 
             string content = "";
-            if (HasFuelData && !MFD.CockpitRwr.IsShown) { // the cockpit page shows the same
+            bool shown = HasFuelData && !MFD.CockpitRwr.IsShown; // the cockpit page shows the same
+            if (!shown && !_shown) return; // the texts are empty already
+            _shown = shown;
+            if (shown) {
                 // AFT/ABK na vlastním řádku, aby neposouvaly řádek FUEL (vzájemně se vylučují: forsáž vs. nulový plyn).
                 string state = AfterburnerOn ? "\n<color=#ff3300><b>AFT</b></color>"
                              : AirbrakeOn ? "\n<color=white>ABK</color>" : "";

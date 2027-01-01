@@ -84,6 +84,12 @@ class AmmoConIndicatorComponent {
             InternalState.trackerDots.Clear();
         }
 
+        public static void Clear() {
+            foreach (GameObject dot in InternalState.trackerDots.Values)
+                if (dot != null) Object.Destroy(dot);
+            InternalState.trackerDots.Clear();
+        }
+
         public static void Update() {
             if (
                 GameBindings.GameState.IsGamePaused()
@@ -122,6 +128,7 @@ class AmmoConIndicatorComponent {
     }
 
     // HARMONY PATCHES
+    // The weapons in flight are recorded with the option off too, so that turning it on shows those already fired.
     [HarmonyPatch(typeof(Missile), "StartMissile")]
     public static class OnMissileStart {
         static void Postfix(Missile __instance) {
@@ -147,6 +154,10 @@ class AmmoConIndicatorComponent {
     [HarmonyPatch(typeof(TacScreen), "Update")]
     public static class OnPlatformUpdate {
         static void Postfix() {
+            if (!Plugin.ammoConIndicatorEnabled.Value) {
+                if (InternalState.trackerDots.Count > 0) DisplayEngine.Clear();
+                return;
+            }
             LogicEngine.Update();
             DisplayEngine.Update();
         }

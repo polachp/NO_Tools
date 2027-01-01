@@ -22,23 +22,28 @@ class TargetListControllerPlugin {
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavUp,
                 onRelease: RecallTargets,
-                onLongPress: RememberTargets);
+                onLongPress: RememberTargets,
+                enabled: Plugin.targetListControllerEnabled);
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavRight,
                 onRelease: NextTarget,
-                onLongPress: SortTargetsByDistance);
+                onLongPress: SortTargetsByDistance,
+                enabled: Plugin.targetListControllerEnabled);
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavLeft,
                 onRelease: PreviousTarget,
-                onLongPress: SortTargetsByName);
+                onLongPress: SortTargetsByName,
+                enabled: Plugin.targetListControllerEnabled);
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavEnter,
                 onRelease: KeepOnlyCurrentTarget,
-                onLongPress: PopCurrentTarget);
+                onLongPress: PopCurrentTarget,
+                enabled: Plugin.targetListControllerEnabled);
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavDown,
                 onRelease: KeepOnlyDataLinkedTargets,
-                onLongPress: KeepClosestTargetsBasedOnAmmo);
+                onLongPress: KeepClosestTargetsBasedOnAmmo,
+                enabled: Plugin.targetListControllerEnabled);
             initialized = true;
             Plugin.Log("[TC] Target List Controller plugin succesfully started !");
         }
@@ -228,6 +233,8 @@ public static class TargetListControllerComponent {
         public static List<Unit> targetOrder = []; // order for the counter; stays when the game's list rotates
         public static bool resetOrder = false;
         public static Image outlinedBox;
+        public static GameObject outline;
+        public static bool active; // false until the first update with the option on
         public static readonly TraverseCache<TargetScreenUI, FactionHQ> _hqCache = new("hq");
         public static readonly TraverseCache<TargetScreenUI, TextMeshProUGUI> _typeTextCache = new("typeText");
         public static readonly TraverseCache<TargetScreenUI, TextMeshProUGUI> _headingCache = new("heading");
@@ -332,6 +339,7 @@ public static class TargetListControllerComponent {
                     Color.clear
                 );
                 selectionRect.GetImageComponent().raycastTarget = false;
+                InternalState.outline = selectionRect.GetGameObject();
             }
 
             if (targets.Count > 1) {
@@ -339,6 +347,12 @@ public static class TargetListControllerComponent {
             }
         }
 
+        // The game writes its own texts again by itself, ten times a second.
+        public static void Clear() {
+            if (InternalState.outline != null) Object.Destroy(InternalState.outline);
+            InternalState.outline = null;
+            InternalState.outlinedBox = null;
+        }
     }
 
     [HarmonyPatch(typeof(TacScreen), "Initialize")]
@@ -352,6 +366,12 @@ public static class TargetListControllerComponent {
     [HarmonyPatch(typeof(TacScreen), "Update")]
     public static class OnPlatformUpdate {
         static void Postfix() {
+            if (Plugin.targetListControllerEnabled.Value != InternalState.active) {
+                InternalState.active = !InternalState.active;
+                if (InternalState.active) LogicEngine.Init(); // the targets have changed without it
+                else DisplayEngine.Clear();
+            }
+            if (!InternalState.active) return;
             LogicEngine.Update();
             DisplayEngine.Update();
         }

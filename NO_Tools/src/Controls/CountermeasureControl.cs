@@ -14,12 +14,14 @@ class CountermeasureControlsPlugin {
             InputCatcher.RegisterNewInput(
                 Plugin.countermeasureControlsFlare,
                 0.0001f, 
-                onLongPress: HandleOnHoldFlare
+                onLongPress: HandleOnHoldFlare,
+                enabled: Plugin.countermeasureControlsEnabled
                 );
             InputCatcher.RegisterNewInput(
                 Plugin.countermeasureControlsJammer,
                 0.0001f,
-                onLongPress: HandleOnHoldJammer
+                onLongPress: HandleOnHoldJammer,
+                enabled: Plugin.countermeasureControlsEnabled
                 );
             initialized = true;
             Plugin.Log("[CC] Countermeasure Controls plugin succesfully started !");
@@ -42,7 +44,7 @@ class CountermeasureControlsPlugin {
 [HarmonyPatch(typeof(Rewired.Player), nameof(Rewired.Player.GetButton), typeof(string))]
 class CountermeasureHoldToDeployPatch {
     static void Postfix(string actionName, ref bool __result) {
-        if (__result || actionName != "Countermeasures") return;
+        if (__result || actionName != "Countermeasures" || !Plugin.countermeasureControlsEnabled.Value) return;
         bool flare = InputCatcher.IsPressed(Plugin.countermeasureControlsFlare);
         bool jammer = InputCatcher.IsPressed(Plugin.countermeasureControlsJammer);
         if (!flare && !jammer) return;

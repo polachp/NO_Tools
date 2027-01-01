@@ -97,7 +97,7 @@ namespace NO_Tactitools.Core {
                 "Target List Controller - Enabled",
                 true,
                 new ConfigDescription(
-                    "Turns on the target buttons below. The target camera also outlines the current target, the one the HUD and your weapons use. Restart the game to apply.",
+                    "Turns on the target buttons below. The target camera also outlines the current target, the one the HUD and your weapons use.",
                     null,
                     InF1("Target list", "Cycle, sort and filter targets")));
             const string longPressLength = " How long a long press is: \"Button Hold Delay\" in the game's settings.";
@@ -111,7 +111,7 @@ namespace NO_Tactitools.Core {
                 "Countermeasure Controls - Enabled",
                 true,
                 new ConfigDescription(
-                    "Turns on the two buttons below. Each one selects its countermeasure and deploys it as long as you hold the button. Restart the game to apply.",
+                    "Turns on the two buttons below. Each one selects its countermeasure and deploys it as long as you hold the button.",
                     null,
                     InF1("Flares and jammer buttons", "Hold-to-deploy buttons")));
             countermeasureControlsFlare = new RewiredInputConfig(Config, "Countermeasures", "Countermeasure Controls - Flares", "Flares and jammer buttons", "Flares button", "Deploys flares while you hold it, but not on the ground. If you hold the jammer button too, flares win. Needs \"Hold-to-deploy buttons\".");
@@ -121,7 +121,7 @@ namespace NO_Tactitools.Core {
                 "Advanced Slot Selection - Enabled",
                 true,
                 new ConfigDescription(
-                    "Turns on the buttons below, which select a weapon slot directly. The slots follow the order of the loadout screen, the first one is slot 0. Restart the game to apply.",
+                    "Turns on the buttons below, which select a weapon slot directly. The slots follow the order of the loadout screen, the first one is slot 0.",
                     null,
                     InF1("Weapon slot buttons", "One button per slot")));
             weaponSwitcher0 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 0", "Weapon slot buttons", "Slot 0 button", "Selects weapon slot 0, the first one on the loadout screen. Needs \"One button per slot\".");
@@ -147,7 +147,7 @@ namespace NO_Tactitools.Core {
                 "Ammo Conservation Indicator - Enabled",
                 true,
                 new ConfigDescription(
-                    "A green dot below the box of a target in the target camera when a weapon is already on its way to it, also one fired by somebody else. Restart the game to apply.",
+                    "A green dot below the box of a target in the target camera when a weapon is already on its way to it, also one fired by somebody else.",
                     null,
                     InF1("Target camera marks", "Dot on targets already under attack")));
             deliveryCounterEnabled = Config.Bind("Delivery Counter",
@@ -162,7 +162,7 @@ namespace NO_Tactitools.Core {
                 "CM & Weapon Display - Enabled",
                 true,
                 new ConfigDescription(
-                    "The cockpit display shows the selected weapon, its ammo, the flares and the jammer. Restart the game to apply.",
+                    "The cockpit display shows the selected weapon, its ammo, the flares and the jammer.",
                     null,
                     InF1("Weapon display in the cockpit", "Show weapon and countermeasures")));
             weaponDisplayVanillaUIEnabled = Config.Bind("CM & Weapon Display",
@@ -178,70 +178,70 @@ namespace NO_Tactitools.Core {
                 "Loadout Preview - Enabled",
                 true,
                 new ConfigDescription(
-                    "When you select another weapon, the cockpit display shows all weapon slots and their ammo for a moment. Only in aircraft with two or more slots. Restart the game to apply.",
+                    "When you select another weapon, the cockpit display shows all weapon slots and their ammo for a moment. Only in aircraft with two or more slots.",
                     null,
                     InF1("Loadout preview", "Show all weapons after a weapon change")));
             loadoutPreviewOnlyShowOnBoot = Config.Bind("Loadout Preview",
                 "Loadout Preview - Only Show On Boot",
                 false,
                 new ConfigDescription(
-                    "Shows the weapons once at the start of each aircraft and not after a weapon change. Applies with the next aircraft.",
+                    "Shows the weapons once at the start of each aircraft and not after a weapon change. Turned on in flight, it shows them from the next aircraft.",
                     null,
                     InF1("Loadout preview", "Only when the aircraft starts")));
             loadoutPreviewDuration = Config.Bind("Loadout Preview",
                 "Loadout Preview - Duration",
                 1f,
                 new ConfigDescription(
-                    "How long the weapons stay visible, 0.5 to 3 seconds (default 1). Applies with the next aircraft.",
+                    "How long the weapons stay visible, 0.5 to 3 seconds (default 1).",
                     new AcceptableValueRange<float>(0.5f, 3f),
                     InF1("Loadout preview", "Display time (s)")));
             loadoutPreviewSendToHMD = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD",
                 false,
                 new ConfigDescription(
-                    "Shows the weapons on the helmet sight (HMD) and not on the cockpit display. Applies with the next aircraft.",
+                    "Shows the weapons on the helmet sight (HMD) and not on the cockpit display.",
                     null,
                     InF1("Loadout preview", "On the helmet sight instead")));
             loadoutPreviewHMDShowBorders = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD - Show Borders",
                 true,
                 new ConfigDescription(
-                    "Draws a frame around the weapons. Needs \"On the helmet sight instead\". Applies with the next aircraft.",
+                    "Draws a frame around the weapons. Needs \"On the helmet sight instead\".",
                     null,
                     InF1("Loadout preview", "Frame on the helmet sight")));
             loadoutPreviewTextAndBorderTransparency = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD - Text and Border Transparency",
                 0.8f,
                 new ConfigDescription(
-                    "0 = invisible, 0.8 (default) = strongest; the text does not change. Needs \"On the helmet sight instead\". Applies with the next aircraft.",
+                    "0 = invisible, 0.8 (default) = strongest; the text does not change. Needs \"On the helmet sight instead\".",
                     new AcceptableValueRange<float>(0.0f, 0.8f),
                     InF1("Loadout preview", "Frame opacity on the helmet sight")));
             loadoutPreviewBackgroundTransparency = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD - Background Transparency",
                 0.6f,
                 new ConfigDescription(
-                    "0 = no background, 0.6 = default, 0.8 = darkest. Needs \"On the helmet sight instead\". Applies with the next aircraft.",
+                    "0 = no background, 0.6 = default, 0.8 = darkest. Needs \"On the helmet sight instead\".",
                     new AcceptableValueRange<float>(0.0f, 0.8f),
                     InF1("Loadout preview", "Background opacity on the helmet sight")));
             loadoutPreviewManualPlacement = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD - Manual Placement",
                 false,
                 new ConfigDescription(
-                    "Puts the weapons at the position set below, on the helmet sight or the cockpit display. Off (default): the mod chooses the place. Applies with the next aircraft.",
+                    "Puts the weapons at the position set below, on the helmet sight or the cockpit display. Off (default): the mod chooses the place.",
                     null,
                     InF1("Loadout preview", "Own position")));
             loadoutPreviewPositionX = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD - Position X",
                 0,
                 new ConfigDescription(
-                    "Distance from the middle in pixels of a 1920x1080 picture: -960 = left, 0 (default) = middle, 960 = right. Needs \"Own position\". Applies with the next aircraft, on the helmet sight at once while the weapons are visible.",
+                    "Distance from the middle in pixels of a 1920x1080 picture: -960 = left, 0 (default) = middle, 960 = right. Needs \"Own position\".",
                     new AcceptableValueRange<int>(-1920 / 2, +1920 / 2),
                     InF1("Loadout preview", "Horizontal position")));
             loadoutPreviewPositionY = Config.Bind("Loadout Preview",
                 "Loadout Preview - Send To HMD - Position Y",
                 0,
                 new ConfigDescription(
-                    "Distance from the middle in pixels of a 1920x1080 picture: -540 = bottom, 0 (default) = middle, 540 = top. Needs \"Own position\". Applies with the next aircraft, on the helmet sight at once while the weapons are visible.",
+                    "Distance from the middle in pixels of a 1920x1080 picture: -540 = bottom, 0 (default) = middle, 540 = top. Needs \"Own position\".",
                     new AcceptableValueRange<int>(-(int)1080 / 2, +(int)1080 / 2),
                     InF1("Loadout preview", "Vertical position")));
             // Cockpit RWR
@@ -257,7 +257,7 @@ namespace NO_Tactitools.Core {
                 "Fuel HUD - Enabled",
                 true,
                 new ConfigDescription(
-                    "Fuel in percent below the G value on the HUD, with AFT for the afterburner and ABK for the airbrake. Not shown while the RWR is on the cockpit display. Restart the game to apply.",
+                    "Fuel in percent below the G value on the HUD, with AFT for the afterburner and ABK for the airbrake. Not shown while the RWR is on the cockpit display.",
                     null,
                     InF1("Fuel on the HUD", "Show fuel and afterburner")));
             fuelHudOffset3D = Config.Bind("Fuel HUD",
@@ -312,7 +312,7 @@ namespace NO_Tactitools.Core {
                 "HUD Scaling Range - Enabled",
                 true,
                 new ConfigDescription(
-                    "HMD/HUD Text Scaling and Unit Icon Scaling in the game's settings go from 25 to 200 % instead of 75 to 150 %. Set the sizes there; they apply to the 3D HUD. Restart the game to apply.",
+                    "HMD/HUD Text Scaling and Unit Icon Scaling in the game's settings go from 25 to 200 % instead of 75 to 150 %. Set the sizes there; they apply to the 3D HUD.",
                     null,
                     InF1("HUD: text and icon size", "Wider range of the game's size settings")));
             // Cockpit view (Camera)
@@ -366,14 +366,14 @@ namespace NO_Tactitools.Core {
                 "Map Zoom - Enabled",
                 true,
                 new ConfigDescription(
-                    "The full-screen map opens with the zoom you used last, until you close the game. Off: always with the zoom of the game. Restart the game to apply.",
+                    "The full-screen map opens with the zoom you used last, until you close the game. Off: always with the zoom of the game. A change applies when the map opens next time.",
                     null,
                     InF1("Map", "Remember zoom")));
             mapPanelsEnabled = Config.Bind("Map Panels",
                 "Map Panels - Enabled",
                 true,
                 new ConfigDescription(
-                    "The panels beside the full-screen map that were open last time open with it again, also in the next mission and after a restart. Restart the game to apply.",
+                    "The panels beside the full-screen map that were open last time open with it again, also in the next mission and after a restart. A change applies when the map opens next time.",
                     null,
                     InF1("Map", "Remember open panels")));
             mapPanelsLeft = Config.Bind("Map Panels", "Map Panels - Left", MapPanels.Faction, new ConfigDescription("Last open panel on the left, saved by the mod: Faction, the label of its button, or Closed", null, new ConfigurationManagerAttributes { Browsable = false }));
@@ -424,22 +424,13 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(LoadingScreenFix)); // game bug fix, always on
             //harmony.PatchAll(typeof(TestInput));
             // CONTROL PATCHES
-            // Patch Target List Controller
-            if (targetListControllerEnabled.Value) {
-                Log($"Target Recall is enabled, patching...");
-                harmony.PatchAll(typeof(TargetListControllerPlugin));
-            }
-            // Patch Countermeasure Controls
-            if (countermeasureControlsEnabled.Value) {
-                Log($"Countermeasure Controls is enabled, patching...");
-                harmony.PatchAll(typeof(CountermeasureControlsPlugin));
-                harmony.PatchAll(typeof(CountermeasureHoldToDeployPatch));
-            }
-            // Patch Weapon Switcher
-            if (weaponSwitcherEnabled.Value) {
-                Log($"Weapon Switcher is enabled, patching...");
-                harmony.PatchAll(typeof(WeaponSwitcherPlugin));
-            }
+            // Target List Controller (always patched: the option can change in flight)
+            harmony.PatchAll(typeof(TargetListControllerPlugin));
+            // Countermeasure Controls (always patched: the option can change in flight)
+            harmony.PatchAll(typeof(CountermeasureControlsPlugin));
+            harmony.PatchAll(typeof(CountermeasureHoldToDeployPatch));
+            // Weapon Switcher (always patched: the option can change in flight)
+            harmony.PatchAll(typeof(WeaponSwitcherPlugin));
             // Esc Closes Menus (always patched: the option can change while the game runs)
             harmony.PatchAll(typeof(EscMenus.PausePatch));
             harmony.PatchAll(typeof(EscMenus.AircraftSelectionPatch));
@@ -463,21 +454,19 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(DeliveryCounter.LaunchPatch));
             harmony.PatchAll(typeof(DeliveryCounter.DetonationPatch));
             harmony.PatchAll(typeof(DeliveryCounter.ScreenPatch));
-            // Patch Weapon Display
-            if (weaponDisplayEnabled.Value) {
-                Log($"Weapon Display is enabled, patching...");
-                harmony.PatchAll(typeof(WeaponDisplayPlugin));
-            }
-            // Patch Loadout Preview
-            if (loadoutPreviewEnabled.Value) {
-                Log($"Loadout Preview is enabled, patching...");
-                harmony.PatchAll(typeof(LoadoutPreviewPlugin));
-            }
-            // Patch Ammo Conservation Indicator
-            if (ammoConIndicatorEnabled.Value) {
-                Log("Ammo Conservation Indicator is enabled, patching...");
-                harmony.PatchAll(typeof(AmmoConIndicatorPlugin));
-            }
+            // Weapon Display (always patched: the option can change in flight)
+            harmony.PatchAll(typeof(WeaponDisplayPlugin));
+            weaponDisplayEnabled.SettingChanged += (_, _) => {
+                WeaponDisplayComponent.Apply();
+                LoadoutPreviewComponent.Apply(); // its place depends on the game's weapon panel
+            };
+            // Loadout Preview (always patched: all its options can change in flight)
+            harmony.PatchAll(typeof(LoadoutPreviewPlugin));
+            Config.SettingChanged += (_, e) => {
+                if (e.ChangedSetting.Definition.Section == loadoutPreviewEnabled.Definition.Section) LoadoutPreviewComponent.Apply();
+            };
+            // Ammo Conservation Indicator (always patched: the option can change in flight)
+            harmony.PatchAll(typeof(AmmoConIndicatorPlugin));
             // Cockpit RWR (always patched: the option can change in flight)
             harmony.PatchAll(typeof(CockpitRwr.InitPatch));
             harmony.PatchAll(typeof(CockpitRwr.UpdatePatch));
@@ -495,25 +484,16 @@ namespace NO_Tactitools.Core {
             chatSize.SettingChanged += (_, _) => ChatSize.Apply();
             // HUD DISPLAY PATCHES
             // MAP DISPLAY PATCHES
-            // Patch Map Zoom
-            if (mapZoomEnabled.Value) {
-                Log($"Map Zoom is enabled, patching...");
-                harmony.PatchAll(typeof(MapZoom.SavePatch));
-                harmony.PatchAll(typeof(MapZoom.RestorePatch));
-            }
-            // Patch Map Panels
-            if (mapPanelsEnabled.Value) {
-                Log($"Map Panels is enabled, patching...");
-                harmony.PatchAll(typeof(MapPanels.MissionStartPatch));
-                harmony.PatchAll(typeof(MapPanels.RestorePatch));
-                harmony.PatchAll(typeof(MapPanels.SaveLeftPatch));
-                harmony.PatchAll(typeof(MapPanels.SaveRightPatch));
-            }
-            // Patch Fuel HUD
-            if (fuelHudEnabled.Value) {
-                Log($"Fuel HUD is enabled, patching...");
-                harmony.PatchAll(typeof(FuelHudPlugin));
-            }
+            // Map Zoom (always patched: the option can change while the game runs)
+            harmony.PatchAll(typeof(MapZoom.SavePatch));
+            harmony.PatchAll(typeof(MapZoom.RestorePatch));
+            // Map Panels (always patched: the option can change while the game runs)
+            harmony.PatchAll(typeof(MapPanels.MissionStartPatch));
+            harmony.PatchAll(typeof(MapPanels.RestorePatch));
+            harmony.PatchAll(typeof(MapPanels.SaveLeftPatch));
+            harmony.PatchAll(typeof(MapPanels.SaveRightPatch));
+            // Fuel HUD (always patched: the option can change in flight)
+            harmony.PatchAll(typeof(FuelHudPlugin));
             // Gun Dot Sight (always patched: the option can change in flight)
             harmony.PatchAll(typeof(GunDotSight.LegacyInitPatch));
             harmony.PatchAll(typeof(GunDotSight.LegacyUpdatePatch));
@@ -531,12 +511,11 @@ namespace NO_Tactitools.Core {
             // Bomb Arming (always patched: the option can change in flight)
             harmony.PatchAll(typeof(BombArming.PhysicalPatch));
             harmony.PatchAll(typeof(BombArming.LegacyPatch));
-            // Patch HUD Scaling Range
-            if (hudScalingRangeEnabled.Value) {
-                Log($"HUD Scaling Range is enabled, patching...");
-                harmony.PatchAll(typeof(HudScalingRange.LimitsPatch));
-                harmony.PatchAll(typeof(HudScalingRange.SliderPatch));
-            }
+            // HUD Scaling Range (always patched: the option can change while the game runs)
+            harmony.PatchAll(typeof(HudScalingRange.LimitsPatch));
+            harmony.PatchAll(typeof(HudScalingRange.SliderPatch));
+            harmony.PatchAll(typeof(HudScalingRange.KeepSavedPatch));
+            hudScalingRangeEnabled.SettingChanged += (_, _) => HudScalingRange.Apply();
             // Custom Cursor (no patch: sets the hardware cursor once)
             NO_Tactitools.UI.CustomCursor.Apply();
             customCursorEnabled.SettingChanged += (_, _) => NO_Tactitools.UI.CustomCursor.Apply();

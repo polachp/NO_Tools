@@ -11,7 +11,7 @@ public static class MapZoom {
     static float _zoom; // 0 = the player has not zoomed yet
 
     // The game calls SetZoomLevel only for player zoom input on the full-screen map. Saving here instead of in Minimize
-    // skips the Maximize + Minimize pair the game runs on every aircraft spawn.
+    // skips the Maximize + Minimize pair the game runs on every aircraft spawn. Saved with the option off too, so that it can be turned on later.
     [HarmonyPatch(typeof(DynamicMap), nameof(DynamicMap.SetZoomLevel))]
     public static class SavePatch {
         static void Postfix(float zoomLevel) => _zoom = zoomLevel;
@@ -21,6 +21,7 @@ public static class MapZoom {
     public static class RestorePatch {
         // Runs during aircraft initialization too, so it must not throw.
         static void Postfix(DynamicMap __instance) {
+            if (!Plugin.mapZoomEnabled.Value) return;
             try {
                 float current = __instance.GetZoomLevel();
                 if (_zoom <= 0f || !DynamicMap.mapMaximized || Mathf.Approximately(current, _zoom)) return;

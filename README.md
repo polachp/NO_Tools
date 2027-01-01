@@ -245,7 +245,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Click on the *NO_TOOLS* tab
 - Hovering your mouse over the name of a setting will give you more details
 - Disable/Enable the components you want, and edit their settings if appliable
-- **Restart the whole game** if the description of the setting says so (these components are patched on game start)
+- No setting needs a restart of the game; some apply with the next aircraft, their description says so
 
 ### How to setup the mod to use your peripherals
 
@@ -260,7 +260,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 ### I've activated/deactivated a feature but I don't see any change ingame
 
-Restart the whole game if the description of the setting says so: such features are patched in at startup. Some settings apply with the next aircraft.
+Look at the description of the setting: some apply with the next aircraft, the map ones when the map opens next time. No setting needs a restart of the game.
 
 ## Reporting bugs
 
