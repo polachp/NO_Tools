@@ -13,6 +13,7 @@ BepInEx 5 / Harmony mod for the game Nuclear Option. `README.md` describes the f
 - `tests/DeliveryCounterCheck/`: simulates flights of missiles and bombs and checks the time shown by `DeliveryCounterLogic.cs` and the places of its fields, runs without Unity and the game.
 - `tests/HudMissilesCheck/`: checks the places of `HudMissilesLayout.cs` (incoming missiles above the small map), runs without Unity and the game.
 - `tests/BombArmingCheck/`: simulates falls of all bombs with drag and checks that `BombArmingLogic.cs` never shows a bomb as armed that would not be, runs without Unity and the game. It prints the lowest heights. Its asset values are written in it, so read them again after a game update.
+- `tests/GameReferencesCheck/`: looks up every type, method and field used by the built `NO_Tools/bin/check/NO_TOOLS.dll` in the DLLs of the installed game (only reads them) and lists those the game does not have. Run it after every build and after a game update.
 - `NO_Tools/assets/`: copied next to the DLL.
 - `docs/`: how the game works. Look there before reading the decompiled code, and correct or add there what you find out.
 - Decompiled game code, not in the repo, read-only: `C:/Development/NuclearOption/_dl/decomp/Assembly-CSharp.decompiled.cs`. Verify game member names there. Searching for strings in the DLL gives false results, because .NET metadata shares name endings (`selectSound` is stored as the end of `deselectSound`).
@@ -26,7 +27,13 @@ From the repo root:
 dotnet build NO_Tools/NO_Tools.csproj -c Release -p:OutputPath=bin/check/
 ```
 
-It resolves references from the installed game and writes only to `NO_Tools/bin/` and `NO_Tools/obj/` (both ignored by git). It must end with 0 errors. The automated tests are for the logic and the places of the Cockpit RWR (`dotnet run --project tests/CockpitRwrCheck`), for the rhythm of the pilot's breathing (`dotnet run --project tests/PilotBreathCheck`), for the places of the missiles on the HUD (`dotnet run --project tests/HudMissilesCheck`), for the times of the delivery counter (`dotnet run --project tests/DeliveryCounterCheck`), for the arming of bombs (`dotnet run --project tests/BombArmingCheck`) and for the button paths of Esc Closes Menus (`dotnet run --project tests/EscMenusCheck`); after changing them run the one that belongs to them, it must print `OK`.
+It resolves references from the installed game and writes only to `NO_Tools/bin/` and `NO_Tools/obj/` (both ignored by git). It must end with 0 errors. Then check the built DLL against the installed game, it must print `OK`:
+
+```
+dotnet run --project tests/GameReferencesCheck
+```
+
+The other automated tests are for the logic and the places of the Cockpit RWR (`dotnet run --project tests/CockpitRwrCheck`), for the rhythm of the pilot's breathing (`dotnet run --project tests/PilotBreathCheck`), for the places of the missiles on the HUD (`dotnet run --project tests/HudMissilesCheck`), for the times of the delivery counter (`dotnet run --project tests/DeliveryCounterCheck`), for the arming of bombs (`dotnet run --project tests/BombArmingCheck`) and for the button paths of Esc Closes Menus (`dotnet run --project tests/EscMenusCheck`); after changing them run the one that belongs to them, it must print `OK`.
 
 - Never leave out `-p:OutputPath`. The plain build deploys: it writes to `BepInEx/plugins/NO_TOOLS` in the game folder, and it fails while the game runs because the DLL is locked.
 - Do not redirect the output with `GameDirectory`; the references are resolved from it.
@@ -41,6 +48,7 @@ In-game testing is the owner's. Every PR lists what to test in the game and what
 
 ## Pitfalls
 
+- **Unity references:** they are the DLLs of the installed game. Do not add a NuGet package with Unity (`UnityEngine.Modules`): a member with another type there compiles and throws `MissingMethodException` in the game (`FaceInfo.pointSize`, `int` before, `float` now).
 - **MonoMod.Backports:** keep `ExcludeAssets="compile"` in the csproj. The game does not ship this library; without the exclusion, `$"..."` strings compile against it and throw `FileNotFoundException` at runtime. After changing packages, `grep -c MonoMod.Backports NO_Tools/bin/check/NO_TOOLS.dll` must print 0.
 - **Aircraft init postfixes** (`TacScreen.Initialize`, `PhysicalGIndicator.Initialize`): an exception aborts the aircraft's initialization (cockpit not loaded, stuck sound). Wrap the body of new ones in try/catch and log with `Plugin.Logger.LogError`, as `FuelHud.cs` does. Several older `TacScreen.Initialize` postfixes have no such guard.
 - **Non-public game members:** read them through `TraverseCache<TObject, TValue>`; there is no publicizer. The compiler does not check names given as strings (here and in `[HarmonyPatch]`), so verify each one in the decompiled code.
