@@ -63,6 +63,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 - Can be assigned to any peripheral button
 - Direct-select weapon slots via dedicated buttons (0–5)
+- Off by default and set up only in the cfg file ([CONFIG.md](CONFIG.md#weapon-slot-buttons)), not in the F1 window, where they were easy to confuse with the separate mod NO_BetterWeaponControls: a button bound in both mods would do both things
 - Slot order is based on the order weapons are first shown on the loadout screen
 
 ### Laser rockets only at lased targets

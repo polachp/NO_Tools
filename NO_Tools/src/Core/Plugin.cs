@@ -114,20 +114,20 @@ namespace NO_Tactitools.Core {
                     InF1("Flares and jammer buttons", "Hold-to-deploy buttons")));
             countermeasureControlsFlare = new RewiredInputConfig(Config, "Countermeasures", "Countermeasure Controls - Flares", "Flares and jammer buttons", "Flares button", "Deploys flares while you hold it, but not on the ground. If you hold the jammer button too, flares win. Needs \"Hold-to-deploy buttons\".");
             countermeasureControlsJammer = new RewiredInputConfig(Config, "Countermeasures", "Countermeasure Controls - Jammer", "Flares and jammer buttons", "Jammer button", "Jams while you hold it, but not on the ground. Does nothing in an aircraft without a jammer. Needs \"Hold-to-deploy buttons\".");
-            // Weapon slot buttons (Advanced Slot Selection)
+            // Weapon slot buttons (Advanced Slot Selection), only in the cfg: in F1 they were confused with those of the mod NO_BetterWeaponControls
             weaponSwitcherEnabled = Config.Bind("Advanced Slot Selection",
                 "Advanced Slot Selection - Enabled",
-                true,
+                false,
                 new ConfigDescription(
                     "Turns on the buttons below, which select a weapon slot directly. The slots follow the order of the loadout screen, the first one is slot 0.",
                     null,
-                    InF1("Weapon slot buttons", "One button per slot")));
-            weaponSwitcher0 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 0", "Weapon slot buttons", "Slot 0 button", "Selects weapon slot 0, the first one on the loadout screen. Needs \"One button per slot\".");
-            weaponSwitcher1 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 1", "Weapon slot buttons", "Slot 1 button", "Selects weapon slot 1. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
-            weaponSwitcher2 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 2", "Weapon slot buttons", "Slot 2 button", "Selects weapon slot 2. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
-            weaponSwitcher3 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 3", "Weapon slot buttons", "Slot 3 button", "Selects weapon slot 3. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
-            weaponSwitcher4 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 4", "Weapon slot buttons", "Slot 4 button", "Selects weapon slot 4. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
-            weaponSwitcher5 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 5", "Weapon slot buttons", "Slot 5 button", "Selects weapon slot 5. Does nothing if the aircraft does not have it. Needs \"One button per slot\".");
+                    new ConfigurationManagerAttributes { Browsable = false }));
+            weaponSwitcher0 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 0", "Weapon slot buttons", "Slot 0 button", "Selects weapon slot 0, the first one on the loadout screen. Needs \"Advanced Slot Selection - Enabled\".", inF1: false);
+            weaponSwitcher1 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 1", "Weapon slot buttons", "Slot 1 button", "Selects weapon slot 1. Does nothing if the aircraft does not have it. Needs \"Advanced Slot Selection - Enabled\".", inF1: false);
+            weaponSwitcher2 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 2", "Weapon slot buttons", "Slot 2 button", "Selects weapon slot 2. Does nothing if the aircraft does not have it. Needs \"Advanced Slot Selection - Enabled\".", inF1: false);
+            weaponSwitcher3 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 3", "Weapon slot buttons", "Slot 3 button", "Selects weapon slot 3. Does nothing if the aircraft does not have it. Needs \"Advanced Slot Selection - Enabled\".", inF1: false);
+            weaponSwitcher4 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 4", "Weapon slot buttons", "Slot 4 button", "Selects weapon slot 4. Does nothing if the aircraft does not have it. Needs \"Advanced Slot Selection - Enabled\".", inF1: false);
+            weaponSwitcher5 = new RewiredInputConfig(Config, "Advanced Slot Selection", "Advanced Slot Selection - Slot 5", "Weapon slot buttons", "Slot 5 button", "Selects weapon slot 5. Does nothing if the aircraft does not have it. Needs \"Advanced Slot Selection - Enabled\".", inF1: false);
             // Laser rockets
             laserSalvoEnabled = Config.Bind("Laser Salvo",
                 "Laser Salvo - Enabled",

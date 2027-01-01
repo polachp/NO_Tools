@@ -53,10 +53,12 @@ Controls distinguish a **short press** from a **long press / hold**. The length 
 
 ## Weapon slot buttons
 
-| Option in F1 | Key in the cfg | Default | Description |
-|---|---|---|---|
-| One button per slot | `Advanced Slot Selection - Enabled` | `true` | Turns on the buttons below, which select a weapon slot directly. Applies immediately. |
-| Slot 0 button to Slot 5 button | `Advanced Slot Selection - Slot 0…5 - …` | – | Selects slot 0–5. Slot order follows the loadout screen. |
+Only in the cfg file, not in the F1 window: the separate mod NO_BetterWeaponControls selects weapons too, and a button bound in both mods would do both things. Buttons you have already set up keep working. To bind one, see [Button bindings](#button-bindings).
+
+| Key in the cfg | Default | Description |
+|---|---|---|
+| `Advanced Slot Selection - Enabled` | `false` | Turns on the buttons below, which select a weapon slot directly. A value saved by an older version stays. |
+| `Advanced Slot Selection - Slot 0…5 - …` | – | Selects slot 0–5. Slot order follows the loadout screen. |
 
 ## Laser rockets
 
