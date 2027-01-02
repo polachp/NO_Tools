@@ -12,7 +12,11 @@ public static class F1TooltipLayout {
         windowRight + Gap + Width <= screenWidth ? windowRight + Gap
         : windowLeft - Gap - Width >= 0f ? windowLeft - Gap - Width : null;
 
-    // The first line is level with the mouse, higher when the text would not end on the screen.
-    public static float Y(float mouse, float height, float screenHeight) =>
-        Math.Max(0f, Math.Min(mouse - 16f, screenHeight - height));
+    // The first line is level with the clicked name, higher when the text would not end on the screen.
+    public static float Y(float row, float height, float screenHeight) =>
+        Math.Max(0f, Math.Min(row - 5f, screenHeight - height));
+
+    // Without room beside the window: in the window under the clicked name, or above it when there is no room below.
+    public static float YInside(float row, float height, float windowHeight) =>
+        row + 25f + height <= windowHeight ? row + 25f : Math.Max(0f, row - height);
 }
