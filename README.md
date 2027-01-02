@@ -104,6 +104,14 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - The panels beside the full-screen map that were open last time open with it again, also in the next mission and after a restart of the game; a closed side stays closed
 - The first time: your faction on the left, `TGT` on the right
 
+### Map in the aircraft selection
+
+- The game's own action *Map* opens the full-screen map also while you choose the aircraft, weapons, fuel and livery. No new binding
+- The same action or Esc closes the map and the selection is there again as you left it. Without the map, Esc still goes back as in the game
+- Zoom, filters, panels and tooltips work as usual. A click on a unit or a player selects it, but the camera stays at your aircraft, and *Jump Map* does nothing
+- Another airbase cannot be chosen on this map. For that use BACK, as in the game
+- If the airbase is lost meanwhile, the game returns to its own map as before
+
 ### HUD: text and icon size
 
 - Widens the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* from 75–150 % to 25–200 %

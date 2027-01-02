@@ -18,6 +18,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - Arming time of free-fall bombs beside the time of fall on the HUD, *Show when a bomb is armed*: `ToF 6.2/8.0`, red when the bomb would hit before it is armed and not explode. Without a target the time of fall now counts to the point of impact instead of the ground below you
 - Map, *Remember zoom*: the full-screen map opens with the last used zoom instead of the default one (remembered until the game is closed)
 - Map, *Remember open panels*: the panels beside the full-screen map that were open last time open with it again, also in the next mission and after a restart of the game (the first time your faction on the left and `TGT` on the right)
+- Map, *Map in the aircraft selection*: the game's action *Map* opens the full-screen map also while you choose the aircraft, weapons and fuel; the same action or Esc returns to the selection, where nothing has changed
 - Cockpit zoom limit: *Widest view (FOV)* sets how far the cockpit view zooms out (20–120 degrees, 120 as in the game by default)
 - *Message window size (%)*: a setting that scales the message window (chat, kill feed, background and chat input) down to 30 %
 - Custom mouse cursor: replaces the mouse cursor with a PNG from the mod folder (by default a thin green 19x19 cross with a faint black outline); sets only the hardware cursor, so there is no doubled cursor as in NOCursorOverride 0.0.2; the image is centered on a canvas of the system cursor size so Windows does not stretch it

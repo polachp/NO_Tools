@@ -34,6 +34,7 @@ The player is always `ReInput.players.GetPlayer(0)`, also in `GameManager.player
 
 - `Zoom View` zooms both the cockpit view and the map; with the full-screen map open only the map.
 - `Select` and `Cancel` do different things on a short and a long press. The limit is the player's setting *Button Hold Delay* (`PlayerSettings.pressDelay`), default 0.15 s. At the first start of 0.35 the game raises it once to 0.25 s if it is lower (`FirstStartup0.35`); the reset in the control settings sets 0.2 s. NO_TOOLS uses the same limit for its buttons with a long press (`InputCatcher.cs`).
+- `InputFieldChecker.InsideInputField`, by which `ExtraUiInput` ignores `Map` while you type, is updated only by the component on the text fields of the camera panel and in the mission editor (*asset*). With the camera panel closed it does not see other text fields. The chat switches the Rewired keyboard and mouse maps off itself.
 - While you are unconscious, or the flight controls are blocked (`GameManager.flightControlsEnabled`), flight actions are ignored.
 
 ## `UnityEngine.Input`: fixed keys
