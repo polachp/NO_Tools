@@ -53,6 +53,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<float> fuelHudOffset3D;
         public static ConfigEntry<GunCross> gunDotSightCross;
         public static ConfigEntry<int> gunDotSightSize;
+        public static ConfigEntry<int> gaugeSize;
         public static ConfigEntry<NoseMark> gunDotSightNoseMark;
         public static ConfigEntry<bool> mapZoomEnabled;
         public static ConfigEntry<bool> selectionMapEnabled;
@@ -280,6 +281,14 @@ namespace NO_Tactitools.Core {
                     "ToF 6.2/8.0 = seconds of fall / seconds until the bomb is armed. Red: dropped now, it would hit before it is armed and not explode. Off: the game's own ToF.",
                     null,
                     InF1("HUD: bombs", "Show when a bomb is armed")));
+            // HUD: nozzle and wing angle (Gauge Size)
+            gaugeSize = Config.Bind("Gauge Size",
+                "Gauge Size - Nozzle And Wing Angle",
+                50,
+                new ConfigDescription(
+                    "Size of the drawing with the angle of the nozzles or wings at the right side of the HUD, 30 to 100 %. 50 by default, 100 = as in the game. Its text shrinks less, to about 70 % at 50 %.",
+                    new AcceptableValueRange<int>(30, 100),
+                    InF1("HUD: nozzle and wing angle", "Nozzle and wing angle gauge size (%)")));
             // HUD: text and icon size (HUD Scaling Range)
             hudScalingRangeEnabled = Config.Bind("HUD Scaling Range",
                 "HUD Scaling Range - Enabled",
@@ -507,6 +516,9 @@ namespace NO_Tactitools.Core {
             // Bomb Arming (always patched: the option can change in flight)
             harmony.PatchAll(typeof(BombArming.PhysicalPatch));
             harmony.PatchAll(typeof(BombArming.LegacyPatch));
+            // Gauge Size (100 % = as in the game)
+            harmony.PatchAll(typeof(GaugeSize.InitPatch));
+            gaugeSize.SettingChanged += (_, _) => GaugeSize.Apply();
             // HUD Scaling Range (always patched: the option can change while the game runs)
             harmony.PatchAll(typeof(HudScalingRange.LimitsPatch));
             harmony.PatchAll(typeof(HudScalingRange.SliderPatch));

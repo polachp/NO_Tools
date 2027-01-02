@@ -112,6 +112,11 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Another airbase cannot be chosen on this map. For that use BACK, as in the game
 - If the airbase is lost meanwhile, the game returns to its own map as before
 
+### HUD: nozzle and wing angle
+
+- The drawing of the nozzle angle (VT-7, FS-20, EW-25) and of the wing angle (VL-49, AB-4) at the right side of the HUD is half as large, its text about 70 %, both in their place. *Nozzle and wing angle gauge size (%)* sets it from 30 to 100 % (100 % = as in the game)
+- Works in both the legacy HUD and the 3D HUD; the game's fading of the drawing stays, and the drawings on the cockpit displays keep their size
+
 ### HUD: text and icon size
 
 - Widens the game settings *HMD/HUD Text Scaling* and *Unit Icon Scaling* from 75–150 % to 25–200 %
@@ -205,7 +210,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - The nearest missile: its distance in large bold text beside or below the circle, red up to 5 km, with a tag of its type in the same color: oval = `IR`, filled hexagon = `ARH` (its own radar), hollow hexagon = `SARH` (guided by the radar of someone else), rectangle = `OPT` (optical) or any other. Up to two further missiles are small lines below it (`IR 6.8km`)
 - All known missiles are blinking symbols in their direction, closer to the middle the closer they are, the nearest one a bit larger: circle `IR`, filled diamond `A` = `ARH`, hollow diamond `S` = `SARH`, square `O` = optical, square `M` = any other. For radar guided missiles (`ARH`, `SARH`) a dashed line shows the direction of the game's notch line
 - Lights for landing gear, airbrake and afterburner (only those the aircraft has). `GEAR` blinks while the gear moves and has the warning color while the gear is down and you fly faster than its limit. It replaces the game's gear icon on the HUD; the game's voices and the brake icon stay
-- In every aircraft with a cockpit display, arranged to the space of its engine panels.
+- In every aircraft with a cockpit display, arranged to the space of its engine panels. In the VT-7 it also takes the place of the nozzle drawing above the engine panel; the nozzle angle stays on the HUD
 
 ### 📋 Loadout preview
 

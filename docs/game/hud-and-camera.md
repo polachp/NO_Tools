@@ -26,6 +26,23 @@ Game build 0.35.4. Values are code defaults unless marked *asset*.
 
 **Nose mark, flight path marker, gun cross:** `PhysicalHUDCenter` and the weapon states `PhysicalHUD...State`. The nose mark is hidden with a gun or laser rockets selected; with a gun it returns when the gear is down.
 
+**Nozzle and wing angle gauge** (*asset*):
+
+| Aircraft | On the HUD | On the cockpit display |
+|---|---|---|
+| VT-7 | nozzle | `MainRight/nozzleGauge`, above the engine panel |
+| EW-25 | nozzle | `nozzleGauge`, beside the engine panels |
+| FS-20 | nozzle (ducts) | no |
+| VL-49 | wing angle | `wingAngleGauge`, in the lower right |
+| AB-4 | wing angle (sweep) | no |
+
+- The classes are `NozzleGauge` and `WingAngleGauge`, the cockpit displays use the same ones as the flat HUD; the 3D ones are `PhysicalNozzleGauge` and `PhysicalWingAngleGauge`. All are in the HUD set of the aircraft.
+- On the HUD they fade out 5 s after the angle last changed, except in the FS-20.
+- The game never sets their scale: gliding to the helmet moves and turns the whole 3D gauge, the text size setting changes the font size.
+- The wing angle gauges turn around the hinge of the wing, which is not the middle of the drawing.
+
+**Degree sign:** the `Brass Mono` fonts do not have it (*asset*), so TextMesh Pro takes it from its default font and draws it with an additional child object of the text, created when the sign first appears.
+
 **Size of the flat canvas:** `HUDCanvas` is always 1080 units high and as wide as the aspect ratio makes it (1920 at 16:9, 2580 at 3440x1440), its middle is 0,0 (*asset*: `CanvasScaler` 1920x1080, match height). `HMDCenter` in it, the parent of the weapon panel, has the size set by the player's HMD width and height (`HeadMountedDisplay.RefreshSettings`), by default the whole canvas.
 
 **Small map and threat list:** the map in the lower left is a square of 300 pixels at 1080p, its corner 10 pixels from the left and the bottom edge of the screen (*asset*). It stays on the flat canvas in the 3D HUD too.
