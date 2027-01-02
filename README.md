@@ -156,6 +156,11 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Control bindings and Tobii settings: Esc cancels waiting for a key or closes the open window, then closes the screen like `Done`
 - The game still handles Esc itself in the pause menu, aircraft selection, chat, camera panel and on the full-screen map. Esc does nothing in the first screen of the main menu, on loading screens and in windows with only an `OK` button. The mission editor, including its menu for a new or saved mission, stays as it is
 
+### Mouse wheel in menus does not zoom the view
+
+- While a menu or window with the mouse cursor is open (pause, settings, control bindings, leaderboard, chat, questions, aircraft selection, camera panel, full-screen map), the mouse wheel does not zoom the view behind it, in any camera
+- The full-screen map itself still zooms with the wheel, and a zoom on a stick or the keyboard works as before
+
 ### Search field in the mission selection
 
 - A field above the tags narrows the list, while you type, to missions with the text in their name or description; upper and lower case are the same

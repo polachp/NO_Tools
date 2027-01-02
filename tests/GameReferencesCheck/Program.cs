@@ -30,6 +30,15 @@ foreach (MemberReference member in module.GetMemberReferences()) {
     if (member.DeclaringType is ArrayType) continue; // made by the runtime
     Check(member, member is MethodReference method ? method.Resolve : ((FieldReference)member).Resolve);
 }
+// MenuWheel.cs redirects Player.GetAxis right after the name of a zoom action in every camera; another shape would slip through.
+ModuleDefinition code = resolver.Resolve(new AssemblyNameReference("Assembly-CSharp", null)).MainModule;
+var zooms = code.Types.Where(t => t.BaseType?.Name == "CameraBaseState").SelectMany(t => t.Methods).Where(m => m.HasBody)
+    .SelectMany(m => m.Body.Instructions, (m, i) => (Method: m, Code: i)).Where(x => x.Code.Operand is "Zoom View" or "FOV").ToList();
+foreach (var (method, name) in zooms)
+    if (name.Next?.Operand is not MethodReference { FullName: "System.Single Rewired.Player::GetAxis(System.String)" })
+        missing.Add($"{method.FullName}: reads {name.Operand} in another way");
+if (zooms.Count == 0) missing.Add("CameraBaseState: no camera reads Zoom View or FOV");
+Console.WriteLine("Zoom of the cameras: " + string.Join(", ", zooms.Select(x => $"{x.Method.DeclaringType.Name}.{x.Method.Name} {x.Code.Operand}")));
 foreach (string line in missing.Distinct().Order()) Console.WriteLine("FAILED " + line);
 Console.WriteLine($"{count} references of {Path.GetFileName(mod)}, built {File.GetLastWriteTime(mod):yyyy-MM-dd HH:mm}");
 Console.WriteLine(count > 0 && missing.Count == 0 ? "OK" : missing.Count + " failed");

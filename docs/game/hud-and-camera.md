@@ -62,7 +62,7 @@ Switch View from TV returns to the cockpit. Holding Switch View for 1 s opens th
 
 - The view opens at the player's default FOV (50, a setting). The external views have their own default.
 - `Zoom View` adds to it, between 20 and 120. The view slides to the new value a fifth of the way each frame, so the speed depends on the frame rate (`CameraCockpitState.UpdateState`).
-- The zoom is forgotten when you leave the cockpit view. It does not work while the full-screen map is open or the flight controls are blocked, for example in a pause.
+- The zoom is forgotten when you leave the cockpit view. It does not work while the full-screen map is open or the flight controls are blocked (`GameManager.flightControlsEnabled`), for example by a dialog. The pause does not block them, so the wheel zooms there too (see [input](input.md#the-mouse-wheel)).
 - With the setting `zoomOnBoresight` (off by default) the game narrows the view to 70 % when you look at the lead mark of a gun.
 
 ## Target camera on the cockpit display
