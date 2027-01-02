@@ -26,9 +26,12 @@ class LoadoutPreviewPlugin {
 }
 
 public class LoadoutPreviewComponent {
+    private static readonly DisplayRate _rate = new();
+
     // LOGIC ENGINE, INTERNAL STATE, DISPLAY ENGINE
     // With a new aircraft and when one of the options changes, in flight too. A preview on the screen stays there.
     public static void Apply(bool newAircraft = false) {
+        _rate.Reset();
         try {
             InternalState.loadoutPreview?.Destroy();
             InternalState.loadoutPreview = null;
@@ -377,8 +380,8 @@ public class LoadoutPreviewComponent {
 
     [HarmonyPatch(typeof(TacScreen), "Update")]
     public static class OnPlatformUpdate {
-        static void Postfix() {
-            if (InternalState.loadoutPreview == null) return;
+        static void Postfix(float ___lastUpdate) {
+            if (InternalState.loadoutPreview == null || !_rate.IsDue(___lastUpdate)) return;
             LogicEngine.Update();
             DisplayEngine.Update();
         }

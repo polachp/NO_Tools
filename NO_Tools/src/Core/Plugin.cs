@@ -512,6 +512,7 @@ namespace NO_Tactitools.Core {
             // Fuel HUD (always patched: the option can change in flight)
             harmony.PatchAll(typeof(FuelHudPlugin));
             // Gun Dot Sight (always patched: the option can change in flight)
+            harmony.PatchAll(typeof(GunDotSight.PreparePatch));
             harmony.PatchAll(typeof(GunDotSight.LegacyInitPatch));
             harmony.PatchAll(typeof(GunDotSight.LegacyUpdatePatch));
             harmony.PatchAll(typeof(GunDotSight.PhysicalInitPatch));

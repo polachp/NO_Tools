@@ -2,6 +2,7 @@ using HarmonyLib;
 using UnityEngine;
 using NO_Tactitools.Core;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine.UI;
 
 namespace NO_Tactitools.UI.MFD;
@@ -56,6 +57,7 @@ class AmmoConIndicatorComponent {
             if (missile.targetID == null) return;
             if (missile.targetID.TryGetUnit(out Unit unit)) {
                 InternalState.activeMissiles[missile] = unit;
+                InternalState.changed = true;
             }
         }
 
@@ -67,14 +69,19 @@ class AmmoConIndicatorComponent {
             }
             // make the mod update proof
             if (unit == null) // this always happens when a missile detonates
-                InternalState.activeMissiles.Remove(missile);
-            else
+                InternalState.changed |= InternalState.activeMissiles.Remove(missile);
+            else {
                 InternalState.activeMissiles[missile] = unit;
+                InternalState.changed = true;
+            }
         }
     }
 
     static public class InternalState {
         static public Dictionary<Missile, Unit> activeMissiles = [];
+        static public bool changed; // the dots have to be set again: the weapons in flight, the aircraft or the option
+        static public List<Unit> drawnTargets = [];
+        static public int drawnBoxes;
         static public Dictionary<Image, GameObject> trackerDots = []; // per target box, cleared on platform start
         public static readonly TraverseCache<TargetScreenUI, List<Image>> _targetBoxesCache = new("targetBoxes");
     }
@@ -82,15 +89,18 @@ class AmmoConIndicatorComponent {
     static public class DisplayEngine {
         public static void Init() {
             InternalState.trackerDots.Clear();
+            InternalState.changed = true;
         }
 
         public static void Clear() {
             foreach (GameObject dot in InternalState.trackerDots.Values)
                 if (dot != null) Object.Destroy(dot);
             InternalState.trackerDots.Clear();
+            InternalState.changed = true;
         }
 
-        public static void Update() {
+        // due: the game's display updates now. A new target or a new weapon in flight shows at once.
+        public static void Update(bool due) {
             if (
                 GameBindings.GameState.IsGamePaused()
                 || GameBindings.Player.Aircraft.GetAircraft() == null
@@ -105,6 +115,11 @@ class AmmoConIndicatorComponent {
             List<Image> targetIcons = InternalState._targetBoxesCache.GetValue(targetScreen);
 
             if (targetIcons == null || targetIcons.Count < targets.Count) return;
+            if (!due && !InternalState.changed && targetIcons.Count == InternalState.drawnBoxes
+                && targets.SequenceEqual(InternalState.drawnTargets)) return;
+            InternalState.changed = false;
+            InternalState.drawnBoxes = targetIcons.Count;
+            InternalState.drawnTargets = targets;
 
             for (int i = 0; i < targets.Count; i++) {
                 bool isTracked = InternalState.activeMissiles.ContainsValue(targets[i]);
@@ -153,13 +168,14 @@ class AmmoConIndicatorComponent {
 
     [HarmonyPatch(typeof(TacScreen), "Update")]
     public static class OnPlatformUpdate {
-        static void Postfix() {
+        static void Postfix(float ___lastUpdate) {
             if (!Plugin.ammoConIndicatorEnabled.Value) {
                 if (InternalState.trackerDots.Count > 0) DisplayEngine.Clear();
                 return;
             }
-            LogicEngine.Update();
-            DisplayEngine.Update();
+            bool due = DisplayRate.Updated(___lastUpdate);
+            if (due) LogicEngine.Update();
+            DisplayEngine.Update(due);
         }
     }
 }

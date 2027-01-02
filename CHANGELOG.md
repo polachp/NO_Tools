@@ -45,6 +45,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - F1 window: new names, sections, order and descriptions of all options, in plain words. The keys in the cfg file and your saved values stay; [CONFIG.md](CONFIG.md) lists both names
 - Target list: a short press of *Keep only this target / deselect it* now keeps only the current target, a long press deselects it (previously the other way round)
 - Target list: the target chosen with *Next target* / *Previous target* becomes the game's current target, so the HUD and the weapons follow it (previously only the target camera picture changed). A newly selected target becomes the current one, and a salvo after sorting starts with the nearest target or the first by name (previously the last)
+- Smoother: the circle and the `W` on the HUD are prepared in the main menu instead of during the flight, the Cockpit RWR no longer draws its rings again 20 times a second, and the other displays in the cockpit are refreshed only as often as the game's own, or at once after you do something
 
 ### Fixed (game bugs)
 - 3D HUD loading screen (`[VeryLongAndVeryCoolAppName` with a bar) no longer stays on the HUD when the boot sequence was skipped; it is hidden once airborne

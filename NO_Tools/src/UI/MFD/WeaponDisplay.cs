@@ -46,8 +46,11 @@ class WeaponDisplayPlugin {
 }
 
 public class WeaponDisplayComponent {
+    private static readonly DisplayRate _rate = new();
+
     // With a new aircraft and when the option changes, in flight too.
     public static void Apply() {
+        _rate.Reset();
         try {
             if (InternalState.weaponDisplay != null) { // can be of the previous aircraft
                 InternalState.weaponDisplay.Remove();
@@ -639,8 +642,8 @@ public class WeaponDisplayComponent {
 
     [HarmonyPatch(typeof(TacScreen), "Update")]
     public static class OnPlatformUpdate {
-        static void Postfix() {
-            if (InternalState.weaponDisplay == null) return;
+        static void Postfix(float ___lastUpdate) {
+            if (InternalState.weaponDisplay == null || !_rate.IsDue(___lastUpdate, withFlares: true)) return;
             LogicEngine.Update();
             DisplayEngine.Update();
         }
