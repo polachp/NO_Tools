@@ -33,6 +33,9 @@ public static class F1Input {
     static bool MouseBlocked => _mouseBlocked || EscMenus.ConfigurationManagerOpen();
     static bool Typing => _textField && EscMenus.ConfigurationManagerOpen();
 
+    // A text field of any mod window (IMGUI) has the keyboard.
+    public static bool TextField => Typing || TextFieldPatch.GetInput();
+
     // Called at the end of every frame, whatever opened or closed the window.
     public static void Apply() {
         // After closing, wait until the mouse buttons are up and the last turn of the wheel is over.
@@ -86,7 +89,7 @@ public static class F1Input {
     public static class TextFieldPatch {
         static readonly MethodInfo _get = AccessTools.PropertyGetter(typeof(GUIUtility), "textFieldInput");
         static readonly MethodInfo _set = AccessTools.PropertySetter(typeof(GUIUtility), "textFieldInput");
-        static readonly Func<bool> _getInput = (Func<bool>)_get.CreateDelegate(typeof(Func<bool>));
+        internal static readonly Func<bool> GetInput = (Func<bool>)_get.CreateDelegate(typeof(Func<bool>));
         static readonly Action<bool> _setInput = (Action<bool>)_set.CreateDelegate(typeof(Action<bool>));
 
         static bool Prepare() => TargetMethod() != null;
@@ -94,12 +97,12 @@ public static class F1Input {
             ? AccessTools.DeclaredMethod(manager.GetType(), "SettingsWindow") : null;
 
         static void Prefix(out bool __state) {
-            __state = _getInput();
+            __state = GetInput();
             _setInput(false);
         }
 
         static void Postfix(bool __state) {
-            _textField = _getInput();
+            _textField = GetInput();
             if (__state) _setInput(true);
         }
     }

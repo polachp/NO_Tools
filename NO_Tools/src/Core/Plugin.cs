@@ -55,6 +55,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<int> gunDotSightSize;
         public static ConfigEntry<NoseMark> gunDotSightNoseMark;
         public static ConfigEntry<bool> mapZoomEnabled;
+        public static ConfigEntry<bool> selectionMapEnabled;
         public static ConfigEntry<bool> mapPanelsEnabled;
         public static ConfigEntry<string> mapPanelsLeft;
         public static ConfigEntry<string> mapPanelsRight;
@@ -76,6 +77,7 @@ namespace NO_Tactitools.Core {
         private void Update() {
             RewiredConfigManager.Update();
             EscMenus.Handle();
+            SelectionMap.Update();
             BingoVoice.Update();
             PilotBreath.Update();
         }
@@ -347,6 +349,13 @@ namespace NO_Tactitools.Core {
                     InF1("Map", "Remember open panels")));
             mapPanelsLeft = Config.Bind("Map Panels", "Map Panels - Left", MapPanels.Faction, new ConfigDescription("Last open panel on the left, saved by the mod: Faction, the label of its button, or Closed", null, new ConfigurationManagerAttributes { Browsable = false }));
             mapPanelsRight = Config.Bind("Map Panels", "Map Panels - Right", "TGT", new ConfigDescription("Last open panel on the right, saved by the mod: Faction, the label of its button, or Closed", null, new ConfigurationManagerAttributes { Browsable = false }));
+            selectionMapEnabled = Config.Bind("Selection Map",
+                "Selection Map - Enabled",
+                true,
+                new ConfigDescription(
+                    "The game's own key for the map also opens it while you choose the aircraft, weapons and fuel. The same key or Esc returns to the selection, where nothing has changed. Another airbase cannot be chosen on this map.",
+                    null,
+                    InF1("Map", "Map in the aircraft selection")));
             // Menus and chat
             escMenusEnabled = Config.Bind("Esc Closes Menus",
                 "Esc Closes Menus - Enabled",
@@ -458,6 +467,16 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(MapPanels.RestorePatch));
             harmony.PatchAll(typeof(MapPanels.SaveLeftPatch));
             harmony.PatchAll(typeof(MapPanels.SaveRightPatch));
+            // Selection Map (always patched: the option can change while the game runs)
+            harmony.PatchAll(typeof(SelectionMap.MenuPatch));
+            harmony.PatchAll(typeof(SelectionMap.ResumePatch));
+            harmony.PatchAll(typeof(SelectionMap.EndPatch));
+            harmony.PatchAll(typeof(SelectionMap.KeyPatch));
+            harmony.PatchAll(typeof(SelectionMap.OpenPatch));
+            harmony.PatchAll(typeof(SelectionMap.ClosePatch));
+            harmony.PatchAll(typeof(SelectionMap.BlockPatch));
+            harmony.PatchAll(typeof(SelectionMap.SelectPatch));
+            harmony.PatchAll(typeof(SelectionMap.CameraPatch));
             // Fuel HUD (always patched: the option can change in flight)
             harmony.PatchAll(typeof(FuelHudPlugin));
             // Gun Dot Sight (always patched: the option can change in flight)

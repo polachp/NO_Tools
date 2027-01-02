@@ -14,6 +14,7 @@ Look here before reading the decompiled code of the game. If you find something 
 | [game/airbases-and-logistics.md](game/airbases-and-logistics.md) | Capturing and repairing an airbase, cargo and the sling hook, rearmers and refuelers, pilots on the ground, rewards |
 | [game/sound.md](game/sound.md) | Mixer groups, what plays where, volume parameters, filters |
 | [game/input.md](game/input.md) | Rewired, `UnityEngine.Input` and the Input System, which class reads what |
+| [game/aircraft-selection.md](game/aircraft-selection.md) | What opens and ends the aircraft selection, the full-screen map, camera and Esc there |
 | [game/mission-selection.md](game/mission-selection.md) | Where the mission selection is used, tabs and tags, layout |
 
 ## How the mods work

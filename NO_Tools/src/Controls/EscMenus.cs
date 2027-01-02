@@ -21,6 +21,7 @@ public static class EscMenus {
 
     // State at the end of the last frame: the game may react to the same press before the mod does.
     static GameObject _textField;
+    public static bool TextField => _textField != null;
     static Window _keyWindow;
     static bool _cameraPanel;
 

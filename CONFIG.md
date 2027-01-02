@@ -183,6 +183,7 @@ The arming time of free-fall bombs, beside the game's time of fall. Works in bot
 |---|---|---|---|
 | Remember zoom | `Map Zoom - Enabled` | `true` | The full-screen map opens with the last used zoom instead of the default one. Only the zoom is remembered, not the position, and only until the game is closed. The minimap does not change. Applies when the map opens next time. |
 | Remember open panels | `Map Panels - Enabled` | `true` | When the full-screen map opens for the first time in a mission, the panels that were open last time open with it. Each side is remembered separately, also when you closed it. After that the panels work as in the game. A panel that needs an aircraft (`HUD`) opens with the first map opening once you have one. When off, no panel is opened by the mod; it still remembers them for when you turn the option on. Applies when the map opens next time. |
+| Map in the aircraft selection | `Selection Map - Enabled` | `true` | The game's own action *Map* opens the full-screen map also over the aircraft selection; the same action or Esc returns to it, with everything as you left it. Units can be selected, the camera does not move to them. Another airbase cannot be chosen there. Applies immediately. |
 | (not shown) | `Map Panels - Left` | `Faction` | Written by the mod: the last open panel on the left. `Faction` = the faction panel of that side, `Closed` = none, otherwise the label of its button (e.g. `MAP`). |
 | (not shown) | `Map Panels - Right` | `TGT` | The same for the right side. |
 
