@@ -4,7 +4,7 @@ NO_TOOLS ([github.com/polachp/NO_Tools](https://github.com/polachp/NO_Tools)) is
 
 ## Where to configure
 
-- **In game:** press **F1** (Configuration Manager) and open the **NO_TOOLS** tab. Hover over a setting to see its description. While the window is open, the mouse does not control the game, and neither does the keyboard while you type in a text field of the window (the search box right after opening).
+- **In game:** press **F1** (Configuration Manager) and open the **NO_TOOLS** tab. Rest the mouse on the name of a setting to see its description (after 0.7 s, see *Delay of descriptions in this window (s)*). While the window is open, the mouse does not control the game, and neither does the keyboard while you type in a text field of the window (the search box right after opening).
 - **File:** `Nuclear Option\BepInEx\config\NO_TOOLS.cfg`. Edit it only while the game is closed, or the game will overwrite it on exit.
 - **Mod:** `Nuclear Option\BepInEx\plugins\NO_TOOLS\`
 
@@ -204,6 +204,7 @@ The drawing with `NOZZLE 46°` (VT-7, FS-20, EW-25) or `WING 46°` (VL-49, AB-4)
 | Search field in the mission selection | `Mission Search - Enabled` | `true` | Adds a field above the tags of the mission selection (single player and new multiplayer lobby) that shows only missions with the typed text in their name or description. Esc in the field clears it, also when *Esc goes back in menus* is off. A change applies when you open single player or multiplayer again. |
 | Message window size (%) | `Chat - Size` | `100` | Size of the message window (chat, kill feed, background and chat input) in percent, 30–100. `100` = game default. The window stays in the top left corner. Applies immediately. |
 | Custom mouse cursor | `Custom Cursor - Enabled` | `true` | Replaces the mouse cursor with `plugins\NO_TOOLS\assets\cursor\cursor.png` (hotspot = image center; by default a thin green cross with a faint black outline, 19x19, odd sizes give an exact center pixel). Replace that PNG (transparent background) to use your own cursor. Applies immediately. |
+| Delay of descriptions in this window (s) | `F1 Tooltips - Delay` | `0.7` | How long the mouse has to rest on a name in the F1 window before its description appears, 0–1 second in steps of 0.1. `0` = at once. For the settings of all mods. Applies immediately. |
 
 ## Debug
 

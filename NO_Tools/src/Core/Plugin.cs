@@ -66,6 +66,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> customCursorEnabled;
         public static ConfigEntry<bool> escMenusEnabled;
         public static ConfigEntry<bool> menuWheelEnabled;
+        public static ConfigEntry<float> f1TooltipDelay;
         public static ConfigEntry<bool> missionSearchEnabled;
         public static ConfigEntry<bool> pilotBreathEnabled;
         public static ConfigEntry<int> pilotBreathVolume;
@@ -403,6 +404,15 @@ namespace NO_Tactitools.Core {
                     "Replaces the mouse cursor with the picture assets/cursor/cursor.png in the mod folder, a thin green cross by default.",
                     null,
                     InF1("Menus and chat", "Custom mouse cursor")));
+            ConfigurationManagerAttributes inSeconds = InF1("Menus and chat", "Delay of descriptions in this window (s)");
+            inSeconds.ShowRangeAsPercent = false; // the window would show every range from 0 to 1 so
+            f1TooltipDelay = Config.Bind("F1 Tooltips",
+                "F1 Tooltips - Delay",
+                0.7f,
+                new ConfigDescription(
+                    "How long the mouse has to rest on a name in the F1 window before its description appears, 0 to 1 second. 0 = at once, 0.7 = default. For the settings of all mods.",
+                    new TenthsRange(0f, 1f),
+                    inSeconds));
             // Debug (Debug Mode)
             debugModeEnabled = Config.Bind("Debug Mode",
                 "Debug Mode - Enabled",
@@ -439,6 +449,8 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(F1Input.TextFieldPatch));
             harmony.PatchAll(typeof(F1Input.GameTextFieldPatch));
             harmony.PatchAll(typeof(F1Input.DirectReadsPatch));
+            // Delay of the tooltips in the F1 window
+            harmony.PatchAll(typeof(F1Tooltip));
             // Mouse wheel in menus
             harmony.PatchAll(typeof(MenuWheel.CameraPatch));
             // Laser Salvo (always patched: the option can change in flight)
