@@ -38,7 +38,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - Flares/Jammer buttons deploy while held, like the game's own *Countermeasures* button
 
 ### Changed
-- All features can be turned on and off without a restart of the game, also in flight: now also the target list, flares and jammer buttons, weapon slot buttons, the dot on targets under attack, the weapon display, the loadout preview with all its options, the fuel on the HUD, the wider range of the size settings and both map options. Turned off, the game's own display comes back
+- All features can be turned on and off without a restart of the game, also in flight: now also the target list, flares and jammer buttons, weapon slot buttons, the dot on targets under attack, the weapon display, the fuel on the HUD, the wider range of the size settings and both map options. Turned off, the game's own display comes back
 - *Keep the weapon panel on the HUD* applies immediately, and hides the game's weapon panel for good: until now it came back when the map or the pause menu closed. Turned on, the panel is shown only if the game's own setting shows it too
 - *Count my missiles and bombs, with time to impact*: turned on in flight, it also counts the weapons already flying
 - *Wider range of the game's size settings*: with the option off, changing another HUD setting of the game no longer replaces a saved size outside 75–150 %
@@ -53,7 +53,7 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 - 3D HUD loading screen (`[VeryLongAndVeryCoolAppName` with a bar) no longer stays on the HUD when the boot sequence was skipped; it is hidden once airborne
 
 ### Removed
-- Loadout preview on the helmet sight, with the options *On the helmet sight instead* and *Keep the active weapon visible*, and those for its frame and background: the display moved to a separate mod that is not published yet. Who had it on the helmet sight has the preview turned off once; *Show all weapons after a weapon change* turns it on for the cockpit display. That one and *Own position* stay
+- Loadout preview (the list of all weapons shown for a moment after a weapon change), on the cockpit display and on the helmet sight, with all its options. Its lines in an existing cfg file do no harm
 - Interception Vector
 - ILS widget, Bank indicator, Slip/Skid indicator
 - MFD color customization

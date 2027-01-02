@@ -219,20 +219,6 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - Lights for landing gear, airbrake and afterburner (only those the aircraft has). `GEAR` blinks while the gear moves and has the warning color while the gear is down and you fly faster than its limit. It replaces the game's gear icon on the HUD; the game's voices and the brake icon stay
 - In every aircraft with a cockpit display, arranged to the space of its engine panels. In the VT-7 it also takes the place of the nozzle drawing above the engine panel; the nozzle angle stays on the HUD
 
-### 📋 Loadout preview
-
-- Shows all weapon slots and their ammo on the cockpit display after you select another weapon
-- Preview duration is configurable (default: 1 second)
-- Automatically hides after the specified duration for uncluttered gameplay
-- Can be setup to only be shown once when the airframe starts
-- Can have its own position on the cockpit display
-- The display of the weapons on the helmet sight (top right corner of the screen) moved to a separate mod that is not published yet
-<details>
-<summary>Screenshots :</summary>
-<IMG src="readme_content/loadout1.png"  alt="1.png"/>
-<IMG src="readme_content/loadout2.png"  alt="2.png"/>
-</details>
-
 ## Installing
 
 ### :one: Installing BepInEx

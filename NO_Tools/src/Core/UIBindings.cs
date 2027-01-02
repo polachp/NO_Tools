@@ -68,10 +68,6 @@ public class UIBindings {
                 return;
             }
 
-            public virtual void SetPosition(Vector2 position) {
-                rectTransform.anchoredPosition = position;
-            }
-
             public virtual Vector2 GetPosition() {
                 return rectTransform.anchoredPosition;
             }
@@ -198,10 +194,6 @@ public class UIBindings {
             }
 
             public string GetText() => textComponent.text;
-
-            public Vector2 GetTextSize() {
-                return new Vector2(textComponent.preferredWidth, textComponent.preferredHeight);
-            }
         }
 
         public class UILine : UIElement {
@@ -336,12 +328,6 @@ public class UIBindings {
                 _imageStyleApplierCache.SetValue(imageStyleApplier, styleLabel);
             }
 
-            public virtual void SetCorners(Vector2 a, Vector2 b) {
-                cornerA = a;
-                cornerB = b;
-                UpdateRect();
-            }
-
             public virtual void SetFillColor(Color color) {
                 fillColor = color;
                 imageComponent.color = fillColor;
@@ -467,11 +453,6 @@ public class UIBindings {
                 bottomBorder.SetColor(borderColor);
                 leftBorder.SetColor(borderColor);
                 rightBorder.SetColor(borderColor);
-            }
-
-            public override void SetCorners(Vector2 a, Vector2 b) {
-                base.SetCorners(a, b);
-                UpdateBorders();
             }
 
             public void SetBorderColor(Color color) {

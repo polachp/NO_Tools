@@ -89,23 +89,6 @@ Flare/jammer status, weapon name and ammo on the cockpit display.
 | Keep the weapon panel on the HUD | `CM & Weapon Display - Vanilla UI - Enabled` | `false` | Keeps the game's own weapon panel on the HUD too. It is shown only when the game's own setting for weapons on the HUD shows it as well. Applies immediately. |
 | Switch cockpit display | `MFD Nav - Toggle Screens - …` | – | Long press (the game's *Button Hold Delay*) switches between the weapon display and the game's own content of the cockpit display. Does nothing in the SAH-46 Chicane, where the display does not replace anything. |
 
-## Loadout preview
-
-Shows all weapon slots and their ammo for a moment after you select another weapon, in aircraft with two or more slots.
-
-| Option in F1 | Key in the cfg | Default | Range | Description |
-|---|---|---|---|---|
-| Show all weapons after a weapon change | `Loadout Preview - Enabled` | `true` | | Turns the preview on, on the cockpit display. Off turns off everything below too. |
-| Only when the aircraft starts | `Loadout Preview - Only Show On Boot` | `false` | | Show the list once at the start of each aircraft and not after a weapon change. |
-| Display time (s) | `Loadout Preview - Duration` | `1` | 0.5–3 | Display time of the list in seconds |
-| Own position | `… - Send To HMD - Manual Placement` | `false` | | Use the position below instead of the one chosen by the mod, on the cockpit display. It is the middle of the list. |
-| Horizontal position | `… - Send To HMD - Position X` | `0` | ±960 | Distance from the middle in pixels of a 1920x1080 picture, negative = left |
-| Vertical position | `… - Send To HMD - Position Y` | `0` | ±540 | The same, negative = down |
-
-All options apply immediately, without showing the list: select another weapon to see it. *Only when the aircraft starts*, turned on in flight, shows it from the next aircraft.
-
-The display on the helmet sight moved to a separate mod that is not published yet. If `Loadout Preview - Send To HMD` was `true` in the cfg, NO_TOOLS sets `Loadout Preview - Enabled` to `false` once, so that the preview does not appear on the cockpit display; turn it on again if you want it there.
-
 ## Cockpit RWR
 
 A radar warning receiver with lights for landing gear, airbrake and afterburner on the cockpit display, in place of the engine panels (in the four-engined Alkyon AB-4, VL-49 and C-75 only two of the four). The fuel text and the game's gear icon on the HUD are hidden while the page is on. An aircraft without a cockpit display (Q-4D Hammerhead) and an aircraft the mod does not know keep both. It works with *Show fuel and afterburner* off too.
