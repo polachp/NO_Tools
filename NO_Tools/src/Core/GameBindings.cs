@@ -277,47 +277,6 @@ public class GameBindings {
                     catch (NullReferenceException e) { Plugin.Log(e.ToString()); return null; }
                 }
 
-                public static string GetStationNameByIndex(int index) {
-                    try {
-                        if (index < GetStationCount()) {
-                            if (SceneSingleton<CombatHUD>.i.aircraft.weaponStations[index].WeaponInfo.shortName == "") {
-                                return SceneSingleton<CombatHUD>.i.aircraft.weaponStations[index].WeaponInfo.weaponName;
-                            }
-                            return SceneSingleton<CombatHUD>.i.aircraft.weaponStations[index].WeaponInfo.shortName;
-                        }
-                        else {
-                            Plugin.Log("[BD] Station index out of range !");
-                            return null;
-                        }
-                    }
-                    catch (NullReferenceException e) { Plugin.Log(e.ToString()); return "Unknown Weapon"; }
-                }
-
-                public static int GetStationAmmoByIndex(int index) {
-                    try {
-                        if (index < GetStationCount()) {
-                            return SceneSingleton<CombatHUD>.i.aircraft.weaponStations[index].Ammo;
-                        }
-                        else {
-                            Plugin.Log("[BD] Station index out of range !");
-                            return 0;
-                        }
-                    }
-                    catch (NullReferenceException e) { Plugin.Log(e.ToString()); return 0; }
-                }
-
-                public static int GetStationMaxAmmoByIndex(int index) {
-                    try {
-                        if (index < GetStationCount()) {
-                            return SceneSingleton<CombatHUD>.i.aircraft.weaponStations[index].FullAmmo;
-                        }
-                        else {
-                            Plugin.Log("[BD] Station index out of range !");
-                            return 0;
-                        }
-                    }
-                    catch (NullReferenceException e) { Plugin.Log(e.ToString()); return 0; }
-                }
                 public static int GetStationCount() {
                     try {
                         return SceneSingleton<CombatHUD>.i.aircraft.weaponStations.Count;

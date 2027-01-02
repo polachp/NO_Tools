@@ -24,7 +24,6 @@ Ověřeno: Countermeasures (držení), Fuel HUD, Target List, načtení bez chyb
 Zbývá vyzkoušet:
 - [ ] Advanced Slot Selection
 - [ ] CM & Weapon Display (+ přepínání MFD Nav Toggle Screens)
-- [ ] Loadout Preview (MFD i HMD)
 - [ ] Ammo Conservation Indicator
 
 ## 5. Odolnost vůči aktualizacím hry
