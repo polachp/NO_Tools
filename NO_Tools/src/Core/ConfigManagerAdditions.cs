@@ -23,14 +23,8 @@ internal sealed class ConfigurationManagerAttributes
     public bool? ReadOnly;
     public bool? HideDefaultButton;
     public bool? HideSettingName;
-    public bool? ShowRangeAsPercent;
     public object ControllerName;
     public object ButtonIndex;
-}
-
-// A range in steps of 0.1: the slider of the configuration manager has no steps of its own.
-internal sealed class TenthsRange(float min, float max) : AcceptableValueRange<float>(min, max) {
-    public override object Clamp(object value) => (float)Math.Round((float)base.Clamp(value), 1);
 }
 
 public class RewiredInputConfig {

@@ -179,11 +179,11 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 - The stick, other controllers and head tracking keep working. When the window closes, the game gets the mouse back as soon as its buttons are released
 - Always on
 
-### Descriptions in the F1 window after a delay
+### Descriptions beside the F1 window
 
-- The description of a setting in the Configuration Manager window (F1) appears only after the mouse has rested on its name for a moment, so it does not cover the window while you move over the names. It hides as soon as the mouse leaves the name
-- Works for the settings of all mods, and in the pause too
-- Delay from 0 (at once) to 1 second, 0.7 by default
+- The description of a setting in the Configuration Manager window (F1) is shown beside the window, at the height of the mouse, so it does not cover the settings: on the right, or on the left when there is no room on the right. When neither side has room, it is over the window as before
+- Works for the settings of all mods
+- Always on
 
 ### Custom mouse cursor
 
