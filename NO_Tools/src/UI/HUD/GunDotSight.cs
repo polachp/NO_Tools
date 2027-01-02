@@ -86,18 +86,36 @@ public static class GunDotSight {
 
     static Texture2D SymbolTexture(ref Texture2D tex, Func<Vector2, float> distance) {
         if (tex != null) return tex;
-        const int n = 512; // sharp up to 400 %, the mipmaps smooth the smaller sizes
-        const float pixel = SymbolQuad / n;
-        var colors = new Color32[n * n];
-        for (int i = 0; i < colors.Length; i++) {
-            var p = new Vector2((i % n + 0.5f - n / 2) * pixel, (i / n + 0.5f - n / 2) * pixel);
-            float alpha = Mathf.Clamp01((SymbolLine / 2f - distance(p)) / pixel + 0.5f);
-            colors[i] = new Color32(255, 255, 255, (byte)(alpha * 255f));
-        }
-        tex = new Texture2D(n, n, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, mipMapBias = -0.5f };
-        tex.SetPixels32(colors);
+        tex = new Texture2D(SymbolPixels, SymbolPixels, TextureFormat.RGBA32, true) {
+            filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, mipMapBias = -0.5f,
+            hideFlags = HideFlags.DontUnloadUnusedAsset // kept for all missions
+        };
+        tex.SetPixels32(SymbolColors(distance));
         tex.Apply();
         return tex;
+    }
+
+    const int SymbolPixels = 512; // sharp up to 400 %, the mipmaps smooth the smaller sizes
+
+    static Color32[] SymbolColors(Func<Vector2, float> distance) {
+        const int n = SymbolPixels;
+        const float pixel = SymbolQuad / n;
+        var colors = new Color32[n * n];
+        for (int y = 0; y < n; y++) {
+            int empty = 0; // pixels still to skip
+            for (int x = 0; x < n; x++) {
+                float alpha = 0f;
+                if (empty > 0) empty--;
+                else {
+                    float d = distance(new Vector2((x + 0.5f - n / 2) * pixel, (y + 0.5f - n / 2) * pixel));
+                    alpha = Mathf.Clamp01((SymbolLine / 2f - d) / pixel + 0.5f);
+                    // One pixel further the distance is less by one pixel at most, so the line cannot be reached sooner.
+                    empty = (int)((d - SymbolLine / 2f) / pixel) - 1;
+                }
+                colors[y * n + x] = new Color32(255, 255, 255, (byte)(alpha * 255f));
+            }
+        }
+        return colors;
     }
 
     static Texture2D CircleTexture() => SymbolTexture(ref _circleTex, CircleDistance);
@@ -106,6 +124,17 @@ public static class GunDotSight {
     static Sprite SymbolSprite(ref Sprite sprite, Texture2D tex) =>
         sprite != null ? sprite
             : sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+
+    // In the menu, so that the first look at a picture does not stop the flight. Each is computed once, until the game is closed.
+    [HarmonyPatch(typeof(MainMenu), "Start")]
+    public static class PreparePatch {
+        public static void Postfix() {
+            try {
+                if (Plugin.gunDotSightCross.Value == GunCross.Circle) CircleTexture();
+                if (Plugin.gunDotSightNoseMark.Value == NoseMark.W) WTexture();
+            } catch (Exception e) { Plugin.Logger.LogError("[GunDot] Pictures not prepared: " + e); }
+        }
+    }
 
     // screenPixels: size on the screen.
     static void SetSize(Image img, float screenPixels) {

@@ -19,6 +19,7 @@ Game build 0.35.4. Values are code defaults unless marked *asset*.
 - A change of any HUD setting saves all of them from the sliders of the menu (`HUDSettings.ApplySettings`).
 - The weapon panel in the upper right (`CombatHUD.topRightPanel`) is shown or hidden by the setting for weapons again with every `CombatHUD.RefreshSettings`: when the settings, the pause menu or the full-screen map close and with the cockpit view, among others. Only the value 1 shows it.
 - Text in the 3D HUD changes 20 times a second (*asset*).
+- The cockpit display is refreshed 20 times a second (`TacScreen.Update`), the texts and boxes of the target camera 10 times (`TargetScreenUI.UpdateTargetInfo`). The target camera's screen is created with the first target of each aircraft (`TargetCam.SetTargetCam`).
 
 **Zoom:** the 3D HUD keeps its size on the screen. Its distance grows with the zoom, relative to 50° (`PhysicalHUDRoot.CzmRatio`, 50 is also the *asset* value). So its size in degrees shrinks when you zoom in.
 

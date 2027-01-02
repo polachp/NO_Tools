@@ -19,6 +19,7 @@ class TargetListControllerPlugin {
             Plugin.Log($"[TC] Target List Controller plugin starting !");
             Plugin.harmony.PatchAll(typeof(TargetListControllerComponent.OnPlatformStart));
             Plugin.harmony.PatchAll(typeof(TargetListControllerComponent.OnPlatformUpdate));
+            Plugin.harmony.PatchAll(typeof(TargetListControllerComponent.OnTargetInfo));
             InputCatcher.RegisterNewInput(
                 Plugin.MFDNavUp,
                 onRelease: RecallTargets,
@@ -210,9 +211,10 @@ public static class TargetListControllerComponent {
             InternalState.playerFactionHQ = GameBindings.GameState.GetCurrentFactionHQ();
         }
 
-        public static void Update() {
+        // True when the targets or their order have changed.
+        public static bool Update() {
             List<Unit> targets = GameBindings.Player.TargetList.GetTargets();
-            if (!InternalState.resetOrder && targets.SequenceEqual(InternalState.previousTargetList)) return;
+            if (!InternalState.resetOrder && targets.SequenceEqual(InternalState.previousTargetList)) return false;
             InternalState.previousTargetList = targets;
             // A new target or a new order restarts the count at the current target; removing or cycling keeps it.
             if (InternalState.resetOrder || targets.Except(InternalState.targetOrder).Any()) {
@@ -222,6 +224,7 @@ public static class TargetListControllerComponent {
             else {
                 InternalState.targetOrder = [.. InternalState.targetOrder.Intersect(targets)];
             }
+            return true;
         }
     }
 
@@ -235,6 +238,7 @@ public static class TargetListControllerComponent {
         public static Image outlinedBox;
         public static GameObject outline;
         public static bool active; // false until the first update with the option on
+        public static int updatedFrame; // of the last update with the option on
         public static readonly TraverseCache<TargetScreenUI, FactionHQ> _hqCache = new("hq");
         public static readonly TraverseCache<TargetScreenUI, TextMeshProUGUI> _typeTextCache = new("typeText");
         public static readonly TraverseCache<TargetScreenUI, TextMeshProUGUI> _headingCache = new("heading");
@@ -250,72 +254,74 @@ public static class TargetListControllerComponent {
 
         public static void Init() {
         }
-        public static void Update() {
-            static void UpdateTargetTexts() {
-                TargetScreenUI targetScreen = UIBindings.Game.GetTargetScreenUIComponent();
-                if (targetScreen == null) return;
+        // The texts for several targets, in place of the game's own.
+        public static void UpdateTargetTexts() {
+            TargetScreenUI targetScreen = UIBindings.Game.GetTargetScreenUIComponent();
+            if (targetScreen == null) return;
 
-                List<Unit> targets = GameBindings.Player.TargetList.GetTargets();
-                Unit unit = targets[0];
-                FactionHQ hq = InternalState._hqCache.GetValue(targetScreen);
-                
-                TextMeshProUGUI typeText = InternalState._typeTextCache.GetValue(targetScreen);
-                TextMeshProUGUI heading = InternalState._headingCache.GetValue(targetScreen);
-                TextMeshProUGUI altitude = InternalState._altitudeCache.GetValue(targetScreen);
-                TextMeshProUGUI rel_altitude = InternalState._relAltitudeCache.GetValue(targetScreen);
-                TextMeshProUGUI speed = InternalState._speedCache.GetValue(targetScreen);
-                TextMeshProUGUI rel_speed = InternalState._relSpeedCache.GetValue(targetScreen);
-                TextMeshProUGUI pilotText = InternalState._pilotTextCache.GetValue(targetScreen);
-                
-                TextMeshProUGUI distance = InternalState._distanceCache.GetValue(targetScreen);
-                /* Text bearingText = traverse.Field("bearingText").GetValue<Text>();
-                Image bearingImg = traverse.Field("bearingImg").GetValue<Image>(); */
+            List<Unit> targets = GameBindings.Player.TargetList.GetTargets();
+            if (targets.Count < 2) return;
+            Unit unit = targets[0];
+            FactionHQ hq = InternalState._hqCache.GetValue(targetScreen);
+            
+            TextMeshProUGUI typeText = InternalState._typeTextCache.GetValue(targetScreen);
+            TextMeshProUGUI heading = InternalState._headingCache.GetValue(targetScreen);
+            TextMeshProUGUI altitude = InternalState._altitudeCache.GetValue(targetScreen);
+            TextMeshProUGUI rel_altitude = InternalState._relAltitudeCache.GetValue(targetScreen);
+            TextMeshProUGUI speed = InternalState._speedCache.GetValue(targetScreen);
+            TextMeshProUGUI rel_speed = InternalState._relSpeedCache.GetValue(targetScreen);
+            TextMeshProUGUI pilotText = InternalState._pilotTextCache.GetValue(targetScreen);
+            
+            TextMeshProUGUI distance = InternalState._distanceCache.GetValue(targetScreen);
+            /* Text bearingText = traverse.Field("bearingText").GetValue<Text>();
+            Image bearingImg = traverse.Field("bearingImg").GetValue<Image>(); */
 
-                bool isAirOrMissile = unit is Aircraft || unit is Missile;
+            bool isAirOrMissile = unit is Aircraft || unit is Missile;
 
-                if (unit.NetworkHQ == null) {
-                    typeText.color = Color.white;
-                }
-                else {
-                    typeText.color = (unit.NetworkHQ == hq) ? GameAssets.i.HUDFriendly : GameAssets.i.HUDHostile;
-                }
+            if (unit.NetworkHQ == null) {
+                typeText.color = Color.white;
+            }
+            else {
+                typeText.color = (unit.NetworkHQ == hq) ? GameAssets.i.HUDFriendly : GameAssets.i.HUDHostile;
+            }
 
-                if (isAirOrMissile) {
-                    Aircraft aircraft = unit as Aircraft;
-                    if (aircraft != null && aircraft.pilots[0].player != null) {
-                        pilotText.gameObject.SetActive(true);
-                        pilotText.text = "Pilot : " + aircraft.pilots[0].player.GetPlayerName();
-                        pilotText.color = typeText.color;
-                    }
-                    else {
-                        pilotText.gameObject.SetActive(false);
-                    }
+            if (isAirOrMissile) {
+                Aircraft aircraft = unit as Aircraft;
+                if (aircraft != null && aircraft.pilots[0].player != null) {
+                    pilotText.gameObject.SetActive(true);
+                    pilotText.text = "Pilot : " + aircraft.pilots[0].player.GetPlayerName();
+                    pilotText.color = typeText.color;
                 }
                 else {
                     pilotText.gameObject.SetActive(false);
                 }
-
-                if (hq.IsTargetPositionAccurate(unit, 20f) && isAirOrMissile) {
-                    GlobalPosition globalPos = unit.GlobalPosition();
-                    Vector3 relPos = globalPos - GameBindings.Player.Aircraft.GetAircraft().GlobalPosition();
-
-                    heading.text = string.Format("HDG {0:F0}°", unit.transform.eulerAngles.y);
-                    altitude.text = "ALT " + UnitConverter.AltitudeReading(globalPos.y);
-                    rel_altitude.text = "REL " + UnitConverter.AltitudeReading(relPos.y);
-                    speed.text = "SPD " + UnitConverter.SpeedReading(unit.speed);
-                    rel_speed.text = "REL " + UnitConverter.SpeedReading(Vector3.Dot(GameBindings.Player.Aircraft.GetAircraft().rb.velocity, relPos.normalized) - Vector3.Dot(unit.rb.velocity, relPos.normalized));
-                }
-                else {
-                    heading.text = "HDG -";
-                    altitude.text = "ALT -";
-                    rel_altitude.text = "REL -";
-                    speed.text = "SPD -";
-                    rel_speed.text = "REL -";
-                }
-                distance.text = "RNG " + UnitConverter.DistanceReading(Vector3.Distance(GameBindings.Player.Aircraft.GetAircraft().transform.position, unit.transform.position));
-                typeText.text = string.Format("[{0}/{1}] ", InternalState.targetOrder.IndexOf(unit) + 1, targets.Count) + ((unit is Aircraft) ? unit.definition.unitName : unit.unitName);
             }
-            // PROPER UPDATE START
+            else {
+                pilotText.gameObject.SetActive(false);
+            }
+
+            if (hq.IsTargetPositionAccurate(unit, 20f) && isAirOrMissile) {
+                GlobalPosition globalPos = unit.GlobalPosition();
+                Vector3 relPos = globalPos - GameBindings.Player.Aircraft.GetAircraft().GlobalPosition();
+
+                heading.text = string.Format("HDG {0:F0}°", unit.transform.eulerAngles.y);
+                altitude.text = "ALT " + UnitConverter.AltitudeReading(globalPos.y);
+                rel_altitude.text = "REL " + UnitConverter.AltitudeReading(relPos.y);
+                speed.text = "SPD " + UnitConverter.SpeedReading(unit.speed);
+                rel_speed.text = "REL " + UnitConverter.SpeedReading(Vector3.Dot(GameBindings.Player.Aircraft.GetAircraft().rb.velocity, relPos.normalized) - Vector3.Dot(unit.rb.velocity, relPos.normalized));
+            }
+            else {
+                heading.text = "HDG -";
+                altitude.text = "ALT -";
+                rel_altitude.text = "REL -";
+                speed.text = "SPD -";
+                rel_speed.text = "REL -";
+            }
+            distance.text = "RNG " + UnitConverter.DistanceReading(Vector3.Distance(GameBindings.Player.Aircraft.GetAircraft().transform.position, unit.transform.position));
+            typeText.text = string.Format("[{0}/{1}] ", InternalState.targetOrder.IndexOf(unit) + 1, targets.Count) + ((unit is Aircraft) ? unit.definition.unitName : unit.unitName);
+        }
+
+        public static void Update() {
             if (UIBindings.Game.GetCombatHUDTransform() == null ||
                 UIBindings.Game.GetTargetScreenTransform(silent: true) == null) {
                 return;
@@ -340,10 +346,6 @@ public static class TargetListControllerComponent {
                 );
                 selectionRect.GetImageComponent().raycastTarget = false;
                 InternalState.outline = selectionRect.GetGameObject();
-            }
-
-            if (targets.Count > 1) {
-                UpdateTargetTexts();
             }
         }
 
@@ -372,8 +374,19 @@ public static class TargetListControllerComponent {
                 else DisplayEngine.Clear();
             }
             if (!InternalState.active) return;
-            LogicEngine.Update();
+            InternalState.updatedFrame = Time.frameCount;
+            bool changed = LogicEngine.Update();
             DisplayEngine.Update();
+            if (changed) DisplayEngine.UpdateTargetTexts(); // at once, not with the next update of the game
+        }
+    }
+
+    // The game has just written its own texts, as it does ten times a second.
+    [HarmonyPatch(typeof(TargetScreenUI), "UpdateTargetInfo")]
+    public static class OnTargetInfo {
+        static void Postfix() {
+            // Only while the cockpit display runs, which keeps the order of the targets.
+            if (InternalState.active && Time.frameCount - InternalState.updatedFrame <= 1) DisplayEngine.UpdateTargetTexts();
         }
     }
 }

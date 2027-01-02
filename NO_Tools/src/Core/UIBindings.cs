@@ -574,29 +574,15 @@ public class UIBindings {
         }
 
         public static Transform GetTargetScreenTransform(bool silent = false) {
-            try {
-                TargetCam currentTargetCam = SceneSingleton<CombatHUD>.i.aircraft.targetCam;
-                TargetScreenUI targetScreenUIObject = _targetScreenUICache.GetValue(currentTargetCam);
-                return targetScreenUIObject.transform;
-            }
-            catch (NullReferenceException e) {
-                if (!silent)
-                    Plugin.Log(e.ToString());
-                return null;
-            }
+            TargetScreenUI targetScreenUI = GetTargetScreenUIComponent(silent);
+            return targetScreenUI != null ? targetScreenUI.transform : null;
         }
 
+        // Null until the first target of the aircraft: the game creates the screen with it. Asked every frame, so without exceptions.
         public static TargetScreenUI GetTargetScreenUIComponent(bool silent = false) {
-            try {
-                TargetCam currentTargetCam = SceneSingleton<CombatHUD>.i.aircraft.targetCam;
-                TargetScreenUI targetScreenUI = _targetScreenUICache.GetValue(currentTargetCam);
-                return targetScreenUI;
-            }
-            catch (NullReferenceException e) {
-                if (!silent)
-                    Plugin.Log(e.ToString());
-                return null;
-            }
+            Aircraft aircraft = GameBindings.Player.Aircraft.GetAircraft(silent);
+            TargetCam targetCam = aircraft != null ? aircraft.targetCam : null;
+            return targetCam != null ? _targetScreenUICache.GetValue(targetCam, silent) : null;
         }
 
         public static TargetCam GetTargetCamComponent() {

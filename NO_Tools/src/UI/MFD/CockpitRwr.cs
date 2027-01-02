@@ -141,11 +141,14 @@ public static class CockpitRwr {
         private readonly HashSet<CanvasRenderer> _hidden = [];
         private readonly List<CanvasRenderer> _found = [];
         private readonly TextMeshProUGUI _reference;
+        private readonly Layer _scopeLayer; // below the others, drawn only when its color changes
+        private Color? _scopeColor;
         private readonly List<Layer> _layers = [];
         private readonly List<Threat> _threats = [];
         private int _usedLayers;
         private Layer _layer; // the one being drawn
-        private float _lastUpdate;
+        private float _lastUpdate, _lastHide;
+        private int _objects; // in the whole aircraft, at the last HidePanels
         private Color _main;
 
         public bool Exists => _root != null;
@@ -161,6 +164,7 @@ public static class CockpitRwr {
             rect.localScale = new Vector3(1f / _at.Stretch, 1f, 1f); // the glass stretches the picture
             // Into the part of the display with the panels, which the boot sequence turns on.
             rect.SetParent(_canvas.Find(_at.Panels[0].Split('/')[0]), true);
+            _scopeLayer = new Layer(_root, _reference);
             HidePanels();
         }
 
@@ -208,10 +212,19 @@ public static class CockpitRwr {
             float now = Time.timeSinceLevelLoad;
             if (now - _lastUpdate < 0.05f) return; // the rate of the game's own display
             _lastUpdate = now;
-            HidePanels();
+            // Only after something was created in the aircraft, and once a second in case as much was destroyed.
+            if (_canvas.hierarchyCount != _objects || now - _lastHide >= 1f) {
+                _objects = _canvas.hierarchyCount;
+                _lastHide = now;
+                HidePanels();
+            }
             bool blinkOn = Logic.BlinkOn(now);
             ColorTheme theme = ThemeManager.Active.ColorTheme;
             _main = theme.AllClear;
+            if (_scopeColor != _main) {
+                _scopeColor = _main;
+                DrawScope();
+            }
             _usedLayers = 0;
             NextLayer();
 
@@ -220,7 +233,6 @@ public static class CockpitRwr {
             float Distance(Missile m) => Vector3.Distance(position, m.transform.position);
             List<Missile> missiles = known.Where(m => m != null).OrderByDescending(Distance).ToList(); // nearest on top
 
-            DrawScope();
             DrawEvasionLine(missiles.LastOrDefault(m => Logic.HasEvasionLine(m.GetSeekerType())));
             DrawMissileList(Logic.Nearest(missiles, 1 + CockpitRwrLayout.Others, Distance), Distance, theme);
             DrawLights(theme, blinkOn);
@@ -238,7 +250,10 @@ public static class CockpitRwr {
             _layer.Clear();
         }
 
+        // The size and the places are those of the aircraft, which has a page of its own.
         private void DrawScope() {
+            _layer = _scopeLayer;
+            _layer.Clear();
             Vector2 center = new(_at.CircleX, _at.CircleY);
             Circle(center, Logic.OuterRing * _scope, 1.8f, _main);
             Circle(center, Logic.MiddleRing * _scope, 1.8f, _main);
@@ -252,6 +267,7 @@ public static class CockpitRwr {
             Line(center + new Vector2(0, 10) * _scope, center + new Vector2(0, -10) * _scope, 2f, _main);
             Line(center + new Vector2(-8, 2) * _scope, center + new Vector2(8, 2) * _scope, 2f, _main);
             Line(center + new Vector2(-5, -8) * _scope, center + new Vector2(5, -8) * _scope, 2f, _main);
+            _layer.Show(true);
         }
 
         private void DrawEvasionLine(Missile missile) {
