@@ -439,8 +439,10 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(F1Input.TextFieldPatch));
             harmony.PatchAll(typeof(F1Input.GameTextFieldPatch));
             harmony.PatchAll(typeof(F1Input.DirectReadsPatch));
-            // Descriptions beside the F1 window (always on)
-            harmony.PatchAll(typeof(F1Tooltip.TextPatch));
+            // Descriptions beside the F1 window after a click (always on)
+            harmony.PatchAll(typeof(F1Tooltip.NamePatch));
+            harmony.PatchAll(typeof(F1Tooltip.WindowPatch));
+            harmony.PatchAll(typeof(F1Tooltip.TooltipPatch));
             harmony.PatchAll(typeof(F1Tooltip.DrawPatch));
             // Mouse wheel in menus
             harmony.PatchAll(typeof(MenuWheel.CameraPatch));

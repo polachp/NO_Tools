@@ -181,7 +181,8 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 
 ### Descriptions beside the F1 window
 
-- The description of a setting in the Configuration Manager window (F1) is shown beside the window, at the height of the mouse, so it does not cover the settings: on the right, or on the left when there is no room on the right. When neither side has room, it is over the window as before
+- A click on the name of a setting in the Configuration Manager window (F1) shows its description beside the window, so it does not cover the settings: on the right, or on the left when there is no room on the right. When neither side has room, it is in the window under the name. Moving the mouse over a name shows nothing
+- It stays while you change values. A second click on the name, a click on an empty place, scrolling, another search text or closing the window hides it; a click on another name shows that one
 - Works for the settings of all mods
 - Always on
 
