@@ -18,6 +18,7 @@ class WeaponDisplayPlugin {
         if (!initialized) {
             Plugin.Log($"[WD] Weapon Display plugin starting !");
             Plugin.harmony.PatchAll(typeof(WeaponDisplayComponent.OnPlatformStart));
+            Plugin.harmony.PatchAll(typeof(WeaponDisplayComponent.GamePanelPatch));
             Plugin.harmony.PatchAll(typeof(WeaponDisplayComponent.OnPlatformUpdate));
             // Register the new button for toggling the weapon display
             InputCatcher.RegisterNewInput(
@@ -52,8 +53,7 @@ public class WeaponDisplayComponent {
             if (InternalState.weaponDisplay != null) { // can be of the previous aircraft
                 InternalState.weaponDisplay.Remove();
                 InternalState.weaponDisplay = null;
-                GameObject panel = UIBindings.Game.GetWeaponPanel();
-                if (panel != null) panel.SetActive(PlayerSettings.hudWeapons == 1); // as CombatHUD.RefreshSettings
+                ShowGamePanel();
             }
             if (!Plugin.weaponDisplayEnabled.Value
                 || GameBindings.Player.Aircraft.GetAircraft(silent: true) == null
@@ -67,6 +67,15 @@ public class WeaponDisplayComponent {
         }
     }
 
+    // The game's weapon panel on the HUD: the game's own setting, and beside the weapon display the option too.
+    public static void ShowGamePanel() {
+        GameObject panel = UIBindings.Game.GetWeaponPanel();
+        if (panel == null) return;
+        WeaponDisplay display = InternalState.weaponDisplay;
+        bool replaced = display != null && display.weaponDisplay_transform != null; // can be of the previous aircraft
+        panel.SetActive(PlayerSettings.hudWeapons == 1 && (!replaced || Plugin.weaponDisplayVanillaUIEnabled.Value));
+    }
+
     // LOGIC ENGINE, INTERNAL STATE, DISPLAY ENGINE
     static class LogicEngine {
         static public void Init() {
@@ -76,7 +85,6 @@ public class WeaponDisplayComponent {
             InternalState.hasJammer = GameBindings.Player.Aircraft.Countermeasures.HasJammer();
             InternalState.hasIRFlare = GameBindings.Player.Aircraft.Countermeasures.HasIRFlare();
             InternalState.hasStations = GameBindings.Player.Aircraft.Weapons.GetStationCount() > 0;
-            InternalState.vanillaUIEnabled = Plugin.weaponDisplayVanillaUIEnabled.Value;
             Plugin.Log("[WD] Logic Engine initialized for platform " + name);
         }
 
@@ -120,7 +128,6 @@ public class WeaponDisplayComponent {
         static public float jammerAmmo01;
         static public bool reduceWeaponFontSize = false;
         static public bool isReloading = false;
-        static public bool vanillaUIEnabled = true; // true by default since we need to check this value elsewhere
         static public bool isAircraftRecognized = true;
     }
 
@@ -155,7 +162,7 @@ public class WeaponDisplayComponent {
             if (InternalState.hasIRFlare && InternalState.isAircraftRecognized) {
                 // In reality, this checks if the player's plane has spawned
                 InternalState.weaponDisplay = new WeaponDisplay();
-                UIBindings.Game.GetWeaponPanel().SetActive(InternalState.vanillaUIEnabled);
+                ShowGamePanel();
             }
 
             Plugin.Log("[WD] Display Engine initialized for platform " +
@@ -635,6 +642,16 @@ public class WeaponDisplayComponent {
     [HarmonyPatch(typeof(TacScreen), "Initialize")]
     public static class OnPlatformStart {
         static void Postfix() => Apply();
+    }
+
+    // The game sets the panel again when the map or the pause menu closes, with the cockpit view and with new settings.
+    [HarmonyPatch(typeof(CombatHUD), nameof(CombatHUD.RefreshSettings))]
+    public static class GamePanelPatch {
+        // Runs during aircraft initialization too, so it must not throw.
+        static void Postfix() {
+            try { ShowGamePanel(); }
+            catch (Exception ex) { Plugin.Logger.LogError($"[WD] The game's weapon panel stays as the game set it: {ex}"); }
+        }
     }
 
     [HarmonyPatch(typeof(TacScreen), "Update")]

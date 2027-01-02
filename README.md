@@ -188,7 +188,7 @@ All settings are documented in [CONFIG.md](CONFIG.md).
 ### Custom mouse cursor
 
 - Replaces the mouse cursor with `assets/cursor/cursor.png` in the mod folder (a thin green cross with a faint black outline by default)
-- Use your own cursor by replacing the PNG (transparent background, 19x19 by default, odd sizes give an exact center pixel, hotspot = image center)
+- Use your own cursor by replacing the PNG (transparent background, 19x19 by default, odd sizes give an exact center pixel, hotspot = image center) and restarting the game
 
 ### Game fix: stuck 3D HUD loading screen
 

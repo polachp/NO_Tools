@@ -39,6 +39,8 @@ First NO_TOOLS release, forked from [NOTT 0.7.2](https://github.com/clumzy/NO_Ta
 
 ### Changed
 - All features can be turned on and off without a restart of the game, also in flight: now also the target list, flares and jammer buttons, weapon slot buttons, the dot on targets under attack, the weapon display, the loadout preview with all its options, the fuel on the HUD, the wider range of the size settings and both map options. Turned off, the game's own display comes back
+- *Keep the weapon panel on the HUD* applies immediately, and hides the game's weapon panel for good: until now it came back when the map or the pause menu closed. Turned on, the panel is shown only if the game's own setting shows it too
+- *Count my missiles and bombs, with time to impact*: turned on in flight, it also counts the weapons already flying
 - *Wider range of the game's size settings*: with the option off, changing another HUD setting of the game no longer replaces a saved size outside 75–150 %
 - Target list buttons and *Switch cockpit display*: the length of a long press is now the game's own setting *Button Hold Delay* (previously fixed at 0.5 s for *Next target* / *Previous target* and 0.2 s for the others)
 - Weapon slot buttons: no longer in the F1 window, only in the cfg file, and off by default. The separate mod NO_BetterWeaponControls selects weapons too, and a button bound in both mods would do both things. Saved settings stay and keep working
