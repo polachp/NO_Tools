@@ -64,6 +64,7 @@ namespace NO_Tactitools.Core {
         public static ConfigEntry<bool> hudScalingRangeEnabled;
         public static ConfigEntry<bool> customCursorEnabled;
         public static ConfigEntry<bool> escMenusEnabled;
+        public static ConfigEntry<bool> menuWheelEnabled;
         public static ConfigEntry<bool> missionSearchEnabled;
         public static ConfigEntry<bool> pilotBreathEnabled;
         public static ConfigEntry<int> pilotBreathVolume;
@@ -85,6 +86,7 @@ namespace NO_Tactitools.Core {
         private void LateUpdate() {
             F1Input.Apply(); // first, so that nothing can keep the input blocked
             EscMenus.Remember();
+            MenuWheel.Update();
             Helmet.Update();
         }
 
@@ -364,6 +366,13 @@ namespace NO_Tactitools.Core {
                     "Esc works as the Back, Close or Cancel button of the open menu, one step per press.",
                     null,
                     InF1("Menus and chat", "Esc goes back in menus")));
+            menuWheelEnabled = Config.Bind("No Wheel Zoom In Menus",
+                "No Wheel Zoom In Menus - Enabled",
+                true,
+                new ConfigDescription(
+                    "While a menu or window with the mouse cursor is open, the mouse wheel scrolls only there and does not zoom the view behind it. The full-screen map still zooms with the wheel.",
+                    null,
+                    InF1("Menus and chat", "Mouse wheel in menus does not zoom the view")));
             missionSearchEnabled = Config.Bind("Mission Search",
                 "Mission Search - Enabled",
                 true,
@@ -421,6 +430,8 @@ namespace NO_Tactitools.Core {
             harmony.PatchAll(typeof(F1Input.TextFieldPatch));
             harmony.PatchAll(typeof(F1Input.GameTextFieldPatch));
             harmony.PatchAll(typeof(F1Input.DirectReadsPatch));
+            // Mouse wheel in menus
+            harmony.PatchAll(typeof(MenuWheel.CameraPatch));
             // Laser Salvo (always patched: the option can change in flight)
             harmony.PatchAll(typeof(LaserSalvo));
             // COCKPIT DISPLAY PATCHES

@@ -61,6 +61,36 @@ Menus get their clicks through `InputSystemUIInputModule`, the only input module
 - Without focus the game switches the Rewired mouse off and switches it on again when it gets focus (`CursorManager`). A mod that blocks the mouse has to do it again after that.
 - The virtual joystick (on by default) steers the aircraft with the same `Pan View` and `Tilt View` that move the view. `Free Look` held moves the view instead.
 
+## The mouse wheel
+
+Menus scroll through the Input System. The cameras and the map read the wheel through Rewired, as one of the inputs bound to `Zoom View` and `FOV`, so one turn of the wheel does both:
+
+| Class | Action | Condition in the game |
+|---|---|---|
+| `CameraCockpitState` | `Zoom View` (field of view) | flight controls not blocked, full-screen map closed |
+| `CameraChaseState` | `Zoom View` (distance), `FOV` | `Zoom View` only without the cursor and with flight controls, `FOV` always |
+| `CameraOrbitState` | `Zoom View` (distance), `FOV` | `Zoom View` only without the cursor, `FOV` always |
+| `CameraFreeState`, `CameraControlledState` | `FOV` | always |
+| `CameraTVState` | `Zoom View` (field of view) | always |
+| `DynamicMap` | `Zoom View` | full-screen map open |
+
+- The cameras of the aircraft selection and the encyclopedia and `CameraRelativeState` do not read it. `UnityEngine.Input` gives the wheel only to the mission editor.
+- While the wheel turns, `Player.GetAxis` returns its value in place of the other inputs of the action, it does not add them. `Player.GetCurrentInputSources` says where the value comes from; the wheel of the Rewired mouse has the element id 2, the horizontal one 10.
+- The key binding window asks the controllers directly, not the actions.
+
+**Is a menu open:** `CursorManager.GetFlags()`. Any flag shows the cursor, unless `ForceHidden` hides it (the pause with its menu hidden); `CursorManager.Visible` is the result of both.
+
+| Flag | Set by |
+|---|---|
+| `GameMenu` | pause with everything opened from it, leaderboard, choice of the side |
+| `Map` | full-screen map |
+| `SelectionMenu` | aircraft selection |
+| `Dialogue` | dialog of a mission (`flightControlsEnabled` is off too) |
+| `Chat` | chat input; it also switches off the Rewired keyboard and mouse maps |
+| `CameraControlUI` | camera panel |
+| `NotInGame` | always outside a mission: main menu, encyclopedia, mission editor |
+| `Loading`, `EmptyScene` | loading and the empty scene between |
+
 ## Not verified
 
 - Which keys and buttons are bound by default was not read.
