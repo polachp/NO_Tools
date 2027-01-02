@@ -150,6 +150,14 @@ The arming time of free-fall bombs, beside the game's time of fall. Works in bot
 |---|---|---|---|
 | Show when a bomb is armed | `Bomb Arming - Enabled` | `true` | `ToF 6.2/8.0` = seconds of fall / seconds until the bomb is armed. Red when the bomb would hit before it is armed. Without a target the time counts from the release of the bomb to the point of impact, with a small reserve, and the mark and its line turn red too. With a target it is the game's time, and only this text turns red; the color also counts the release from the rack and, with more targets, the highest one, so it can be red with a number slightly above the arming time. Off brings back the game's text and colors. Applies immediately. |
 
+## HUD: nozzle and wing angle
+
+The drawing with `NOZZLE 46°` (VT-7, FS-20, EW-25) or `WING 46°` (VL-49, AB-4) at the right side of the HUD. Works in both the legacy and the 3D HUD; the same drawings on the cockpit displays do not change.
+
+| Option in F1 | Key in the cfg | Default | Description |
+|---|---|---|---|
+| Nozzle and wing angle gauge size (%) | `Gauge Size - Nozzle And Wing Angle` | `50` | Size of the drawing in percent, 30–100, `100` = as in the game. It shrinks around its middle, so it stays in its place. The text shrinks less, by the square root of the size (to about 70 % at `50`), and keeps its gap above the drawing; the game's *HMD/HUD Text Scaling* still applies to it in the 3D HUD. Applies immediately. |
+
 ## HUD: text and icon size
 
 | Option in F1 | Key in the cfg | Default | Description |

@@ -23,6 +23,8 @@ public class CockpitRwrLayout {
         new("T/A-30 Compass", Kind.Large, 1f, 123, -98, 380, 246, 18, null, "MainRight/EngPanel"), // 15.7
         new("A-19 Brawler", Kind.Large, 1.005f, 123, -98, 380, 241, 17.6f, null,
             "MainRight/engPanel1", "MainRight/engPanel2"), // 15.7
+        new("VT-7 Vagrant", Kind.Large, 1.001f, 123, -98, 380, 241, 17.6f, null,
+            "MainRight/engPanel2", "MainRight/nozzleGauge"), // 15.7
         new("UH-90 Ibis", Kind.Split, 1f, 76, -41, 431, 290, 20, (290, 293), "TelemetryPanel_L", "TelemetryPanel_R"), // 11.1
         new("CI-22 Cricket", Kind.Tall, 1.026f, 12, -241, 270, 296, 19, null, "MainPanel/EngPanel"), // 18.6
         new("SAH-46 Chicane", Kind.Tall, 0.807f, 276, -30, 214, 281, 14, null, "TelemetryPanel"), // 11.1
@@ -30,7 +32,6 @@ public class CockpitRwrLayout {
         new("FastBomber1", Kind.Split, 1.001f, 84, -254, 207, 251, 16, (187, 188), "EngPanel/Engine Panel2"), // 15.4, Alkyon AB-4
         new("FS-12 Revoker", Kind.Wide, 0.957f, 86, -97, 415, 131, 18, null, "MainRight/engPanel1"), // 17.9
         new("FS-20 Vortex", Kind.Wide, 1f, 85, -97, 418, 122, 18, null, "MainRight/engPanel1"), // 17.9
-        new("VT-7 Vagrant", Kind.Wide, 1.001f, 123, -98, 380, 123, 16, null, "MainRight/engPanel2"), // 15.7
         new("EW-1 Medusa", Kind.Wide, 0.993f, 118, -251, 386, 120, 16, (296, 326), "EngPanel1", "EngPanel2"), // 12.3, EW-25
         new("VL-49 Tarantula", Kind.Wide, 1.041f, 3, -247, 505, 125, 16, (254, 258),
             "TelemetryPanel/TelemetryTurbine_RL", "TelemetryPanel/TelemetryTurbine_RR"), // 12.5

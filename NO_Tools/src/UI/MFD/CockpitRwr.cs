@@ -138,7 +138,8 @@ public static class CockpitRwr {
         private readonly GameObject _root;
         // The hidden panels, by the alpha of their renderers: the engine telemetry keeps running behind the page,
         // and neither the layout groups nor the boot sequence (alpha of the CanvasGroup) notice.
-        private readonly List<CanvasRenderer> _hidden;
+        private readonly HashSet<CanvasRenderer> _hidden = [];
+        private readonly List<CanvasRenderer> _found = [];
         private readonly TextMeshProUGUI _reference;
         private readonly List<Layer> _layers = [];
         private readonly List<Threat> _threats = [];
@@ -151,7 +152,6 @@ public static class CockpitRwr {
 
         public Page() {
             _reference = DisplayText;
-            _hidden = _panels.SelectMany(p => p.GetComponentsInChildren<CanvasRenderer>(true)).ToList();
             _root = new GameObject("NO_CockpitRwr") { layer = _canvas.gameObject.layer };
             RectTransform rect = _root.AddComponent<RectTransform>(); // anchored to the center by default
             _root.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -161,7 +161,19 @@ public static class CockpitRwr {
             rect.localScale = new Vector3(1f / _at.Stretch, 1f, 1f); // the glass stretches the picture
             // Into the part of the display with the panels, which the boot sequence turns on.
             rect.SetParent(_canvas.Find(_at.Panels[0].Split('/')[0]), true);
-            foreach (CanvasRenderer renderer in _hidden) renderer.SetAlpha(0f);
+            HidePanels();
+        }
+
+        // Repeated, because a text creates another object for a character missing in its font (the degree sign) when it first shows it.
+        private void HidePanels() {
+            foreach (Transform panel in _panels) {
+                panel.GetComponentsInChildren(true, _found);
+                foreach (CanvasRenderer renderer in _found) // the page can be inside a panel
+                    if (!_hidden.Contains(renderer) && !renderer.transform.IsChildOf(_root.transform)) {
+                        renderer.SetAlpha(0f);
+                        _hidden.Add(renderer);
+                    }
+            }
         }
 
         public void Destroy() {
@@ -196,6 +208,7 @@ public static class CockpitRwr {
             float now = Time.timeSinceLevelLoad;
             if (now - _lastUpdate < 0.05f) return; // the rate of the game's own display
             _lastUpdate = now;
+            HidePanels();
             bool blinkOn = Logic.BlinkOn(now);
             ColorTheme theme = ThemeManager.Active.ColorTheme;
             _main = theme.AllClear;
