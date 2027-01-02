@@ -171,7 +171,7 @@ namespace NO_Tactitools.Core {
                 "CM & Weapon Display - Vanilla UI - Enabled",
                 false,
                 new ConfigDescription(
-                    "Keeps the game's weapon panel beside the weapon display; off (default) hides it. Needs \"Show weapon and countermeasures\". Applies with the next aircraft.",
+                    "Keeps the game's weapon panel on the HUD beside the weapon display, if it is turned on in the game's own HUD settings. Off (default) hides it. Needs \"Show weapon and countermeasures\".",
                     null,
                     InF1("Weapon display in the cockpit", "Keep the weapon panel on the HUD")));
             MFDNavToggle = new RewiredInputConfig(Config, "MFD Nav", "MFD Nav - Toggle Screens", "Weapon display in the cockpit", "Switch cockpit display", "Long press: switches that part of the cockpit display between the weapon display and the game's own content. Needs \"Show weapon and countermeasures\"." + longPressLength);
@@ -303,7 +303,7 @@ namespace NO_Tactitools.Core {
                 "Camera - Max Cockpit FOV",
                 120,
                 new ConfigDescription(
-                    "How far the cockpit view zooms out: the largest field of view, 20 to 120 degrees. 120 (default) = as in the game.",
+                    "How far the cockpit view zooms out: the largest field of view, 20 to 120 degrees. 120 (default) = as in the game. After raising it, zoom out to see more.",
                     new AcceptableValueRange<int>(20, 120),
                     InF1("Cockpit view", "Widest view (FOV)")));
             // Sound: helmet
@@ -401,7 +401,7 @@ namespace NO_Tactitools.Core {
                 "Custom Cursor - Enabled",
                 true,
                 new ConfigDescription(
-                    "Replaces the mouse cursor with the picture assets/cursor/cursor.png in the mod folder, a thin green cross by default.",
+                    "Replaces the mouse cursor with the picture assets/cursor/cursor.png in the mod folder, a thin green cross by default. A replaced picture needs a restart of the game.",
                     null,
                     InF1("Menus and chat", "Custom mouse cursor")));
             ConfigurationManagerAttributes inSeconds = InF1("Menus and chat", "Delay of descriptions in this window (s)");
@@ -467,6 +467,7 @@ namespace NO_Tactitools.Core {
             // Weapon Display (always patched: the option can change in flight)
             harmony.PatchAll(typeof(WeaponDisplayPlugin));
             weaponDisplayEnabled.SettingChanged += (_, _) => WeaponDisplayComponent.Apply();
+            weaponDisplayVanillaUIEnabled.SettingChanged += (_, _) => WeaponDisplayComponent.ShowGamePanel();
             // Loadout Preview (always patched: all its options can change in flight)
             harmony.PatchAll(typeof(LoadoutPreviewPlugin));
             Config.SettingChanged += (_, e) => {

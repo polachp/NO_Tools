@@ -77,7 +77,7 @@ Only in the cfg file, not in the F1 window: the separate mod NO_BetterWeaponCont
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
 | Dot on targets already under attack | `Ammo Conservation Indicator - Enabled` | `true` | Green dot below the box of a target that a weapon is already on its way to, also one fired by somebody else. Applies immediately. |
-| Count my missiles and bombs, with time to impact | `Delivery Counter - Enabled` | `true` | Counts the missiles (`M`, left) and bombs (`B`, right) of your aircraft in the target camera: yellow = in flight, green = hit (also an explosion right at the target by the proximity fuse; it does not mean destroyed), red = missed. Beside the yellow number, the seconds until the first one hits (`TTG` missile, `TTI` bomb) or its radar turns on (`ACT`). Applies immediately. The old `Delivery Checker - Enabled` is not used. |
+| Count my missiles and bombs, with time to impact | `Delivery Counter - Enabled` | `true` | Counts the missiles (`M`, left) and bombs (`B`, right) of your aircraft in the target camera: yellow = in flight, green = hit (also an explosion right at the target by the proximity fuse; it does not mean destroyed), red = missed. Beside the yellow number, the seconds until the first one hits (`TTG` missile, `TTI` bomb) or its radar turns on (`ACT`). Applies immediately: turned on in flight, it also counts the weapons already flying. The old `Delivery Checker - Enabled` is not used. |
 
 ## Weapon display in the cockpit
 
@@ -86,7 +86,7 @@ Flare/jammer status, weapon name and ammo on the cockpit display.
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
 | Show weapon and countermeasures | `CM & Weapon Display - Enabled` | `true` | Turns the weapon display on. Applies immediately: off brings back the game's own content of the cockpit display and its weapon panel on the HUD. |
-| Keep the weapon panel on the HUD | `CM & Weapon Display - Vanilla UI - Enabled` | `false` | Keeps the game's own weapon panel on the HUD too. Applies with the next aircraft. |
+| Keep the weapon panel on the HUD | `CM & Weapon Display - Vanilla UI - Enabled` | `false` | Keeps the game's own weapon panel on the HUD too. It is shown only when the game's own setting for weapons on the HUD shows it as well. Applies immediately. |
 | Switch cockpit display | `MFD Nav - Toggle Screens - …` | – | Long press (the game's *Button Hold Delay*) switches between the weapon display and the game's own content of the cockpit display. Does nothing in the SAH-46 Chicane, where the display does not replace anything. |
 
 ## Loadout preview
@@ -168,7 +168,7 @@ The drawing with `NOZZLE 46°` (VT-7, FS-20, EW-25) or `WING 46°` (VL-49, AB-4)
 
 | Option in F1 | Key in the cfg | Default | Description |
 |---|---|---|---|
-| Widest view (FOV) | `Camera - Max Cockpit FOV` | `120` | How far the cockpit view zooms out: the largest field of view in whole degrees, 20–120. `120` = game default. If it is below the default FOV set in the game, the cockpit view is at this limit. Zooming in, the other cameras and the map do not change. Applies immediately. |
+| Widest view (FOV) | `Camera - Max Cockpit FOV` | `120` | How far the cockpit view zooms out: the largest field of view in whole degrees, 20–120. `120` = game default. If it is below the default FOV set in the game, the cockpit view is at this limit. Zooming in, the other cameras and the map do not change. A lower limit applies immediately. A raised one does not widen the view by itself: zoom out. |
 
 ## Sound: helmet
 
@@ -203,7 +203,7 @@ The drawing with `NOZZLE 46°` (VT-7, FS-20, EW-25) or `WING 46°` (VL-49, AB-4)
 | Mouse wheel in menus does not zoom the view | `No Wheel Zoom In Menus - Enabled` | `true` | While a menu or window with the mouse cursor is open, the mouse wheel does not change the zoom or the field of view of any camera; in the camera panel use its slider. The full-screen map still zooms with the wheel, and zoom on a stick or the keyboard works as before. Applies immediately. |
 | Search field in the mission selection | `Mission Search - Enabled` | `true` | Adds a field above the tags of the mission selection (single player and new multiplayer lobby) that shows only missions with the typed text in their name or description. Esc in the field clears it, also when *Esc goes back in menus* is off. A change applies when you open single player or multiplayer again. |
 | Message window size (%) | `Chat - Size` | `100` | Size of the message window (chat, kill feed, background and chat input) in percent, 30–100. `100` = game default. The window stays in the top left corner. Applies immediately. |
-| Custom mouse cursor | `Custom Cursor - Enabled` | `true` | Replaces the mouse cursor with `plugins\NO_TOOLS\assets\cursor\cursor.png` (hotspot = image center; by default a thin green cross with a faint black outline, 19x19, odd sizes give an exact center pixel). Replace that PNG (transparent background) to use your own cursor. Applies immediately. |
+| Custom mouse cursor | `Custom Cursor - Enabled` | `true` | Replaces the mouse cursor with `plugins\NO_TOOLS\assets\cursor\cursor.png` (hotspot = image center; by default a thin green cross with a faint black outline, 19x19, odd sizes give an exact center pixel). Replace that PNG (transparent background) to use your own cursor; a replaced PNG needs a restart of the game. The option itself applies immediately. |
 | Delay of descriptions in this window (s) | `F1 Tooltips - Delay` | `0.7` | How long the mouse has to rest on a name in the F1 window before its description appears, 0–1 second in steps of 0.1. `0` = at once. For the settings of all mods. Applies immediately. |
 
 ## Debug

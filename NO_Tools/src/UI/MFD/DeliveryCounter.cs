@@ -34,12 +34,13 @@ public static class DeliveryCounter {
     private static CockpitRwr.Layer _layer;
     private static (string missiles, string bombs) _drawn;
 
+    // Recorded with the option off too, so that turning it on counts the weapons already in flight.
     [HarmonyPatch(typeof(Missile), "StartMissile")]
     public static class LaunchPatch {
         public static void Postfix(Missile __instance) {
             try {
                 Aircraft aircraft = GameBindings.Player.Aircraft.GetAircraft(silent: true);
-                if (!Plugin.deliveryCounterEnabled.Value || aircraft == null || __instance.owner != aircraft) return;
+                if (aircraft == null || __instance.owner != aircraft) return;
                 WeaponInfo info = __instance.GetWeaponInfo();
                 bool bomb = info.bomb || info.glideBomb;
                 MissileSeeker seeker = __instance.GetComponent<MissileSeeker>();
@@ -82,7 +83,6 @@ public static class DeliveryCounter {
     [HarmonyPatch(typeof(TargetScreenUI), "LateUpdate")]
     public static class ScreenPatch {
         public static void Postfix(TargetScreenUI __instance) {
-            if (!Plugin.deliveryCounterEnabled.Value) _deliveries.Clear();
             Aircraft aircraft = GameBindings.Player.Aircraft.GetAircraft(silent: true);
             foreach ((Missile missile, Delivery delivery) in _deliveries.ToList()) {
                 if (delivery.Hit == null && missile == null) End(delivery, false); // gone without an explosion
@@ -134,8 +134,9 @@ public static class DeliveryCounter {
         _layer.Show(true);
     }
 
-    // What one side shows: in flight|time|hit|missed, empty when there is nothing.
+    // What one side shows: in flight|time|hit|missed, empty when there is nothing or the option is off.
     private static string State(bool bomb) {
+        if (!Plugin.deliveryCounterEnabled.Value) return "";
         List<Delivery> all = _deliveries.Values.Where(d => d.Bomb == bomb).ToList();
         if (all.Count == 0) return "";
         ref Logic first = ref _first[bomb ? 1 : 0];

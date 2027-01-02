@@ -30,10 +30,7 @@ public static class HudScalingRange {
             SetRange(menu);
             _updateLabels.Invoke(menu, null); // the saved values into the sliders, without saving
         }
-        GameObject panel = UIBindings.Game.GetWeaponPanel();
-        bool shown = panel != null && panel.activeSelf;
         PlayerSettings.OnApplyOptions.Invoke(); // the HUD reads the factors only then
-        if (panel != null) panel.SetActive(shown); // the game shows it there, the weapon display may have hidden it
     }
 
     static void SetRange(HUDSettings menu) {
